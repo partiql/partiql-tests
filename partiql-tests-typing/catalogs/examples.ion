@@ -1,0 +1,25 @@
+// A small catalog for the example cases. Each table gives its path in the catalog and the type
+// of its value, every parameter explicit.
+catalog::{
+    name: "examples",
+    tables: [
+        {
+            path: ["orders"],
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        { name: "id", type: integer },
+                        { name: "total", type: { type: decimal, precision: 10, scale: 2 } },
+                        { name: "note", type: string }
+                    ]
+                }
+            }
+        },
+        {
+            path: ["archive", "events"],
+            type: { type: bag, element: struct }
+        }
+    ]
+}

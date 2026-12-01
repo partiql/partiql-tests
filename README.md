@@ -18,6 +18,13 @@ Subdirectories:
 - `fail/syntax` - statements that have at least one syntax problem
 - `fail/static-analysis` - statements that give an error at some stage between parsing and evaluation
 
+## PartiQL Typing Tests
+
+The `partiql-tests-typing` folder contains language-neutral typing tests: each case types a
+statement against declared catalogs and asserts the type of its result, or that type checking
+fails. Its format is described in [partiql-tests-typing/README.md](partiql-tests-typing/README.md)
+and its schema is `partiql-tests-typing/typing-schema.isl`.
+
 ## Security
 
 See [CONTRIBUTING](CONTRIBUTING.md#security-issue-notifications) for more information.

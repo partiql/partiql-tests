@@ -1,0 +1,47 @@
+'examples'::[
+    {
+        name: "typing example: project two columns",
+        statement: "SELECT o.id, o.total FROM orders AS o",
+        session: { catalog: "examples" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        { name: "id", type: integer },
+                        { name: "total", type: { type: decimal, precision: 10, scale: 2 } }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "typing example: a bare DECIMAL cast keeps its default parameters",
+        statement: "CAST(1 AS DECIMAL)",
+        session: { catalog: "examples" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: decimal, precision: 38, scale: 0, unspecified: [precision, scale] }
+        }
+    },
+    {
+        name: "typing example: a table in a namespace, with open rows",
+        statement: "SELECT VALUE e FROM events AS e",
+        session: { catalog: "examples", path: ["archive"] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: struct }
+        }
+    },
+    {
+        name: "typing example: EXCEPT of incompatible row types fails",
+        statement: "SELECT a FROM <<{'a': 1}>> EXCEPT SELECT a FROM <<{'a': 'x'}>>",
+        session: { catalog: "examples" },
+        assert: {
+            result: TypeCheckFail,
+            codes: ["SET_OP_SCHEMA_INCOMPATIBLE"]
+        }
+    }
+]
