@@ -29,6 +29,9 @@ A type is written with every parameter explicit, so a runner needs no defaults t
   infer `dynamic` itself, it is not a wildcard), `unknown` (a NULL or MISSING literal), `bool`, `tinyint`,
   `smallint`, `integer`, `bigint`, `real`, `double`, `string`, `date`, and `struct` (an open
   struct, fields unknown);
+- `{type: float, precision}` (an approximate numeric of binary precision `precision`, as in
+  SQL's `FLOAT(p)`), `{type: variant, encoding}` (a value embedded in another data format such
+  as `"ion"`, opaque to typing),
 - `{type: decimal | numeric, precision, scale}`, `{type: char | varchar | blob | clob,
   length}`, `{type: time | time_tz | timestamp | timestamp_tz, precision}` and
   `{type: interval, qualifier, precision}`, with `fractional_precision` too when the

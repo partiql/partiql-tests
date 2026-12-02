@@ -507,6 +507,8 @@ class TypingTestDataValidator {
                                 { name: "f", type: { type: map, key: string, value: struct } },
                                 { name: "g", type: { type: interval, qualifier: day_to_second, precision: 2, fractional_precision: 6 } },
                                 { name: "h", type: { type: interval, qualifier: year_to_month, precision: 2 } },
+                                { name: "i", type: { type: float, precision: 24, unspecified: [precision] } },
+                                { name: "j", type: { type: variant, encoding: "ion" } },
                                 { name: "h", type: bool }
                             ]
                         }
@@ -628,6 +630,16 @@ class TypingTestDataValidator {
     fun testIntervalFractionalPrecision() {
         assertInvalid(testDocument, success("{ type: interval, qualifier: day_to_second, precision: 2 }"))
         assertInvalid(testDocument, success("{ type: interval, qualifier: year_to_month, precision: 2, fractional_precision: 6 }"))
+    }
+
+    @Test
+    fun testFloatAndVariantRules() {
+        assertInvalid(testDocument, success("{ type: float }"))
+        assertInvalid(testDocument, success("{ type: float, precision: 0 }"))
+        assertInvalid(testDocument, success("{ type: float, precision: 24, scale: 0 }"))
+        assertInvalid(testDocument, success("{ type: variant }"))
+        assertInvalid(testDocument, success("{ type: variant, encoding: \"\" }"))
+        assertInvalid(testDocument, success("float"))
     }
 
     @Test

@@ -20,7 +20,9 @@ type::{
         RowType,
         MapType,
         IntervalType,
-        IntervalSecondType
+        IntervalSecondType,
+        FloatType,
+        VariantType
     ]
 }
 
@@ -57,6 +59,37 @@ type::{
             container_length: range::[1, 2],
             element: { type: symbol, valid_values: [precision, scale] }
         }
+    }
+}
+
+// An approximate numeric with a binary precision, as in SQL's FLOAT(p). `real` and `double` stay
+// the atomic names for the two common widths.
+type::{
+    name: FloatType,
+    type: struct,
+    annotations: closed::[],
+    content: closed,
+    fields: {
+        type: { type: symbol, valid_values: [float], occurs: required },
+        precision: { type: int, valid_values: range::[1, max], occurs: required },
+        unspecified: {
+            type: list,
+            container_length: 1,
+            element: { type: symbol, valid_values: [precision] }
+        }
+    }
+}
+
+// A value embedded in another data format, opaque to typing; `encoding` names the format (for
+// example "ion").
+type::{
+    name: VariantType,
+    type: struct,
+    annotations: closed::[],
+    content: closed,
+    fields: {
+        type: { type: symbol, valid_values: [variant], occurs: required },
+        encoding: { type: string, codepoint_length: range::[1, max], occurs: required }
     }
 }
 
