@@ -11,24 +11,35 @@ checks every file here against it.
 - `cases/**.ion`: test documents. A case gives `name` (unique across all cases),
   `statement`, `session` (the current `catalog`, and the current namespace `path` in it), and
   `assert`, one assertion.
-- A table's `path` parts and a catalog's `name` are exact, case-sensitive names. How a name in a
-  statement matches them (for example, an unquoted name matching regardless of case) is the
-  language's name resolution, which the cases test.
+- A table's `path` parts and a catalog's `name` are exact names. How a name in a statement
+  matches them (for example, an unquoted name matching regardless of case) is the language's
+  name resolution, which the cases test. So that no case depends on how an ambiguity is
+  resolved, two catalogs, or two tables of a catalog, may not have names that differ only in
+  case, and a table's path may not also be the namespace of another table.
+- A table's type is a collection (`bag` or `array`) of rows or structs, or a single value
+  (a table may name one row, for example). `dynamic` and `unknown` are not allowed as a table's
+  type or as its element type, and a row in a table's type may not have an empty or repeated
+  column name.
+- A namespace is a list with exactly one annotation, its name: `'ns'::[ ... ]`.
 
 ## Types
 
 A type is written with every parameter explicit, so a runner needs no defaults to read it:
-- `dynamic` (statically unknown), `unknown` (a NULL or MISSING literal), `bool`, `tinyint`,
+- `dynamic` (statically unknown; compared exactly like any other type, so a runner must
+  infer `dynamic` itself, it is not a wildcard), `unknown` (a NULL or MISSING literal), `bool`, `tinyint`,
   `smallint`, `integer`, `bigint`, `real`, `double`, `string`, `date`, and `struct` (an open
   struct, fields unknown);
 - `{type: decimal | numeric, precision, scale}`, `{type: char | varchar | blob | clob,
   length}`, `{type: time | time_tz | timestamp | timestamp_tz, precision}` and
-  `{type: interval, qualifier, precision, fractional_precision?}`;
+  `{type: interval, qualifier, precision}`, with `fractional_precision` too when the
+  qualifier ends in seconds;
 - `{type: array | bag, element}`, `{type: map, key, value}`, and `{type: row, fields: [{name,
   type}, ..]}` (a closed, ordered row, its fields in order);
 - `unspecified: [..]` lists the parameters a statement left out (`CAST(x AS DECIMAL)`). The
-  values written beside it are the defaults the case was recorded with; SQL leaves such
-  defaults to the implementation, so a runner may compare them or skip them, and says which.
+  values written beside it are the defaults of the run that recorded the case. SQL leaves
+  such defaults to the implementation, so they are not part of the expected result: a runner
+  compares the type without the values of the listed parameters. An implementation may
+  compare them too, as a stricter check of its own.
 
 ## Assertions
 

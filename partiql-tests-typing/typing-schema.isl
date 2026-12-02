@@ -252,7 +252,8 @@ type::{
     content: closed,
     fields: {
         name: { type: string, occurs: required, codepoint_length: range::[1, 350] },
-        statement: { type: string, occurs: required },
+        // Not empty; the validator also rejects a statement that is blank after trimming.
+        statement: { type: string, codepoint_length: range::[1, max], occurs: required },
         session: { type: Session, occurs: required },
         // One assertion: typing has no evaluation modes, so a list would only allow
         // contradictions.

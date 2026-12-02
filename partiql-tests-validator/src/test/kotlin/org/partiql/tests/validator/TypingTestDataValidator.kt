@@ -34,10 +34,15 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-private val PARTIQL_TESTS_TYPING = System.getenv("PARTIQL_TESTS_TYPING")
+private val PARTIQL_TESTS_TYPING: String = checkNotNull(System.getenv("PARTIQL_TESTS_TYPING")) {
+    "PARTIQL_TESTS_TYPING is not set (the Gradle test task sets it to the partiql-tests-typing directory)"
+}
 
-/** How deep a type may nest; deeper data is rejected before schema validation recurses into it. */
-private const val MAX_TYPE_DEPTH = 64
+/** How deep any value in a document may nest. Deeper data is rejected before schema validation recurses into it. */
+private const val MAX_DOCUMENT_DEPTH = 256
+
+/** How deep a type may nest, counted from the type itself (`bag` of `row` of `integer` is depth 3). */
+private const val MAX_TYPE_DEPTH = 32
 
 /**
  * The `.ion` files under `dir` (relative to [PARTIQL_TESTS_TYPING]), sorted by path. A symbolic link is
@@ -80,12 +85,12 @@ object TypingChecks {
         return out
     }
 
-    /** Nesting deeper than [MAX_TYPE_DEPTH], anywhere in a document. */
+    /** Any value nested deeper than [MAX_DOCUMENT_DEPTH]; checked first, so it never recurses deeply. */
     fun tooDeep(doc: IonDatagram): List<String> {
         val out = mutableListOf<String>()
         fun walk(v: IonValue, depth: Int) {
-            if (depth > MAX_TYPE_DEPTH) {
-                out.add("nesting deeper than $MAX_TYPE_DEPTH")
+            if (depth > MAX_DOCUMENT_DEPTH) {
+                out.add("document nested deeper than $MAX_DOCUMENT_DEPTH")
                 return
             }
             when (v) {
@@ -131,6 +136,102 @@ object TypingChecks {
         return out
     }
 
+    /** How deep a type nests, counted from the type itself. */
+    fun typeDepth(t: IonValue?): Int {
+        val s = t as? IonStruct ?: return 1
+        val children = listOfNotNull(s.get("element"), s.get("key"), s.get("value")) +
+            ((s.get("fields") as? IonList)?.mapNotNull { (it as? IonStruct)?.get("type") } ?: emptyList())
+        return 1 + (children.maxOfOrNull { typeDepth(it) } ?: 0)
+    }
+
+    private fun kind(t: IonValue?): String? = when (t) {
+        is IonSymbol -> t.stringValue()
+        is IonStruct -> (t.get("type") as? IonSymbol)?.stringValue()
+        else -> null
+    }
+
+    /** Every type in `t`, itself included, depth first. */
+    private fun allTypes(t: IonValue?): List<IonValue> {
+        if (t == null) return emptyList()
+        val s = t as? IonStruct ?: return listOf(t)
+        val children = listOfNotNull(s.get("element"), s.get("key"), s.get("value")) +
+            ((s.get("fields") as? IonList)?.mapNotNull { (it as? IonStruct)?.get("type") } ?: emptyList())
+        return listOf(t) + children.flatMap { allTypes(it) }
+    }
+
+    /** Rules on the types a document holds that the schema cannot express: a type nested deeper than
+     * [MAX_TYPE_DEPTH] (naming the case or table), and a map whose key is not a scalar type. */
+    fun typeShape(doc: IonDatagram): List<String> {
+        val roots = mutableListOf<Pair<String, IonValue?>>()
+        for (tc in cases(doc)) {
+            roots.add("case '${text(tc.get("name"))}'" to (tc.get("assert") as? IonStruct)?.get("type"))
+        }
+        for (c in doc.filterIsInstance<IonStruct>().filter { it.typeAnnotations.contains("catalog") }) {
+            for (t in (c.get("tables") as? IonList)?.filterIsInstance<IonStruct>() ?: emptyList()) {
+                roots.add("table ${(t.get("path") as? IonList)?.map { text(it) }} of catalog '${text(c.get("name"))}'" to t.get("type"))
+            }
+        }
+        val out = mutableListOf<String>()
+        for ((what, t) in roots) {
+            if (t == null) continue
+            if (typeDepth(t) > MAX_TYPE_DEPTH) {
+                out.add("$what: type nested deeper than $MAX_TYPE_DEPTH")
+                continue
+            }
+            for (m in allTypes(t).filter { kind(it) == "map" }) {
+                val k = kind((m as IonStruct).get("key"))
+                if (k in setOf("array", "bag", "row", "map", "struct")) {
+                    out.add("$what: map key of type $k is not a scalar type")
+                }
+            }
+        }
+        return out
+    }
+
+    /** Statements that are empty after trimming. */
+    fun blankStatements(doc: IonDatagram): List<String> =
+        cases(doc).filter { text(it.get("statement"))?.isBlank() ?: false }
+            .map { "case '${text(it.get("name"))}': blank statement" }
+
+    /** Namespaces (lists) that do not carry exactly one annotation, their name. */
+    fun badNamespaces(doc: IonDatagram): List<String> {
+        val out = mutableListOf<String>()
+        fun walk(v: IonValue) {
+            if (v is IonList) {
+                if (v.typeAnnotations.size != 1) {
+                    out.add("namespace with ${v.typeAnnotations.size} annotations ${v.typeAnnotations.toList()}; it needs exactly one, its name")
+                }
+                v.forEach { walk(it) }
+            }
+        }
+        doc.forEach { walk(it) }
+        return out
+    }
+
+    /** Table types that test no typing: `dynamic` or `unknown` as the table's type or as the element of a
+     * collection table, and rows (anywhere in a table's type) with an empty or repeated column name. */
+    fun tableTypes(doc: IonDatagram): List<String> {
+        val out = mutableListOf<String>()
+        for (c in doc.filterIsInstance<IonStruct>()) {
+            for (t in (c.get("tables") as? IonList)?.filterIsInstance<IonStruct>() ?: emptyList()) {
+                val what = "table ${(t.get("path") as? IonList)?.map { text(it) }} of catalog '${text(c.get("name"))}'"
+                val ty = t.get("type")
+                val top = kind(ty)
+                val element = if (top == "bag" || top == "array") kind((ty as IonStruct).get("element")) else null
+                if (top in setOf("dynamic", "unknown") || element in setOf("dynamic", "unknown")) {
+                    out.add("$what: type ${element ?: top} does not declare the table's type")
+                }
+                for (row in allTypes(ty).filter { kind(it) == "row" }) {
+                    val names = ((row as IonStruct).get("fields") as? IonList)
+                        ?.map { text((it as? IonStruct)?.get("name")) } ?: emptyList()
+                    if (names.any { it.isNullOrEmpty() }) out.add("$what: column with an empty name")
+                    names.groupBy { it }.filter { it.value.size > 1 }.forEach { out.add("$what: column '${it.key}' repeated") }
+                }
+            }
+        }
+        return out
+    }
+
     /** Test names repeated across all test documents (name, then the files it is in). */
     fun duplicateNames(docs: Map<String, IonDatagram>): List<String> =
         docs.flatMap { (file, doc) -> cases(doc).map { text(it.get("name")) to file } }
@@ -142,15 +243,25 @@ object TypingChecks {
     fun duplicateCatalogs(docs: Map<String, IonDatagram>): List<String> {
         val out = mutableListOf<String>()
         val catalogs = docs.flatMap { (file, doc) -> doc.filterIsInstance<IonStruct>().map { it to file } }
-        catalogs.groupBy({ text(it.first.get("name")) }, { it.second })
+        // Names that differ only in case collide: an unquoted name in a statement matches either.
+        catalogs.groupBy({ text(it.first.get("name"))?.lowercase() }, { text(it.first.get("name")) to it.second })
             .filter { it.value.size > 1 }
-            .forEach { out.add("catalog '${it.key}' declared more than once, in ${it.value}") }
+            .forEach { out.add("catalog '${it.key}' declared more than once (names compared ignoring case): ${it.value}") }
         for ((c, file) in catalogs) {
             val paths = (c.get("tables") as? IonList)?.map { t ->
                 ((t as? IonStruct)?.get("path") as? IonList)?.map { text(it) }
             } ?: emptyList()
-            paths.groupBy { it }.filter { it.value.size > 1 }.forEach {
-                out.add("table path ${it.key} repeated in catalog '${text(c.get("name"))}' ($file)")
+            paths.groupBy { p -> p?.map { it?.lowercase() } }.filter { it.value.size > 1 }.forEach {
+                out.add("table path ${it.value} repeated in catalog '${text(c.get("name"))}' ($file; names compared ignoring case)")
+            }
+            // A table path that is a prefix of another names both a table and a namespace.
+            val lower = paths.filterNotNull().map { p -> p.map { it?.lowercase() } }
+            for (a in lower) {
+                for (b in lower) {
+                    if (a.size < b.size && b.subList(0, a.size) == a) {
+                        out.add("table path $a of catalog '${text(c.get("name"))}' is also a namespace of $b ($file)")
+                    }
+                }
             }
         }
         return out
@@ -234,8 +345,11 @@ class TypingTestDataValidator {
     fun validateTypingTestDocument(file: File) {
         val doc = load(file)
         assertNone(TypingChecks.empty(doc, "test"))
+        assertNone(TypingChecks.typeShape(doc))
         assertValid(testDocument, doc)
         assertNone(TypingChecks.typeRules(doc))
+        assertNone(TypingChecks.blankStatements(doc))
+        assertNone(TypingChecks.badNamespaces(doc))
     }
 
     @ParameterizedTest
@@ -243,8 +357,10 @@ class TypingTestDataValidator {
     fun validateTypingCatalogDocument(file: File) {
         val doc = load(file)
         assertNone(TypingChecks.empty(doc, "catalog"))
+        assertNone(TypingChecks.typeShape(doc))
         assertValid(catalogDocument, doc)
         assertNone(TypingChecks.typeRules(doc))
+        assertNone(TypingChecks.tableTypes(doc))
     }
 
     @Test
@@ -313,9 +429,56 @@ class TypingTestDataValidator {
     @Test
     fun checkEmptyAndDeepDocuments() {
         assertEquals(1, TypingChecks.empty(load(""), "test").size)
-        val deep = "{ type: array, element: ".repeat(MAX_TYPE_DEPTH + 1) + "bool" + " }".repeat(MAX_TYPE_DEPTH + 1)
+        val deep = "{ type: array, element: ".repeat(MAX_DOCUMENT_DEPTH + 1) + "bool" + " }".repeat(MAX_DOCUMENT_DEPTH + 1)
         assertEquals(1, TypingChecks.tooDeep(load(deep)).size)
         assertNone(TypingChecks.tooDeep(load("{ type: array, element: bool }")))
+        // A type deeper than MAX_TYPE_DEPTH names its case.
+        val deepType = "{ type: array, element: ".repeat(MAX_TYPE_DEPTH) + "bool" + " }".repeat(MAX_TYPE_DEPTH)
+        val problems = TypingChecks.typeShape(load(caseIn("deep", """{ catalog: "c" }""").replace("{ result: TypeCheckFail }", "{ result: TypeCheckSuccess, type: $deepType }")))
+        assertEquals(1, problems.size)
+        assertTrue(problems[0].contains("case 'deep'"), problems[0])
+        assertEquals(3, TypingChecks.typeDepth(load("{ type: bag, element: { type: row, fields: [ { name: \"a\", type: integer } ] } }")[0]))
+    }
+
+    @Test
+    fun checkMapKeys() {
+        val bad = caseIn("m", """{ catalog: "c" }""").replace("{ result: TypeCheckFail }", "{ result: TypeCheckSuccess, type: { type: map, key: { type: bag, element: integer }, value: integer } }")
+        assertEquals(1, TypingChecks.typeShape(load(bad)).size)
+        val ok = caseIn("m", """{ catalog: "c" }""").replace("{ result: TypeCheckFail }", "{ result: TypeCheckSuccess, type: { type: map, key: string, value: { type: bag, element: integer } } }")
+        assertNone(TypingChecks.typeShape(load(ok)))
+    }
+
+    @Test
+    fun checkBlankStatementsAndNamespaces() {
+        val blank = load("""{ name: "b", statement: "   ", session: { catalog: "c" }, assert: { result: TypeCheckFail } }""")
+        assertEquals(1, TypingChecks.blankStatements(blank).size)
+        assertEquals(1, TypingChecks.badNamespaces(load("[ ${caseIn("x", """{ catalog: "c" }""")} ]")).size)
+        assertEquals(1, TypingChecks.badNamespaces(load("a::b::[ ${caseIn("x", """{ catalog: "c" }""")} ]")).size)
+        assertNone(TypingChecks.badNamespaces(load("'ns'::[ ${caseIn("x", """{ catalog: "c" }""")} ]")))
+    }
+
+    @Test
+    fun checkTableTypes() {
+        fun tables(t: String) = load("""catalog::{ name: "c", tables: [ { path: ["t"], type: $t } ] }""")
+        assertEquals(1, TypingChecks.tableTypes(tables("dynamic")).size)
+        assertEquals(1, TypingChecks.tableTypes(tables("unknown")).size)
+        assertEquals(1, TypingChecks.tableTypes(tables("{ type: bag, element: dynamic }")).size)
+        assertEquals(1, TypingChecks.tableTypes(tables("{ type: bag, element: { type: row, fields: [ { name: \"a\", type: integer }, { name: \"a\", type: string } ] } }")).size)
+        assertEquals(1, TypingChecks.tableTypes(tables("{ type: bag, element: { type: row, fields: [ { name: \"\", type: integer } ] } }")).size)
+        assertNone(TypingChecks.tableTypes(tables("{ type: bag, element: { type: row, fields: [ { name: \"a\", type: integer } ] } }")))
+        assertNone(TypingChecks.tableTypes(tables("{ type: bag, element: struct }")))
+        // A table may also be a single value, such as a row.
+        assertNone(TypingChecks.tableTypes(tables("{ type: row, fields: [ { name: \"a\", type: { type: array, element: integer } } ] }")))
+    }
+
+    @Test
+    fun checkCaseInsensitiveAndPrefixTablePaths() {
+        val caseOnly = load("""catalog::{ name: "e", tables: [ { path: ["orders"], type: struct }, { path: ["ORDERS"], type: struct } ] }""")
+        assertEquals(1, TypingChecks.duplicateCatalogs(mapOf("e.ion" to caseOnly)).size)
+        val catalogCase = load("""catalog::{ name: "examples", tables: [] } catalog::{ name: "Examples", tables: [] }""")
+        assertEquals(1, TypingChecks.duplicateCatalogs(mapOf("x.ion" to catalogCase)).size)
+        val prefix = load("""catalog::{ name: "e", tables: [ { path: ["archive"], type: struct }, { path: ["archive", "events"], type: struct } ] }""")
+        assertEquals(1, TypingChecks.duplicateCatalogs(mapOf("p.ion" to prefix)).size)
     }
 
     // Positive tests of the schema

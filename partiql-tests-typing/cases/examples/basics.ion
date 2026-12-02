@@ -36,8 +36,8 @@
         }
     },
     {
-        name: "typing example: EXCEPT of incompatible row types fails",
-        statement: "SELECT a FROM <<{'a': 1}>> EXCEPT SELECT a FROM <<{'a': 'x'}>>",
+        name: "typing example: a call to an undefined function fails",
+        statement: "SELECT placeholder_function(o.id) FROM orders AS o",
         session: { catalog: "examples" },
         assert: {
             result: TypeCheckFail
