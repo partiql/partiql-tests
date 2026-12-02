@@ -364,6 +364,15 @@ class TypingTestDataValidator {
     }
 
     @Test
+    fun schemaDeclaresItsFormatVersion() {
+        val header = ion.loader.load(Paths.get(PARTIQL_TESTS_TYPING, "typing-schema.isl").toFile())
+            .filterIsInstance<IonStruct>()
+            .firstOrNull { it.typeAnnotations.contains("schema_header") }
+        val version = (header?.get("typing_format_version") as? IonInt)?.intValue()
+        assertEquals(1, version, "typing-schema.isl must declare typing_format_version")
+    }
+
+    @Test
     fun everyDirectoryHasData() {
         assertTrue(typingFiles("cases").isNotEmpty(), "no test documents under cases/")
         assertTrue(typingFiles("catalogs").isNotEmpty(), "no catalog documents under catalogs/")

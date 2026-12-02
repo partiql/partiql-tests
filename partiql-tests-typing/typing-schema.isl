@@ -1,4 +1,7 @@
 schema_header::{
+    // The typing test format's version. It changes when a change to this schema would reject
+    // files written for an earlier version; see README.md.
+    typing_format_version: 1
 }
 
 // Typing tests: a statement, the session it is typed in, and the result type it must get,

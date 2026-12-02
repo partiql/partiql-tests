@@ -54,3 +54,10 @@ A type is written with every parameter explicit, so a runner needs no defaults t
   them only as data from the run that recorded it, and no runner is required to check them.
 
 The cases under `cases/examples/` illustrate the format.
+
+## Version
+
+The format's version is `typing_format_version` in the header of `typing-schema.isl`; this is
+version 1. The data files carry no version of their own: the schema and the data change
+together in one commit, and the validator checks the data against the schema beside it.
+A change that would reject files written for the previous version increments the version.
