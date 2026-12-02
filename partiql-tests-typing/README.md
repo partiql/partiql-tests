@@ -44,6 +44,15 @@ A type is written with every parameter explicit, so a runner needs no defaults t
   compares the type without the values of the listed parameters. An implementation may
   compare them too, as a stricter check of its own.
 
+## Absent values and unions
+
+- NULL and MISSING are absent values, not types: every type admits them. A type therefore
+  says nothing about nullability, and types are compared without it. `unknown` is the type of
+  an expression that can only be absent, such as a NULL or MISSING literal.
+- The grammar has no union type. Where an expression may have values of several different
+  types (for example a CASE whose branches are an integer and a string), its type is written
+  `dynamic`.
+
 ## Assertions
 
 - `{result: TypeCheckSuccess, type}`: type checking succeeds and the result has exactly
