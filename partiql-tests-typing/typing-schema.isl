@@ -65,8 +65,9 @@ type::{
     }
 }
 
-// An approximate numeric with a binary precision, as in SQL's FLOAT(p). `real` and `double` stay
-// the atomic names for the two common widths.
+// An approximate numeric with a binary precision, as in SQL's FLOAT(p). `real` and `double` are
+// the standard spelling of binary precision 24 and 53, so the validator rejects `float` with
+// precision 24 or 53.
 type::{
     name: FloatType,
     type: struct,
@@ -300,7 +301,8 @@ type::{
     }
 }
 
-// The session a statement is typed in: the current catalog and the current namespace in it.
+// The session a statement is typed in: the current catalog and the current namespace in it. An
+// omitted `path` is the catalog's root namespace.
 type::{
     name: Session,
     type: struct,

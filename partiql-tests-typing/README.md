@@ -9,7 +9,8 @@ checks every file here against it.
   their path in the catalog (namespace parts, then the table's name) and the type of their
   value.
 - `cases/**.ion`: test documents. A case gives `name` (unique across all cases),
-  `statement`, `session` (the current `catalog`, and the current namespace `path` in it), and
+  `statement`, `session` (the current `catalog`, and the current namespace `path` in it; an
+  omitted `path` is the catalog's root namespace), and
   `assert`, one assertion.
 - A table's `path` parts and a catalog's `name` are exact names. How a name in a statement
   matches them (for example, an unquoted name matching regardless of case) is the language's
@@ -52,7 +53,8 @@ A type is written with every parameter explicit, so a runner needs no defaults t
   `smallint`, `integer`, `bigint`, `real`, `double`, `string`, `date`, and `struct` (an open
   struct, fields unknown);
 - `{type: float, precision}` (an approximate numeric of binary precision `precision`, as in
-  SQL's `FLOAT(p)`), `{type: variant, encoding}` (a value embedded in another data format such
+  SQL's `FLOAT(p)`; the standard spelling of binary precision 24 is `real` and of 53 is
+  `double`, so `float` with precision 24 or 53 is not allowed), `{type: variant, encoding}` (a value embedded in another data format such
   as `"ion"`, opaque to typing),
 - `{type: decimal | numeric, precision, scale}`, `{type: char | varchar | blob | clob,
   length}`, `{type: time | time_tz | timestamp | timestamp_tz, precision}` and

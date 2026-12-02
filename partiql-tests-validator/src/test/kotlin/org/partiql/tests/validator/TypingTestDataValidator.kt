@@ -133,6 +133,13 @@ object TypingChecks {
                         out.add("$kind with scale $s greater than precision $p")
                     }
                 }
+                if (kind == "float") {
+                    // `real` and `double` are the standard spelling of these two precisions.
+                    when ((v.get("precision") as? IonInt)?.intValue()) {
+                        24 -> out.add("float with precision 24 is written `real`")
+                        53 -> out.add("float with precision 53 is written `double`")
+                    }
+                }
                 val unspecified = (v.get("unspecified") as? IonList)?.map { (it as? IonSymbol)?.stringValue() }
                 if (unspecified != null && unspecified.size != unspecified.toSet().size) {
                     out.add("repeated entry in unspecified $unspecified")
@@ -546,6 +553,21 @@ class TypingTestDataValidator {
     }
 
     @Test
+    fun checkFloatStandardSpelling() {
+        assertEquals(1, TypingChecks.typeRules(load("{ type: float, precision: 24 }")).size)
+        assertEquals(1, TypingChecks.typeRules(load("{ type: float, precision: 53 }")).size)
+        assertNone(TypingChecks.typeRules(load("{ type: float, precision: 10 }")))
+        assertNone(TypingChecks.typeRules(load("real")))
+    }
+
+    @Test
+    fun checkOmittedSessionPathIsTheCatalogRoot() {
+        // A table at the catalog's root resolves without a path; one in a namespace needs it.
+        val root = load(caseIn("r", """{ catalog: "c" }"""))
+        assertNone(TypingChecks.unresolvedSessions(mapOf("r.ion" to root), catalogs))
+    }
+
+    @Test
     fun checkEmptyColumnNamesAreReportedOnce() {
         val t = load("""catalog::{ name: "c", tables: [ { path: ["t"], type: { type: bag, element: { type: row, fields: [ { name: "", type: integer }, { name: "", type: string } ] } } } ] }""")
         assertEquals(1, TypingChecks.tableTypes(t).size, TypingChecks.tableTypes(t).toString())
@@ -669,7 +691,7 @@ class TypingTestDataValidator {
                                 { name: "f", type: { type: map, key: string, value: struct } },
                                 { name: "g", type: { type: interval, qualifier: day_to_second, precision: 2, fractional_precision: 6 } },
                                 { name: "h", type: { type: interval, qualifier: year_to_month, precision: 2 } },
-                                { name: "i", type: { type: float, precision: 24, unspecified: [precision] } },
+                                { name: "i", type: { type: float, precision: 10, unspecified: [precision] } },
                                 { name: "j", type: { type: variant, encoding: "ion" } },
                                 // Repeated on purpose: a row keeps duplicate field names, in order.
                                 { name: "h", type: bool }
