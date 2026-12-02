@@ -17,9 +17,10 @@ checks every file here against it.
   name resolution, which the cases test. So that no case depends on how an ambiguity is
   resolved, two catalogs, or two tables of a catalog, may not have names that differ only in
   case, and a table's path may not also be the namespace of another table.
-- A table's type is a collection (`bag` or `array`) of rows or structs, or a single value
-  (a table may name one row, for example). `dynamic` and `unknown` are not allowed as a table's
-  type or as its element type, and a row in a table's type may not have an empty column name
+- A table's type is a collection (`bag` or `array`) of any type other than `dynamic` or
+  `unknown`, or a single value (a table may name one row, for example). `dynamic` and `unknown`
+  are not allowed as a table's type, nor as the element type at any level of nested
+  collections (`bag` of `array` of `dynamic` is rejected too), and a row in a table's type may not have an empty column name
   or two column names that differ only in case.
 - A namespace is a list with exactly one annotation, its name: `'ns'::[ ... ]`.
 - A map's key type is a scalar type or `dynamic`. It may not be a collection, a row, a struct,
@@ -54,8 +55,8 @@ A type is written with every parameter explicit, so a runner needs no defaults t
   struct, fields unknown);
 - `{type: float, precision}` (an approximate numeric of binary precision `precision`, as in
   SQL's `FLOAT(p)`; the standard spelling of binary precision 24 is `real` and of 53 is
-  `double`, so `float` with precision 24 or 53 is not allowed), `{type: variant, encoding}` (a value embedded in another data format such
-  as `"ion"`, opaque to typing),
+  `double`, so `float` with precision 24 or 53 is not allowed), and `{type: variant,
+  encoding}` (a value embedded in another data format such as `"ion"`, opaque to typing);
 - `{type: decimal | numeric, precision, scale}`, `{type: char | varchar | blob | clob,
   length}`, `{type: time | time_tz | timestamp | timestamp_tz, precision}` and
   `{type: interval, qualifier, precision}`, with `fractional_precision` too when the
@@ -97,7 +98,7 @@ incompatible (it would increment `typing_format_version`).
 ## Assertions
 
 - `{result: TypeCheckSuccess, type}`: type checking succeeds and the result has exactly
-  `type`. For a query, its output columns are the fields of the row type in it.
+  `type`. For a query whose element type is a row, its output columns are that row's fields.
 - `{result: TypeCheckFail, location?, codes?}`: type checking fails. That is all a runner
   checks. `location` and `codes` are informational: implementations report positions and
   error codes differently, so a case carries them only as data from the run that recorded it,

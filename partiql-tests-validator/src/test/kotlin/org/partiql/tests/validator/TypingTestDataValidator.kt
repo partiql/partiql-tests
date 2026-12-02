@@ -31,6 +31,7 @@ import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ArgumentsSource
 import java.io.File
+import java.nio.file.FileSystemException
 import java.nio.file.Files
 import java.nio.file.Paths
 import kotlin.test.Test
@@ -262,9 +263,15 @@ object TypingChecks {
                 val what = tableLabel(c, t)
                 val ty = t.get("type")
                 val top = kind(ty)
-                val element = if (top == "bag" || top == "array") kind((ty as? IonStruct)?.get("element")) else null
-                if (top in setOf("dynamic", "unknown") || element in setOf("dynamic", "unknown")) {
-                    out.add("$what: type ${element ?: top} does not declare the table's type")
+                // Follow nested collections down to the first non-collection element.
+                var level: IonValue? = ty
+                var leaf = top
+                while ((leaf == "bag" || leaf == "array") && level is IonStruct) {
+                    level = level.get("element")
+                    leaf = kind(level)
+                }
+                if (leaf in setOf("dynamic", "unknown")) {
+                    out.add("$what: type $leaf (${if (leaf == top) "as the table's type" else "as a collection's element"}) does not declare the table's type")
                 }
                 for (row in allTypes(ty).filterIsInstance<IonStruct>().filter { kind(it) == "row" }) {
                     val names = (row.get("fields") as? IonList)
@@ -527,7 +534,7 @@ class TypingTestDataValidator {
             true
         } catch (e: UnsupportedOperationException) {
             false
-        } catch (e: java.nio.file.FileSystemException) {
+        } catch (e: FileSystemException) {
             false
         } catch (e: SecurityException) {
             false
@@ -645,6 +652,11 @@ class TypingTestDataValidator {
         assertEquals(1, TypingChecks.tableTypes(tables("dynamic")).size)
         assertEquals(1, TypingChecks.tableTypes(tables("unknown")).size)
         assertEquals(1, TypingChecks.tableTypes(tables("{ type: bag, element: dynamic }")).size)
+        // Nested collections are followed to their element.
+        assertEquals(1, TypingChecks.tableTypes(tables("{ type: bag, element: { type: array, element: dynamic } }")).size)
+        assertEquals(1, TypingChecks.tableTypes(tables("{ type: array, element: { type: bag, element: unknown } }")).size)
+        // A collection of scalars is a valid table type.
+        assertNone(TypingChecks.tableTypes(tables("{ type: bag, element: integer }")))
         assertEquals(1, TypingChecks.tableTypes(tables("{ type: bag, element: { type: row, fields: [ { name: \"a\", type: integer }, { name: \"a\", type: string } ] } }")).size)
         assertEquals(1, TypingChecks.tableTypes(tables("{ type: bag, element: { type: row, fields: [ { name: \"\", type: integer } ] } }")).size)
         assertNone(TypingChecks.tableTypes(tables("{ type: bag, element: { type: row, fields: [ { name: \"a\", type: integer } ] } }")))
@@ -825,6 +837,12 @@ class TypingTestDataValidator {
         assertInvalid(testDocument, success("{ type: variant }"))
         assertInvalid(testDocument, success("{ type: variant, encoding: \"\" }"))
         assertInvalid(testDocument, success("float"))
+    }
+
+    @Test
+    fun testEmptySessionPathAndEmptyCodesAreRejected() {
+        assertInvalid(testDocument, case("{ result: TypeCheckFail }", session = "session: { catalog: \"c\", path: [] },"))
+        assertInvalid(testDocument, case("{ result: TypeCheckFail, codes: [] }"))
     }
 
     @Test

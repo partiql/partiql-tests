@@ -310,7 +310,12 @@ type::{
     content: closed,
     fields: {
         catalog: { type: string, codepoint_length: range::[1, max], occurs: required },
-        path: { type: list, element: { type: string, codepoint_length: range::[1, max] } }
+        // Not empty: the root namespace is written by omitting `path`, so it has one form.
+        path: {
+            type: list,
+            container_length: range::[1, max],
+            element: { type: string, codepoint_length: range::[1, max] }
+        }
     }
 }
 
@@ -343,7 +348,11 @@ type::{
     fields: {
         result: { type: symbol, valid_values: [TypeCheckFail], occurs: required },
         location: { type: Location },
-        codes: { type: list, element: { type: string, codepoint_length: range::[1, max] } }
+        codes: {
+            type: list,
+            container_length: range::[1, max],
+            element: { type: string, codepoint_length: range::[1, max] }
+        }
     }
 }
 
