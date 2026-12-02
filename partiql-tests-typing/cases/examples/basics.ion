@@ -18,12 +18,12 @@
         }
     },
     {
-        name: "typing example: a bare DECIMAL cast keeps its default parameters",
-        statement: "CAST(1 AS DECIMAL)",
+        name: "typing example: a cast to DECIMAL with explicit parameters",
+        statement: "CAST(1 AS DECIMAL(5, 2))",
         session: { catalog: "examples" },
         assert: {
             result: TypeCheckSuccess,
-            type: { type: decimal, precision: 38, scale: 0, unspecified: [precision, scale] }
+            type: { type: decimal, precision: 5, scale: 2 }
         }
     },
     {
@@ -40,8 +40,7 @@
         statement: "SELECT a FROM <<{'a': 1}>> EXCEPT SELECT a FROM <<{'a': 'x'}>>",
         session: { catalog: "examples" },
         assert: {
-            result: TypeCheckFail,
-            codes: ["SET_OP_SCHEMA_INCOMPATIBLE"]
+            result: TypeCheckFail
         }
     }
 ]

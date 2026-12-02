@@ -10,7 +10,10 @@ checks every file here against it.
   value.
 - `cases/**.ion`: test documents. A case gives `name` (unique across all cases),
   `statement`, `session` (the current `catalog`, and the current namespace `path` in it), and
-  `assert`.
+  `assert`, one assertion.
+- A table's `path` parts and a catalog's `name` are exact, case-sensitive names. How a name in a
+  statement matches them (for example, an unquoted name matching regardless of case) is the
+  language's name resolution, which the cases test.
 
 ## Types
 
@@ -23,8 +26,9 @@ A type is written with every parameter explicit, so a runner needs no defaults t
   `{type: interval, qualifier, precision, fractional_precision?}`;
 - `{type: array | bag, element}`, `{type: map, key, value}`, and `{type: row, fields: [{name,
   type}, ..]}` (a closed, ordered row, its fields in order);
-- `unspecified: [..]` lists the parameters a statement left out (`CAST(x AS DECIMAL)`), whose
-  values are then the defaults written beside it.
+- `unspecified: [..]` lists the parameters a statement left out (`CAST(x AS DECIMAL)`). The
+  values written beside it are the defaults the case was recorded with; SQL leaves such
+  defaults to the implementation, so a runner may compare them or skip them, and says which.
 
 ## Assertions
 
@@ -32,7 +36,7 @@ A type is written with every parameter explicit, so a runner needs no defaults t
   `type`. For a query, its output columns are the fields of the row type in it.
 - `{result: TypeCheckFail, location?, codes?}`: type checking fails. `location` (1-based
   `line` and `column`, `length` in characters) is where the first error is reported.
-  `codes` is informational: error codes differ between implementations, and no runner is
-  required to check them.
+  `codes` is informational: error codes differ between implementations, so a case carries
+  them only as data from the run that recorded it, and no runner is required to check them.
 
 The cases under `cases/examples/` illustrate the format.

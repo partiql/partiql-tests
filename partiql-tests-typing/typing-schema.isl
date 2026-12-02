@@ -19,7 +19,8 @@ type::{
         CollectionType,
         RowType,
         MapType,
-        IntervalType
+        IntervalType,
+        IntervalSecondType
     ]
 }
 
@@ -29,57 +30,72 @@ type::{
 type::{
     name: AtomicType,
     type: symbol,
+    annotations: closed::[],
     valid_values: [
         dynamic, unknown, bool, tinyint, smallint, integer, bigint, real, double, string,
         date, struct
     ]
 }
 
-// The parameters a statement left unspecified (e.g. `CAST(x AS DECIMAL)`), whose explicit
-// values above are then the defaults.
-type::{
-    name: Unspecified,
-    type: list,
-    element: { type: symbol, valid_values: [precision, scale, length, fractional_precision] }
-}
+// `unspecified` lists the parameters a statement left out (e.g. `CAST(x AS DECIMAL)`); the
+// values written beside it are then the defaults the case was recorded with. Each type allows
+// only its own parameters; the validator also rejects a repeated entry.
 
 type::{
     name: ExactNumericType,
     type: struct,
+    annotations: closed::[],
     content: closed,
     fields: {
         type: { type: symbol, valid_values: [decimal, numeric], occurs: required },
-        precision: { type: int, valid_values: range::[1, 38], occurs: required },
-        scale: { type: int, valid_values: range::[0, 38], occurs: required },
-        unspecified: Unspecified
+        // No upper bound: exact numerics past 38 digits stay exact. The validator checks
+        // scale <= precision.
+        precision: { type: int, valid_values: range::[1, max], occurs: required },
+        scale: { type: int, valid_values: range::[0, max], occurs: required },
+        unspecified: {
+            type: list,
+            container_length: range::[1, 2],
+            element: { type: symbol, valid_values: [precision, scale] }
+        }
     }
 }
 
 type::{
     name: LengthType,
     type: struct,
+    annotations: closed::[],
     content: closed,
     fields: {
         type: { type: symbol, valid_values: [char, varchar, blob, clob], occurs: required },
         length: { type: int, valid_values: range::[1, max], occurs: required },
-        unspecified: Unspecified
+        unspecified: {
+            type: list,
+            container_length: 1,
+            element: { type: symbol, valid_values: [length] }
+        }
     }
 }
 
 type::{
     name: DatetimeType,
     type: struct,
+    annotations: closed::[],
     content: closed,
     fields: {
         type: { type: symbol, valid_values: [time, time_tz, timestamp, timestamp_tz], occurs: required },
         precision: { type: int, valid_values: range::[0, 9], occurs: required },
-        unspecified: Unspecified
+        unspecified: {
+            type: list,
+            container_length: 1,
+            element: { type: symbol, valid_values: [precision] }
+        }
     }
 }
 
 type::{
     name: CollectionType,
     type: struct,
+    annotations: closed::[],
     content: closed,
     fields: {
         type: { type: symbol, valid_values: [array, bag], occurs: required },
@@ -91,6 +107,7 @@ type::{
 type::{
     name: RowType,
     type: struct,
+    annotations: closed::[],
     content: closed,
     fields: {
         type: { type: symbol, valid_values: [row], occurs: required },
@@ -101,6 +118,7 @@ type::{
 type::{
     name: Field,
     type: struct,
+    annotations: closed::[],
     content: closed,
     fields: {
         name: { type: string, occurs: required },
@@ -111,6 +129,7 @@ type::{
 type::{
     name: MapType,
     type: struct,
+    annotations: closed::[],
     content: closed,
     fields: {
         type: { type: symbol, valid_values: [map], occurs: required },
@@ -119,23 +138,51 @@ type::{
     }
 }
 
+// An interval without a seconds field: no fractional seconds precision.
 type::{
     name: IntervalType,
     type: struct,
+    annotations: closed::[],
     content: closed,
     fields: {
         type: { type: symbol, valid_values: [interval], occurs: required },
         qualifier: {
             type: symbol,
             valid_values: [
-                year, month, day, hour, minute, second, year_to_month, day_to_hour,
-                day_to_minute, day_to_second, hour_to_minute, hour_to_second, minute_to_second
+                year, month, day, hour, minute, year_to_month, day_to_hour, day_to_minute,
+                hour_to_minute
             ],
             occurs: required
         },
         precision: { type: int, valid_values: range::[1, 9], occurs: required },
-        fractional_precision: { type: int, valid_values: range::[0, 9] },
-        unspecified: Unspecified
+        unspecified: {
+            type: list,
+            container_length: 1,
+            element: { type: symbol, valid_values: [precision] }
+        }
+    }
+}
+
+// An interval ending in seconds: its fractional seconds precision is required.
+type::{
+    name: IntervalSecondType,
+    type: struct,
+    annotations: closed::[],
+    content: closed,
+    fields: {
+        type: { type: symbol, valid_values: [interval], occurs: required },
+        qualifier: {
+            type: symbol,
+            valid_values: [second, day_to_second, hour_to_second, minute_to_second],
+            occurs: required
+        },
+        precision: { type: int, valid_values: range::[1, 9], occurs: required },
+        fractional_precision: { type: int, valid_values: range::[0, 9], occurs: required },
+        unspecified: {
+            type: list,
+            container_length: range::[1, 2],
+            element: { type: symbol, valid_values: [precision, fractional_precision] }
+        }
     }
 }
 
@@ -153,7 +200,7 @@ type::{
 type::{
     name: TypingCatalog,
     type: struct,
-    annotations: required::[catalog],
+    annotations: closed::required::[catalog],
     content: closed,
     fields: {
         name: { type: string, codepoint_length: range::[1, max], occurs: required },
@@ -166,6 +213,7 @@ type::{
 type::{
     name: Table,
     type: struct,
+    annotations: closed::[],
     content: closed,
     fields: {
         path: {
@@ -192,6 +240,7 @@ type::{
 type::{
     name: TypingNamespace,
     type: list,
+    container_length: range::[1, max],
     element: { one_of: [TypingTestCase, TypingNamespace] },
     content: closed
 }
@@ -199,20 +248,15 @@ type::{
 type::{
     name: TypingTestCase,
     type: struct,
+    annotations: closed::[],
     content: closed,
     fields: {
         name: { type: string, occurs: required, codepoint_length: range::[1, 350] },
         statement: { type: string, occurs: required },
         session: { type: Session, occurs: required },
-        assert: {
-            type: {
-                one_of: [
-                    TypingAssertion,
-                    { type: list, element: TypingAssertion, container_length: range::[1, max] }
-                ]
-            },
-            occurs: required
-        }
+        // One assertion: typing has no evaluation modes, so a list would only allow
+        // contradictions.
+        assert: { type: TypingAssertion, occurs: required }
     }
 }
 
@@ -220,6 +264,7 @@ type::{
 type::{
     name: Session,
     type: struct,
+    annotations: closed::[],
     content: closed,
     fields: {
         catalog: { type: string, codepoint_length: range::[1, max], occurs: required },
@@ -237,6 +282,7 @@ type::{
 type::{
     name: TypeCheckSuccessAssertion,
     type: struct,
+    annotations: closed::[],
     content: closed,
     fields: {
         result: { type: symbol, valid_values: [TypeCheckSuccess], occurs: required },
@@ -250,6 +296,7 @@ type::{
 type::{
     name: TypeCheckFailAssertion,
     type: struct,
+    annotations: closed::[],
     content: closed,
     fields: {
         result: { type: symbol, valid_values: [TypeCheckFail], occurs: required },
@@ -261,6 +308,7 @@ type::{
 type::{
     name: Location,
     type: struct,
+    annotations: closed::[],
     content: closed,
     fields: {
         line: { type: int, valid_values: range::[1, max], occurs: required },
