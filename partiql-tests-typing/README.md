@@ -18,8 +18,8 @@ checks every file here against it.
   case, and a table's path may not also be the namespace of another table.
 - A table's type is a collection (`bag` or `array`) of rows or structs, or a single value
   (a table may name one row, for example). `dynamic` and `unknown` are not allowed as a table's
-  type or as its element type, and a row in a table's type may not have an empty or repeated
-  column name.
+  type or as its element type, and a row in a table's type may not have an empty column name
+  or two column names that differ only in case.
 - A namespace is a list with exactly one annotation, its name: `'ns'::[ ... ]`.
 - A map's key type is a scalar type or `dynamic`. It may not be a collection, a row, a struct,
   a map, or `unknown` (a map key is never absent).
@@ -69,9 +69,10 @@ A type is written with every parameter explicit, so a runner needs no defaults t
 ## Typing mode
 
 The cases assume strict typing, the type-checking counterpart of `EvalModeError`. A function or
-operator applied to arguments of the wrong type (`5 > 'a'`, `NOT {a: 1}`) is a type error, so a
-case for it asserts `TypeCheckFail`; it is not typed as MISSING (`unknown`), as the permissive
-mode of the specification (section 7.1) would. Permissive typing is out of scope for this
+operator applied to arguments of the wrong type is a type error. For example, with a string
+column `note`, a case for `SELECT o.note > 5 FROM orders AS o` asserts `TypeCheckFail`; the
+comparison is not typed as MISSING (`unknown`), as the permissive mode of the specification
+(section 7.1) would type it. Permissive typing is out of scope for this
 version of the format: in permissive mode such errors are deferred to evaluation, which leaves
 little for static typing to assert. A case carries no mode field. If permissive cases are added
 later, that is a new format version.

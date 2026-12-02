@@ -17,6 +17,7 @@ package org.partiql.tests.validator
 import com.amazon.ion.IonDatagram
 import com.amazon.ion.IonInt
 import com.amazon.ion.IonList
+import com.amazon.ion.IonSequence
 import com.amazon.ion.IonString
 import com.amazon.ion.IonStruct
 import com.amazon.ion.IonSymbol
@@ -24,6 +25,9 @@ import com.amazon.ion.IonValue
 import com.amazon.ion.system.IonSystemBuilder
 import com.amazon.ionschema.IonSchemaSystemBuilder
 import com.amazon.ionschema.Type
+import org.junit.jupiter.api.Assumptions.assumeTrue
+import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.io.TempDir
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ArgumentsSource
 import java.io.File
@@ -49,8 +53,10 @@ private const val MAX_TYPE_DEPTH = 32
  * The `.ion` files under `dir` (relative to [PARTIQL_TESTS_TYPING]), sorted by path. A symbolic link is
  * an error, so every file read is inside the directory.
  */
-private fun typingFiles(dir: String): List<File> {
-    val root = File(PARTIQL_TESTS_TYPING, dir)
+private fun typingFiles(dir: String): List<File> = typingFilesUnder(File(PARTIQL_TESTS_TYPING, dir))
+
+/** [typingFiles] under any root directory. */
+internal fun typingFilesUnder(root: File): List<File> {
     return root.walk()
         .onEnter { d ->
             check(!Files.isSymbolicLink(d.toPath())) { "symbolic link in typing data: $d" }
@@ -96,13 +102,18 @@ object TypingChecks {
             }
             when (v) {
                 is IonStruct -> v.forEach { walk(it, depth + 1) }
-                is IonList -> v.forEach { walk(it, depth + 1) }
+                is IonSequence -> v.forEach { walk(it, depth + 1) }
                 else -> {}
             }
         }
         doc.forEach { walk(it, 0) }
         return out.distinct()
     }
+
+    /** The documents among `docs` nested deeper than [MAX_DOCUMENT_DEPTH], one message each. */
+    fun tooDeepDocuments(vararg docs: Map<String, IonDatagram>): List<String> =
+        docs.flatMap { it.entries }.filter { tooDeep(it.value).isNotEmpty() }
+            .map { "${it.key}: document nested deeper than $MAX_DOCUMENT_DEPTH; fix it before cross-file checks can run" }
 
     /** A document with nothing in it: a truncated file. */
     fun empty(doc: IonDatagram, what: String): List<String> =
@@ -235,7 +246,8 @@ object TypingChecks {
     }
 
     /** Table types that test no typing: `dynamic` or `unknown` as the table's type or as the element of a
-     * collection table, and rows (anywhere in a table's type) with an empty or repeated column name. */
+     * collection table, and rows (anywhere in a table's type) with an empty column name, or two column names
+     * that differ only in case. */
     fun tableTypes(doc: IonDatagram): List<String> {
         val out = mutableListOf<String>()
         for (c in doc.filterIsInstance<IonStruct>()) {
@@ -251,7 +263,10 @@ object TypingChecks {
                     val names = (row.get("fields") as? IonList)
                         ?.map { text((it as? IonStruct)?.get("name")) } ?: emptyList()
                     if (names.any { it.isNullOrEmpty() }) out.add("$what: column with an empty name")
-                    names.groupBy { it }.filter { it.value.size > 1 }.forEach { out.add("$what: column '${it.key}' repeated") }
+                    // Compared ignoring case, as catalog and table names are: an unquoted name in a statement
+                    // matches either.
+                    names.filter { !it.isNullOrEmpty() }.groupBy { it?.lowercase() }.filter { it.value.size > 1 }
+                        .forEach { out.add("$what: column names ${it.value} repeated (compared ignoring case)") }
                 }
             }
         }
@@ -281,12 +296,11 @@ object TypingChecks {
                 out.add("table path ${it.value} repeated in catalog '${text(c.get("name"))}' ($file; names compared ignoring case)")
             }
             // A table path that is a prefix of another names both a table and a namespace.
-            val lower = paths.filterNotNull().map { p -> p.map { it?.lowercase() } }
+            val lower = paths.filterNotNull().map { p -> p.map { it?.lowercase() } }.distinct()
             for (a in lower) {
-                for (b in lower) {
-                    if (a.size < b.size && b.subList(0, a.size) == a) {
-                        out.add("table path $a of catalog '${text(c.get("name"))}' is also a namespace of $b ($file)")
-                    }
+                val under = lower.filter { b -> a.size < b.size && b.subList(0, a.size) == a }
+                if (under.isNotEmpty()) {
+                    out.add("table path $a of catalog '${text(c.get("name"))}' is also a namespace, of ${under.size} other table(s) such as ${under.first()} ($file)")
                 }
             }
         }
@@ -313,7 +327,10 @@ object TypingChecks {
                 val name = text(tc.get("name"))
                 val tables = tablePaths[catalog]
                 if (tables == null) {
-                    out.add("case '$name' ($file): catalog '$catalog' is not declared")
+                    // The same comparison the duplicate check uses.
+                    val similar = tablePaths.keys.filter { it != null && it.lowercase() == catalog?.lowercase() }
+                    val hint = if (similar.isEmpty()) "" else "; names are exact, did you mean '${similar.first()}'?"
+                    out.add("case '$name' ($file): catalog '$catalog' is not declared$hint")
                 } else if (path.isNotEmpty() && tables.none { it.size > path.size && it.subList(0, path.size) == path }) {
                     out.add("case '$name' ($file): no table of catalog '$catalog' is in namespace $path")
                 }
@@ -357,6 +374,13 @@ class TypingTestDataValidator {
 
     private fun caseDocs() = typingFiles("cases").associate { it.path to load(it) }
     private fun catalogDocs() = typingFiles("catalogs").associate { it.path to load(it) }
+
+    /** Runs a cross-file check only when every document can be walked safely. A document nested too deep
+     * fails the check with that cause, rather than being skipped, so no misleading problem follows. */
+    private fun crossFile(vararg docs: Map<String, IonDatagram>, check: () -> List<String>) {
+        val deep = TypingChecks.tooDeepDocuments(*docs)
+        assertNone(if (deep.isNotEmpty()) deep else check())
+    }
 
     class CaseFiles : ArgumentsProviderBase() {
         override fun getParameters(): List<Any> = typingFiles("cases")
@@ -403,13 +427,23 @@ class TypingTestDataValidator {
     }
 
     @Test
-    fun testNamesAreUnique() = assertNone(TypingChecks.duplicateNames(caseDocs()))
+    fun testNamesAreUnique() {
+        val cases = caseDocs()
+        crossFile(cases) { TypingChecks.duplicateNames(cases) }
+    }
 
     @Test
-    fun catalogsAndTablePathsAreUnique() = assertNone(TypingChecks.duplicateCatalogs(catalogDocs()))
+    fun catalogsAndTablePathsAreUnique() {
+        val catalogs = catalogDocs()
+        crossFile(catalogs) { TypingChecks.duplicateCatalogs(catalogs) }
+    }
 
     @Test
-    fun sessionsResolve() = assertNone(TypingChecks.unresolvedSessions(caseDocs(), catalogDocs()))
+    fun sessionsResolve() {
+        val cases = caseDocs()
+        val catalogs = catalogDocs()
+        crossFile(cases, catalogs) { TypingChecks.unresolvedSessions(cases, catalogs) }
+    }
 
     // The checks themselves, on inline data
 
@@ -471,6 +505,60 @@ class TypingTestDataValidator {
         assertEquals(1, problems.size)
         assertTrue(problems[0].contains("case 'deep'"), problems[0])
         assertEquals(3, TypingChecks.typeDepth(load("{ type: bag, element: { type: row, fields: [ { name: \"a\", type: integer } ] } }")[0]))
+    }
+
+    @Test
+    fun symbolicLinksAreRejected(@TempDir dir: File) {
+        val real = File(dir, "real").apply { mkdirs() }
+        File(real, "a.ion").writeText("catalog::{ name: \"c\", tables: [] }")
+        assertEquals(1, typingFilesUnder(real).size)
+        val linkedFileRoot = File(dir, "linked-file").apply { mkdirs() }
+        val linkedDirRoot = File(dir, "linked-dir").apply { mkdirs() }
+        val made = try {
+            Files.createSymbolicLink(File(linkedFileRoot, "b.ion").toPath(), File(real, "a.ion").toPath())
+            Files.createSymbolicLink(File(linkedDirRoot, "sub").toPath(), real.toPath())
+            true
+        } catch (e: UnsupportedOperationException) {
+            false
+        } catch (e: java.nio.file.FileSystemException) {
+            false
+        } catch (e: SecurityException) {
+            false
+        }
+        assumeTrue(made, "symbolic links cannot be created here")
+        assertThrows<IllegalStateException> { typingFilesUnder(linkedFileRoot) }
+        assertThrows<IllegalStateException> { typingFilesUnder(linkedDirRoot) }
+    }
+
+    @Test
+    fun checkCaseVariantsAndDeepDocumentsInCrossFileChecks() {
+        // Case variants of one prefix path are reported once.
+        val variants = load("""catalog::{ name: "e", tables: [ { path: ["Archive"], type: struct }, { path: ["archive"], type: struct }, { path: ["archive", "x"], type: struct } ] }""")
+        val p = TypingChecks.duplicateCatalogs(mapOf("v.ion" to variants))
+        assertEquals(1, p.count { it.contains("is also a namespace") }, p.toString())
+        // A too-deep document is named, so the cross-file check fails with its real cause.
+        val n = MAX_DOCUMENT_DEPTH + 5
+        val deep = load("[".repeat(n) + "]".repeat(n))
+        val ok = load("""catalog::{ name: "c", tables: [] }""")
+        assertEquals(listOf("deep.ion"), TypingChecks.tooDeepDocuments(mapOf("ok.ion" to ok, "deep.ion" to deep)).map { it.substringBefore(":") })
+        // S-expressions count toward the document depth too.
+        assertEquals(1, TypingChecks.tooDeep(load("(".repeat(n) + ")".repeat(n))).size)
+    }
+
+    @Test
+    fun checkEmptyColumnNamesAreReportedOnce() {
+        val t = load("""catalog::{ name: "c", tables: [ { path: ["t"], type: { type: bag, element: { type: row, fields: [ { name: "", type: integer }, { name: "", type: string } ] } } } ] }""")
+        assertEquals(1, TypingChecks.tableTypes(t).size, TypingChecks.tableTypes(t).toString())
+    }
+
+    @Test
+    fun checkPrefixMessagesAndSessionHint() {
+        val prefix = load("""catalog::{ name: "e", tables: [ { path: ["archive"], type: struct }, { path: ["archive", "a"], type: struct }, { path: ["archive", "b"], type: struct } ] }""")
+        assertEquals(1, TypingChecks.duplicateCatalogs(mapOf("p.ion" to prefix)).size)
+        val wrongCase = load(caseIn("w", """{ catalog: "C" }"""))
+        val p = TypingChecks.unresolvedSessions(mapOf("w.ion" to wrongCase), catalogs)
+        assertEquals(1, p.size)
+        assertTrue(p[0].contains("did you mean 'c'"), p[0])
     }
 
     @Test
@@ -538,6 +626,8 @@ class TypingTestDataValidator {
         assertEquals(1, TypingChecks.tableTypes(tables("{ type: bag, element: { type: row, fields: [ { name: \"a\", type: integer }, { name: \"a\", type: string } ] } }")).size)
         assertEquals(1, TypingChecks.tableTypes(tables("{ type: bag, element: { type: row, fields: [ { name: \"\", type: integer } ] } }")).size)
         assertNone(TypingChecks.tableTypes(tables("{ type: bag, element: { type: row, fields: [ { name: \"a\", type: integer } ] } }")))
+        // Column names differing only in case collide too.
+        assertEquals(1, TypingChecks.tableTypes(tables("{ type: bag, element: { type: row, fields: [ { name: \"a\", type: integer }, { name: \"A\", type: string } ] } }")).size)
         assertNone(TypingChecks.tableTypes(tables("{ type: bag, element: struct }")))
         // A table may also be a single value, such as a row.
         assertNone(TypingChecks.tableTypes(tables("{ type: row, fields: [ { name: \"a\", type: { type: array, element: integer } } ] }")))

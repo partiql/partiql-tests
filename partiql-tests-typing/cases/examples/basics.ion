@@ -36,8 +36,8 @@
         }
     },
     {
-        name: "typing example: a call to an undefined function fails",
-        statement: "SELECT placeholder_function(o.id) FROM orders AS o",
+        name: "typing example: comparing a string column with a number fails",
+        statement: "SELECT o.note > 5 FROM orders AS o",
         session: { catalog: "examples" },
         assert: {
             result: TypeCheckFail
