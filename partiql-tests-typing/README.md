@@ -63,11 +63,14 @@ A type is written with every parameter explicit, so a runner needs no defaults t
   qualifier ends in seconds;
 - `{type: array | bag, element}`, `{type: map, key, value}`, and `{type: row, fields: [{name,
   type}, ..]}` (a closed, ordered row, its fields in order);
-- `unspecified: [..]` lists the parameters a statement left out (`CAST(x AS DECIMAL)`). The
-  values written beside it are the defaults of the run that recorded the case. SQL leaves
-  such defaults to the implementation, so they are not part of the expected result: a runner
-  compares the type without the values of the listed parameters. An implementation may
-  compare them too, as a stricter check of its own.
+- `unspecified: [..]` lists the parameters a statement left out (`CAST(x AS DECIMAL)`), and the
+  values written beside them are the defaults. Where SQL fixes the default, the value is
+  compared like any other: scale 0 (`DECIMAL(p)`), `char` length 1, `time` and `time_tz`
+  precision 0, `timestamp` and `timestamp_tz` precision 6, interval leading precision 2 and
+  fractional seconds precision 6. Where SQL leaves the default to the implementation, the
+  value is not part of the expected result, and a runner compares the type without it:
+  `decimal`/`numeric` precision, `varchar` length, `blob`/`clob` length, and `float`
+  precision. An implementation may compare these too, as a stricter check of its own.
 
 ## Typing mode
 

@@ -42,9 +42,10 @@ type::{
     ]
 }
 
-// `unspecified` lists the parameters a statement left out (e.g. `CAST(x AS DECIMAL)`); the
-// values written beside it are then the defaults the case was recorded with. Each type allows
-// only its own parameters; the validator also rejects a repeated entry.
+// `unspecified` lists the parameters a statement left out (e.g. `CAST(x AS DECIMAL)`); the values
+// written beside it are then the defaults. A default SQL fixes is compared (and the validator
+// checks the value is that default); an implementation-defined one is not (see README.md).
+// Each type allows only its own parameters; the validator also rejects a repeated entry.
 
 type::{
     name: ExactNumericType,

@@ -120,6 +120,18 @@ object TypingChecks {
     fun empty(doc: IonDatagram, what: String): List<String> =
         if (doc.isEmpty()) listOf("empty $what document") else emptyList()
 
+    /** The default SQL fixes for `param` of a `kind` type, or `null` when SQL leaves it to the
+     * implementation (decimal and numeric precision, varchar and lob length, float precision). */
+    fun sqlFixedDefault(kind: String?, param: String?): Int? = when (kind to param) {
+        "decimal" to "scale", "numeric" to "scale" -> 0
+        "char" to "length" -> 1
+        "time" to "precision", "time_tz" to "precision" -> 0
+        "timestamp" to "precision", "timestamp_tz" to "precision" -> 6
+        "interval" to "precision" -> 2
+        "interval" to "fractional_precision" -> 6
+        else -> null
+    }
+
     /** Within every type in a document: a decimal or numeric whose scale exceeds its precision, and a
      * repeated `unspecified` entry. */
     fun typeRules(doc: IonDatagram): List<String> {
@@ -144,6 +156,14 @@ object TypingChecks {
                 val unspecified = (v.get("unspecified") as? IonList)?.map { (it as? IonSymbol)?.stringValue() }
                 if (unspecified != null && unspecified.size != unspecified.toSet().size) {
                     out.add("repeated entry in unspecified $unspecified")
+                }
+                // A parameter whose default SQL fixes, listed as unspecified, must hold that default.
+                for (param in unspecified ?: emptyList()) {
+                    val want = sqlFixedDefault(kind, param) ?: continue
+                    val got = (v.get(param) as? IonInt)?.intValue()
+                    if (got != want) {
+                        out.add("$kind with $param unspecified must hold the SQL default $want, not $got")
+                    }
                 }
             }
             when (v) {
@@ -557,6 +577,22 @@ class TypingTestDataValidator {
         assertEquals(listOf("deep.ion"), TypingChecks.tooDeepDocuments(mapOf("ok.ion" to ok, "deep.ion" to deep)).map { it.substringBefore(":") })
         // S-expressions count toward the document depth too.
         assertEquals(1, TypingChecks.tooDeep(load("(".repeat(n) + ")".repeat(n))).size)
+    }
+
+    @Test
+    fun checkSqlFixedDefaults() {
+        // SQL-fixed defaults listed as unspecified must hold the default.
+        assertNone(TypingChecks.typeRules(load("{ type: decimal, precision: 5, scale: 0, unspecified: [scale] }")))
+        assertEquals(1, TypingChecks.typeRules(load("{ type: decimal, precision: 5, scale: 2, unspecified: [scale] }")).size)
+        assertEquals(1, TypingChecks.typeRules(load("{ type: char, length: 5, unspecified: [length] }")).size)
+        assertEquals(1, TypingChecks.typeRules(load("{ type: timestamp, precision: 0, unspecified: [precision] }")).size)
+        assertNone(TypingChecks.typeRules(load("{ type: time, precision: 0, unspecified: [precision] }")))
+        assertEquals(1, TypingChecks.typeRules(load("{ type: interval, qualifier: day, precision: 9, unspecified: [precision] }")).size)
+        assertEquals(1, TypingChecks.typeRules(load("{ type: interval, qualifier: second, precision: 2, fractional_precision: 0, unspecified: [fractional_precision] }")).size)
+        // Implementation-defined defaults may hold any value.
+        assertNone(TypingChecks.typeRules(load("{ type: decimal, precision: 10, scale: 0, unspecified: [precision, scale] }")))
+        assertNone(TypingChecks.typeRules(load("{ type: varchar, length: 100, unspecified: [length] }")))
+        assertNone(TypingChecks.typeRules(load("{ type: clob, length: 2147483647, unspecified: [length] }")))
     }
 
     @Test
