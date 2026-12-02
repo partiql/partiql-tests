@@ -85,6 +85,11 @@ later, that is a new format version.
 - NULL and MISSING are absent values, not types: every type admits them. A type therefore
   says nothing about nullability, and types are compared without it. `unknown` is the type of
   an expression that can only be absent, such as a NULL or MISSING literal.
+- A `row` lists every field that can be present, including a field whose value may be MISSING
+  at runtime. Such a field is dropped from the tuple when it is built (specification section
+  6.1.4), but the type keeps it: every type admits MISSING, so the field's type already says it
+  may be missing. For example, `SELECT MISSING AS a` has a row with the field `a` of type
+  `unknown`.
 - The grammar has no union type. Where an expression may have values of several different
   types (for example a CASE whose branches are an integer and a string), its type is written
   `dynamic`.
