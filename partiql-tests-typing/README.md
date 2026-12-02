@@ -21,6 +21,28 @@ checks every file here against it.
   type or as its element type, and a row in a table's type may not have an empty or repeated
   column name.
 - A namespace is a list with exactly one annotation, its name: `'ns'::[ ... ]`.
+- A map's key type is a scalar type or `dynamic`. It may not be a collection, a row, a struct,
+  a map, or `unknown` (a map key is never absent).
+- A type nests at most 32 levels deep, counted from the type itself (`bag` of `row` of
+  `integer` is 3 levels), and a document at most 256 levels.
+
+## Which suite a failing statement belongs to
+
+`partiql-tests-data/fail/static-analysis` holds statements that fail static analysis with no
+catalog or session (`StaticAnalysisFail`). A failing typing case (`TypeCheckFail`) is for a
+statement whose failure depends on its catalog or session, such as the types of the tables it
+reads. A statement belongs to one suite, not both, and a runner treats both kinds of failure as
+a static-analysis failure.
+
+## What the expected types are
+
+The expected types are recorded results of an existing typer, the partiql-lang-kotlin 1.x
+typer, reviewed against the rules of this format. Where the specification would allow a more
+precise type (a union for a CASE of an integer and a string, or a non-nullable type), the
+format's rules decide: such a type is written `dynamic`, and nullability is left out. A typer
+that infers the more precise type fails such a case. Marking those cases, like `unspecified`
+marks implementation-defined parameters, is not part of this version; a future version may add
+it.
 
 ## Types
 
@@ -43,6 +65,16 @@ A type is written with every parameter explicit, so a runner needs no defaults t
   such defaults to the implementation, so they are not part of the expected result: a runner
   compares the type without the values of the listed parameters. An implementation may
   compare them too, as a stricter check of its own.
+
+## Typing mode
+
+The cases assume strict typing, the type-checking counterpart of `EvalModeError`. A function or
+operator applied to arguments of the wrong type (`5 > 'a'`, `NOT {a: 1}`) is a type error, so a
+case for it asserts `TypeCheckFail`; it is not typed as MISSING (`unknown`), as the permissive
+mode of the specification (section 7.1) would. Permissive typing is out of scope for this
+version of the format: in permissive mode such errors are deferred to evaluation, which leaves
+little for static typing to assert. A case carries no mode field. If permissive cases are added
+later, that is a new format version.
 
 ## Absent values and unions
 

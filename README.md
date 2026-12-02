@@ -23,7 +23,9 @@ Subdirectories:
 The `partiql-tests-typing` folder contains language-neutral typing tests: each case types a
 statement against declared catalogs and asserts the type of its result, or that type checking
 fails. Its format is described in [partiql-tests-typing/README.md](partiql-tests-typing/README.md)
-and its schema is `partiql-tests-typing/typing-schema.isl`.
+and its schema is `partiql-tests-typing/typing-schema.isl`. A failing statement whose failure
+does not depend on a catalog or session belongs in `fail/static-analysis`; one that does belongs
+in the typing tests.
 
 ## Security
 

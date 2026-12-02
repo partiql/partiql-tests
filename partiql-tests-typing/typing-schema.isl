@@ -162,6 +162,8 @@ type::{
     }
 }
 
+// The validator also requires the key type to be a scalar type or `dynamic` (not a collection,
+// row, struct, map or `unknown`), and bounds every type at 32 levels of nesting.
 type::{
     name: MapType,
     type: struct,
@@ -291,7 +293,8 @@ type::{
         // Not empty; the validator also rejects a statement that is blank after trimming.
         statement: { type: string, codepoint_length: range::[1, max], occurs: required },
         session: { type: Session, occurs: required },
-        // One assertion: typing has no evaluation modes, so a list would only allow
+        // One assertion. The cases assume strict typing (a wrongly typed argument is a type
+        // error, see README.md), so there is no mode field and a list would only allow
         // contradictions.
         assert: { type: TypingAssertion, occurs: required }
     }
