@@ -53,6 +53,12 @@ A type is written with every parameter explicit, so a runner needs no defaults t
   types (for example a CASE whose branches are an integer and a string), its type is written
   `dynamic`.
 
+Nullability is still part of a type's domain in the language (a column can be declared
+`foo INT NOT NULL`). Leaving it out of these types follows the behavior of the existing
+partiql-lang-kotlin 1.x typer, from which the recorded cases come. It may change: a future
+revision of this format may add nullability to types, and that change would be backward
+incompatible (it would increment `typing_format_version`).
+
 ## Assertions
 
 - `{result: TypeCheckSuccess, type}`: type checking succeeds and the result has exactly
