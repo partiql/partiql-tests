@@ -327,9 +327,9 @@ type::{
     }
 }
 
-// Type checking fails. `location`, when given, is where the first error is reported (1-based
-// line and column, length in characters). `codes` is informational: error codes differ
-// between implementations, and no runner is required to check them.
+// Type checking fails; that is all a runner checks. `location` and `codes` are informational:
+// no runner is required to check them. `location` is where the first error was reported: a
+// 1-based line and column, and a length, with columns and lengths in Unicode code points.
 type::{
     name: TypeCheckFailAssertion,
     type: struct,

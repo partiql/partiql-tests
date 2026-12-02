@@ -57,10 +57,12 @@ A type is written with every parameter explicit, so a runner needs no defaults t
 
 - `{result: TypeCheckSuccess, type}`: type checking succeeds and the result has exactly
   `type`. For a query, its output columns are the fields of the row type in it.
-- `{result: TypeCheckFail, location?, codes?}`: type checking fails. `location` (1-based
-  `line` and `column`, `length` in characters) is where the first error is reported.
-  `codes` is informational: error codes differ between implementations, so a case carries
-  them only as data from the run that recorded it, and no runner is required to check them.
+- `{result: TypeCheckFail, location?, codes?}`: type checking fails. That is all a runner
+  checks. `location` and `codes` are informational: implementations report positions and
+  error codes differently, so a case carries them only as data from the run that recorded it,
+  and no runner is required to check them. `location` is where the first error was reported:
+  a 1-based `line` and `column`, and a `length`, with columns and lengths counted in Unicode
+  code points.
 
 The cases under `cases/examples/` illustrate the format.
 
