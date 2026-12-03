@@ -171,10 +171,10 @@ catalog::{
                     { name: "t_int16", type: smallint },
                     { name: "t_int32", type: integer },
                     { name: "t_int64", type: bigint },
-                    { name: "t_int", type: { type: numeric, precision: 38, scale: 0 } },
-                    { name: "t_decimal", type: { type: decimal, precision: 38, scale: 0 } },
-                    { name: "t_float32", type: double },
-                    { name: "t_float64", type: double },
+                    { name: "t_numeric_38_0", type: { type: numeric, precision: 38, scale: 0 } },
+                    { name: "t_decimal_38_0", type: { type: decimal, precision: 38, scale: 0 } },
+                    { name: "t_double_from_float32", type: double },
+                    { name: "t_double", type: double },
                     { name: "t_string", type: string },
                     { name: "t_clob", type: { type: clob, length: 2147483647 } },
                     { name: "t_bag", type: { type: bag, element: dynamic } },
@@ -182,14 +182,14 @@ catalog::{
                     { name: "t_struct_a", type: struct },
                     { name: "t_struct_b", type: struct },
                     { name: "t_any", type: dynamic },
-                    { name: "t_num_exact", type: dynamic },
-                    { name: "t_str", type: dynamic },
+                    { name: "t_dynamic_num_exact", type: dynamic },
+                    { name: "t_dynamic_str", type: dynamic },
                     { name: "t_decimal_10_5", type: { type: decimal, precision: 10, scale: 5 } },
-                    { name: "t_decimal_5_3", type: { type: decimal, precision: 10, scale: 5 } },
-                    { name: "t_varchar_10", type: string },
-                    { name: "t_varchar_5", type: string },
-                    { name: "t_char_10", type: string },
-                    { name: "t_char_5", type: string }
+                    { name: "t_decimal_10_5_b", type: { type: decimal, precision: 10, scale: 5 } },
+                    { name: "t_string_from_varchar_10", type: string },
+                    { name: "t_string_from_varchar_5", type: string },
+                    { name: "t_string_from_char_10", type: string },
+                    { name: "t_string_from_char_5", type: string }
                 ]
             }
         }

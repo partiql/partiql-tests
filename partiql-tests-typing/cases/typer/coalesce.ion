@@ -73,20 +73,20 @@
         assert: { result: TypeCheckSuccess, type: dynamic }
     },
     {
-        name: "coalesce/013: COALESCE(t_item.t_num_exact, t_item.t_int32);",
-        statement: "COALESCE(t_item.t_num_exact, t_item.t_int32);",
+        name: "coalesce/013: COALESCE(t_item.t_dynamic_num_exact, t_item.t_int32);",
+        statement: "COALESCE(t_item.t_dynamic_num_exact, t_item.t_int32);",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: dynamic }
     },
     {
-        name: "coalesce/014: COALESCE(t_item.t_num_exact, t_item.t_string);",
-        statement: "COALESCE(t_item.t_num_exact, t_item.t_string);",
+        name: "coalesce/014: COALESCE(t_item.t_dynamic_num_exact, t_item.t_string);",
+        statement: "COALESCE(t_item.t_dynamic_num_exact, t_item.t_string);",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: dynamic }
     },
     {
-        name: "coalesce/015: COALESCE(t_item.t_num_exact, t_item.t_string, NULL);",
-        statement: "COALESCE(t_item.t_num_exact, t_item.t_string, NULL);",
+        name: "coalesce/015: COALESCE(t_item.t_dynamic_num_exact, t_item.t_string, NULL);",
+        statement: "COALESCE(t_item.t_dynamic_num_exact, t_item.t_string, NULL);",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: dynamic }
     },

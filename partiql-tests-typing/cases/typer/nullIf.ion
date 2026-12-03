@@ -55,14 +55,14 @@
         assert: { result: TypeCheckSuccess, type: string }
     },
     {
-        name: "nullIf/014: NULLIF(t_item.t_int32, t_item.t_num_exact);",
-        statement: "NULLIF(t_item.t_int32, t_item.t_num_exact);",
+        name: "nullIf/014: NULLIF(t_item.t_int32, t_item.t_dynamic_num_exact);",
+        statement: "NULLIF(t_item.t_int32, t_item.t_dynamic_num_exact);",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: integer }
     },
     {
-        name: "nullIf/015: NULLIF(t_item.t_num_exact, t_item.t_int32);",
-        statement: "NULLIF(t_item.t_num_exact, t_item.t_int32);",
+        name: "nullIf/015: NULLIF(t_item.t_dynamic_num_exact, t_item.t_int32);",
+        statement: "NULLIF(t_item.t_dynamic_num_exact, t_item.t_int32);",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: dynamic }
     },
