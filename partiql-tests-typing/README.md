@@ -17,6 +17,10 @@ checks every file here against it.
   name resolution, which the cases test. So that no case depends on how an ambiguity is
   resolved, two catalogs, or two tables of a catalog, may not have names that differ only in
   case, and a table's path may not also be the namespace of another table.
+- Every declared catalog is reachable by name, not only the session's: a name in a statement
+  may start with a catalog's name (`aws.ddb.pets` while the session's catalog is `pql`). A name
+  is resolved in the session's catalog and namespace first, and only then as a catalog name,
+  so a table in the current namespace named like a catalog (`b`) is that table.
 - A table's type is a collection (`bag` or `array`) of any type other than `dynamic` or
   `unknown`, or a single value (a table may name one row, for example). `dynamic` and `unknown`
   are not allowed as a table's type, nor as the element type at any level of nested
@@ -82,6 +86,11 @@ comparison is not typed as MISSING (`unknown`), as the permissive mode of the sp
 version of the format: in permissive mode such errors are deferred to evaluation, which leaves
 little for static typing to assert. A case carries no mode field. If permissive cases are added
 later, that is a new format version.
+
+Equality and ordering differ. `=` and `<>` are defined across all types, so comparing values of
+different types (`CURRENT_USER = 5`) is not a type error. The ordering comparisons (`<`, `<=`,
+`>`, `>=`) are defined only between comparable types, so `o.note > 5` (a string and a number)
+is.
 
 ## Absent values and unions
 
