@@ -128,8 +128,18 @@ recorded reference typing results:
   later cases can read it.
 
 Only results the format can state are included: typing successes whose result type the
-record gives. Results that carry typing warnings, results whose plan the format cannot
-check, and statements that do not parse are left out for now. Regenerate these files rather
+record gives. Four kinds of result are left out for now:
+- results that carry typing warnings;
+- results whose plan the format cannot check;
+- results that break one of the format's rules, for example a single-row FROM, which strict
+  typing rejects;
+- statements that do not parse.
+
+The reference results were recorded in the reference typer's default mode, not a strict one.
+Strict typing (see "Typing mode") is approximated by leaving out every result that carries
+a typing warning and every result that breaks one of the format's rules. A strict typer may
+therefore still reject a statement the reference typed without a warning; such a case is a
+candidate for correction. Regenerate these files rather
 than editing them by hand; the first line of each says so. The exporter is maintained
 outside this repository.
 
