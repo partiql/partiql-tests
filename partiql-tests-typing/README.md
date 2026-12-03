@@ -123,12 +123,15 @@ The cases under `cases/typer/` and `cases/inputs/`, and the catalogs other than
 reference typing results of PartiQL 1.6.1:
 - `typer/` holds the typer suite's cases;
 - `inputs/` holds its input files, one document per input group;
-- each catalog holds the tables those results read.
+- the catalogs hold the tables for which a reference result gives a type. A catalog or table
+  may be declared and read by no case yet (for example `catalogs/b.ion`); it stays so that
+  later cases can read it.
 
 Only results the format can state are included: typing successes whose result type the
 record gives. Results that carry typing warnings, results whose plan the format cannot
 check, and statements that do not parse are left out for now. Regenerate these files rather
-than editing them by hand; the first line of each says so.
+than editing them by hand; the first line of each says so. The exporter is maintained
+outside this repository.
 
 ## Version
 
