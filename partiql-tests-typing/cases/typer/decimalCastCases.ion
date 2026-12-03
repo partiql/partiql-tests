@@ -1,0 +1,105 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+'decimalCastCases'::[
+    {
+        name: "decimalCastCases/000: cast decimal",
+        statement: "CAST(1 AS DECIMAL)",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: decimal, precision: 38, scale: 0, unspecified: [ precision, scale ] }
+        }
+    },
+    {
+        name: "decimalCastCases/001: cast decimal(1)",
+        statement: "CAST(1 AS DECIMAL(1))",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: decimal, precision: 1, scale: 0, unspecified: [ scale ] }
+        }
+    },
+    {
+        name: "decimalCastCases/002: cast decimal(1,0)",
+        statement: "CAST(1 AS DECIMAL(1,0))",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 1, scale: 0 } }
+    },
+    {
+        name: "decimalCastCases/003: cast decimal(1,1)",
+        statement: "CAST(1 AS DECIMAL(1,1))",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 1, scale: 1 } }
+    },
+    {
+        name: "decimalCastCases/004: cast decimal(38)",
+        statement: "CAST(1 AS DECIMAL(38))",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: decimal, precision: 38, scale: 0, unspecified: [ scale ] }
+        }
+    },
+    {
+        name: "decimalCastCases/005: cast decimal(38,0)",
+        statement: "CAST(1 AS DECIMAL(38,0))",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 38, scale: 0 } }
+    },
+    {
+        name: "decimalCastCases/006: cast decimal(38,38)",
+        statement: "CAST(1 AS DECIMAL(38,38))",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 38, scale: 38 } }
+    },
+    {
+        name: "decimalCastCases/007: cast decimal string",
+        statement: "CAST('1' AS DECIMAL)",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: decimal, precision: 38, scale: 0, unspecified: [ precision, scale ] }
+        }
+    },
+    {
+        name: "decimalCastCases/008: cast decimal(1) string",
+        statement: "CAST('1' AS DECIMAL(1))",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: decimal, precision: 1, scale: 0, unspecified: [ scale ] }
+        }
+    },
+    {
+        name: "decimalCastCases/009: cast decimal(1,0) string",
+        statement: "CAST('1' AS DECIMAL(1,0))",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 1, scale: 0 } }
+    },
+    {
+        name: "decimalCastCases/010: cast decimal(1,1) string",
+        statement: "CAST('1' AS DECIMAL(1,1))",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 1, scale: 1 } }
+    },
+    {
+        name: "decimalCastCases/011: cast decimal(38) string",
+        statement: "CAST('1' AS DECIMAL(38))",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: decimal, precision: 38, scale: 0, unspecified: [ scale ] }
+        }
+    },
+    {
+        name: "decimalCastCases/012: cast decimal(38,0) string",
+        statement: "CAST('1' AS DECIMAL(38,0))",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 38, scale: 0 } }
+    },
+    {
+        name: "decimalCastCases/013: cast decimal(38,38) string",
+        statement: "CAST('1' AS DECIMAL(38,38))",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 38, scale: 38 } }
+    }
+]

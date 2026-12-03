@@ -1,0 +1,571 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+'basics'::[
+    {
+        name: "basics/case-when-00",
+        statement: "--#[case-when-00]\n-- type: (int32)\nCASE t_item.t_bool\n    WHEN true THEN 0\n    WHEN false THEN 1\n    ELSE 2\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/case-when-02",
+        statement: "--#[case-when-02]\n-- type: (int32)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int16  -- cast(.. AS INT4)\n    ELSE t_item.t_int32           -- INT4\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/case-when-03",
+        statement: "--#[case-when-03]\n-- type: (int64)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int16   -- cast(.. AS INT8)\n    WHEN 'b' THEN t_item.t_int32   -- cast(.. AS INT8)\n    ELSE t_item.t_int64            -- INT8\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bigint }
+    },
+    {
+        name: "basics/case-when-04",
+        statement: "--#[case-when-04]\n-- type: (int)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int16  -- cast(.. AS INT)\n    WHEN 'b' THEN t_item.t_int32  -- cast(.. AS INT)\n    WHEN 'c' THEN t_item.t_int64  -- cast(.. AS INT)\n    ELSE t_item.t_int             -- INT\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: numeric, precision: 38, scale: 0 } }
+    },
+    {
+        name: "basics/case-when-05",
+        statement: "--#[case-when-05]\n-- type: (int)\nCASE t_item.t_string\n    WHEN 'b' THEN t_item.t_int32  -- cast(.. AS INT)\n    WHEN 'c' THEN t_item.t_int64  -- cast(.. AS INT)\n    ELSE t_item.t_int             -- INT\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: numeric, precision: 38, scale: 0 } }
+    },
+    {
+        name: "basics/case-when-06",
+        statement: "--#[case-when-06]\n-- type: (int)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int16  -- cast(.. AS INT)\n    WHEN 'b' THEN t_item.t_int32  -- cast(.. AS INT)\n    ELSE t_item.t_int             -- INT\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: numeric, precision: 38, scale: 0 } }
+    },
+    {
+        name: "basics/case-when-07",
+        statement: "--#[case-when-07]\n-- type: (int64)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32  -- cast(.. AS INT8)\n    WHEN 'b' THEN t_item.t_int64  -- INT8\n    ELSE t_item.t_int16           -- cast(.. AS INT8)\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bigint }
+    },
+    {
+        name: "basics/case-when-09",
+        statement: "--#[case-when-09]\n-- type: (int)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int16      -- cast(.. AS INT)\n    WHEN 'b' THEN t_item.t_int32      -- cast(.. AS INT)\n    ELSE t_item.t_int\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: numeric, precision: 38, scale: 0 } }
+    },
+    {
+        name: "basics/case-when-10",
+        statement: "--#[case-when-10]\n-- type: (decimal)\n-- nullable branch\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_decimal\n    WHEN 'b' THEN t_item.t_int32\n    ELSE NULL\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 38, scale: 0 } }
+    },
+    {
+        name: "basics/case-when-11",
+        statement: "--#[case-when-11]\n-- type: (int4|missing)\nCOALESCE(CAST(t_item.t_string AS INT), 1);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/case-when-12",
+        statement: "--#[case-when-12]\n-- type: (float64)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int\n    ELSE t_item.t_float64\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: double }
+    },
+    {
+        name: "basics/case-when-13",
+        statement: "--#[case-when-13]\n-- type: (float64)\n-- nullable branch\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int\n    WHEN 'b' THEN t_item.t_float64\n    ELSE NULL\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: double }
+    },
+    {
+        name: "basics/case-when-14",
+        statement: "--#[case-when-14]\n-- type: string\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    ELSE 'default'\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "basics/case-when-15",
+        statement: "--#[case-when-15]\n-- type: (string)\n-- null default\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    ELSE NULL\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "basics/case-when-16",
+        statement: "--#[case-when-16]\n-- type: clob\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    WHEN 'b' THEN t_item.t_clob\n    ELSE 'default'\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: clob, length: 2147483647 } }
+    },
+    {
+        name: "basics/case-when-17",
+        statement: "--#[case-when-17]\n-- type: (clob)\n-- null default\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    WHEN 'b' THEN t_item.t_clob\n    ELSE NULL\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: clob, length: 2147483647 } }
+    },
+    {
+        name: "basics/case-when-18",
+        statement: "--#[case-when-18]\n-- type: (string)\nCASE t_item.t_string\n    WHEN 'a' THEN NULL\n    ELSE 'default'\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "basics/case-when-19",
+        statement: "--#[case-when-19]\n-- type: (string)\nCASE t_item.t_string\n    WHEN 'a' THEN NULL\n    WHEN 'b' THEN NULL\n    WHEN 'c' THEN NULL\n    WHEN 'd' THEN NULL\n    ELSE 'default'\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "basics/case-when-20",
+        statement: "--#[case-when-20]\n-- type: any\n-- no default, null anyways\nCASE t_item.t_string\n    WHEN 'a' THEN NULL\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/case-when-21",
+        statement: "--#[case-when-21]\n-- type: (string)\n-- no default\nCASE t_item.t_string\n    WHEN 'a' THEN 'ok!'\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "basics/case-when-24",
+        statement: "--#[case-when-24]\n-- type: (int32|int64|string)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN t_item.t_int64\n    ELSE 'default'\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/case-when-25",
+        statement: "--#[case-when-25]\n-- type: (int32|int64|string)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN t_item.t_int64\n    WHEN 'c' THEN t_item.t_string\n    ELSE NULL\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/case-when-26",
+        statement: "--#[case-when-26]\n-- type: (int32|int64|string)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN t_item.t_int64\n    ELSE 'default'\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/case-when-27",
+        statement: "--#[case-when-27]\n-- type: (int16|int32|int64|int|decimal|string|clob)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_num_exact\n    WHEN 'b' THEN t_item.t_str\n    ELSE 'default'\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/case-when-28",
+        statement: "--#[case-when-28]\n-- type: (int16|int32|int64|int|decimal|string|clob)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_num_exact\n    WHEN 'b' THEN t_item.t_str\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/case-when-29",
+        statement: "--#[case-when-29]\n-- type: (struct_a|struct_b)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_struct_a\n    WHEN 'b' THEN t_item.t_struct_b\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: struct }
+    },
+    {
+        name: "basics/case-when-30",
+        statement: "--#[case-when-30]\n-- type: any\nCASE t_item.t_string\n    WHEN 'a' THEN MISSING\n    WHEN 'b' THEN MISSING\n    ELSE MISSING\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/case-when-31",
+        statement: "--#[case-when-31]\n-- type: (any)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_any\n    WHEN 'b' THEN t_item.t_int32\n    ELSE NULL\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/case-when-32",
+        statement: "--#[case-when-32]\n-- type: (any)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN t_item.t_any\n    ELSE NULL\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/case-when-33",
+        statement: "--#[case-when-33]\n-- type: (any)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN NULL\n    ELSE t_item.t_any\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/case-when-34",
+        statement: "--#[case-when-34]\n-- type: (any)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN t_item.t_any\n    ELSE t_item.t_any\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/case-when-35",
+        statement: "--#[case-when-35]\n-- type: decimal(10,5)|null\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_decimal_10_5\n    ELSE null\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 10, scale: 5 } }
+    },
+    {
+        name: "basics/case-when-36",
+        statement: "--#[case-when-36]\n-- type: decimal(10,5)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_decimal_10_5\n    ELSE t_item.t_decimal_5_3\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 10, scale: 5 } }
+    },
+    {
+        name: "basics/case-when-37",
+        statement: "--#[case-when-37]\n-- type: varchar(10)|null\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_varchar_10\n    ELSE null\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "basics/case-when-38",
+        statement: "--#[case-when-38]\n-- type: varchar(10)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_varchar_10\n    ELSE t_item.t_varchar_5\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "basics/case-when-39",
+        statement: "--#[case-when-39]\n-- type: char(10)|null\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_char_10\n    ELSE null\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "basics/case-when-40",
+        statement: "--#[case-when-40]\n-- type: char(10)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_char_10\n    ELSE t_item.t_char_5\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "basics/case-when-41",
+        statement: "--#[case-when-41]\n-- type: varchar(10)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_char_10\n    ELSE t_item.t_varchar_10\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "basics/case-when-42",
+        statement: "--#[case-when-42]\n-- type: varchar(10)|null\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_char_10\n    ELSE t_item.t_varchar_5\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "basics/case-when-43",
+        statement: "--#[case-when-43]\n-- type: decimal\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_decimal_10_5\n    ELSE t_item.t_decimal\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 38, scale: 5 } }
+    },
+    {
+        name: "basics/case-when-44",
+        statement: "--#[case-when-44]\n-- type: decimal\n-- coercion required. Common super type is arbitrary decimal\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_decimal_10_5\n    ELSE t_item.t_int32\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 15, scale: 5 } }
+    },
+    {
+        name: "basics/case-when-45",
+        statement: "--#[case-when-45]\n-- type: string -- unconstrained\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    ELSE t_item.t_varchar_5\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "basics/case-when-46",
+        statement: "--#[case-when-46]\n-- type: string -- unconstrained\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    ELSE t_item.t_char_5\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "basics/coalesce-00",
+        statement: "--#[coalesce-00]\n-- type: (int32)\nCOALESCE(1);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/coalesce-01",
+        statement: "--#[coalesce-01]\n-- type: (int32)\nCOALESCE(1, 2);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/coalesce-02",
+        statement: "--#[coalesce-02]\n-- type: (decimal)\nCOALESCE(1, 1.23);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 12, scale: 2 } }
+    },
+    {
+        name: "basics/coalesce-03",
+        statement: "--#[coalesce-03]\n-- type: (decimal)\nCOALESCE(NULL, 1, 1.23);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 12, scale: 2 } }
+    },
+    {
+        name: "basics/coalesce-04",
+        statement: "--#[coalesce-04]\n-- type: (decimal)\nCOALESCE(NULL, MISSING, 1, 1.23);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 12, scale: 2 } }
+    },
+    {
+        name: "basics/coalesce-05",
+        statement: "--#[coalesce-05]\n-- type: (decimal); same as above\nCOALESCE(1, 1.23, NULL, MISSING);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 12, scale: 2 } }
+    },
+    {
+        name: "basics/coalesce-06",
+        statement: "--#[coalesce-06]\n-- type: (int32)\nCOALESCE(t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/coalesce-07",
+        statement: "--#[coalesce-07]\n-- type: (int32)\nCOALESCE(t_item.t_int32, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/coalesce-08",
+        statement: "--#[coalesce-08]\n-- type: (int64)\nCOALESCE(t_item.t_int64, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bigint }
+    },
+    {
+        name: "basics/coalesce-09",
+        statement: "--#[coalesce-09]\n-- type: (int64)\nCOALESCE(t_item.t_int64, t_item.t_int32, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bigint }
+    },
+    {
+        name: "basics/coalesce-10",
+        statement: "--#[coalesce-10]\n-- type: (int64)\nCOALESCE(t_item.t_int64, t_item.t_int32, t_item.t_int32, MISSING);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bigint }
+    },
+    {
+        name: "basics/coalesce-11",
+        statement: "--#[coalesce-11]\n-- type: (int64 | string)\nCOALESCE(t_item.t_int64, t_item.t_string);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/coalesce-12",
+        statement: "--#[coalesce-12]\n-- type: (int64 | string)\nCOALESCE(t_item.t_int64, t_item.t_string);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/coalesce-13",
+        statement: "--#[coalesce-13]\n-- type: (int16 | int32 | int64 | int | decimal)\nCOALESCE(t_item.t_num_exact, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/coalesce-14",
+        statement: "--#[coalesce-14]\n-- type: (int16 | int32 | int64 | int | decimal | string)\nCOALESCE(t_item.t_num_exact, t_item.t_string);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/coalesce-15",
+        statement: "--#[coalesce-15]\n-- type: (int16 | int32 | int64 | int | decimal | string)\nCOALESCE(t_item.t_num_exact, t_item.t_string, NULL);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/coalesce-16",
+        statement: "--#[coalesce-16]\n-- type: (any)\nCOALESCE(t_item.t_any, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/coalesce-17",
+        statement: "--#[coalesce-17]\n-- type: (any)\nCOALESCE(t_item.t_int32, t_item.t_any);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/expr-66",
+        statement: "--#[expr-66]\nCURRENT_USER;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "basics/expr-67",
+        statement: "--#[expr-67]\nCURRENT_DATE;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: date }
+    },
+    {
+        name: "basics/nullif-00",
+        statement: "--#[nullif-00]\n-- Currently, no constant-folding. If there was, return type could be int32.\n-- type: (int32)\nNULLIF(1, 2);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/nullif-01",
+        statement: "--#[nullif-01]\n-- Currently, no constant-folding. If there was, return type could be null.\n-- type: (int32)\nNULLIF(1, 1);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/nullif-02",
+        statement: "--#[nullif-02]\n-- type: (int32)\nNULLIF(t_item.t_int32, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/nullif-03",
+        statement: "--#[nullif-03]\n-- type: (int32)\nNULLIF(t_item.t_int32, t_item.t_int64);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/nullif-04",
+        statement: "--#[nullif-04]\n-- type: (int64)\nNULLIF(t_item.t_int64, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bigint }
+    },
+    {
+        name: "basics/nullif-05",
+        statement: "--#[nullif-05]\n-- type: (int32)\nNULLIF(t_item.t_int32, NULL);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/nullif-06",
+        statement: "--#[nullif-06]\n-- type: (any)\nNULLIF(NULL, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/nullif-07",
+        statement: "--#[nullif-07]\n-- type: (int32)\nNULLIF(t_item.t_int32, MISSING);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/nullif-08",
+        statement: "--#[nullif-08]\n-- type: (any)\nNULLIF(MISSING, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/nullif-09",
+        statement: "--#[nullif-09]\n-- type: (int32)\nNULLIF(t_item.t_int32, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/nullif-11",
+        statement: "--#[nullif-11]\n-- type: (int32)\nNULLIF(t_item.t_int32, t_item.t_int64);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/nullif-12",
+        statement: "--#[nullif-12]\n-- type: (int64)\nNULLIF(t_item.t_int64, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bigint }
+    },
+    {
+        name: "basics/nullif-13",
+        statement: "--#[nullif-13]\n-- type: (int32)\nNULLIF(t_item.t_int32, t_item.t_string);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/nullif-14",
+        statement: "--#[nullif-14]\n-- type: (string)\nNULLIF(t_item.t_string, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "basics/nullif-15",
+        statement: "--#[nullif-15]\n-- type: (int32)\nNULLIF(t_item.t_int32, t_item.t_num_exact);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/nullif-16",
+        statement: "--#[nullif-16]\n-- type: (int16 | int32 | int64 | int | decimal)\nNULLIF(t_item.t_num_exact, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/nullif-17",
+        statement: "--#[nullif-17]\n-- type: (int32)\nNULLIF(t_item.t_int32, t_item.t_any);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/nullif-18",
+        statement: "--#[nullif-18]\n-- type: (any)\nNULLIF(t_item.t_any, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "basics/old-case-when-00",
+        statement: "--#[old-case-when-00]\nCASE\n    WHEN FALSE THEN 0\n    WHEN TRUE THEN 1\n    ELSE 2\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/old-case-when-01",
+        statement: "--#[old-case-when-01]\nCASE\n    WHEN 1 = 2 THEN 0\n    WHEN 2 = 3 THEN 1\n    ELSE 3\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/old-case-when-02",
+        statement: "--#[old-case-when-02]\nCASE 1\n    WHEN 1 THEN 'MATCH!'\n    ELSE 'NO MATCH!'\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "basics/old-case-when-03",
+        statement: "--#[old-case-when-03]\nCASE 'Hello World'\n    WHEN 'Hello World' THEN TRUE\n    ELSE FALSE\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "basics/old-case-when-10",
+        statement: "--#[old-case-when-10]\nCASE\n    WHEN FALSE THEN 0\n    WHEN FALSE THEN 1\n    ELSE 2\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/sanity-lit-00",
+        statement: "--#[sanity-lit-00]\ntrue;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "basics/sanity-lit-01",
+        statement: "--#[sanity-lit-01]\n1;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "basics/sanity-lit-02",
+        statement: "--#[sanity-lit-02]\n1.0;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 2, scale: 1 } }
+    },
+    {
+        name: "basics/sanity-lit-03",
+        statement: "--#[sanity-lit-03]\n'hello';\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "basics/sanity-lit-04",
+        statement: "--#[sanity-lit-04]\n[ 'a', 'b', 'c' ];\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: array, element: string } }
+    },
+    {
+        name: "basics/sanity-lit-05",
+        statement: "--#[sanity-lit-05]\n<< 'a', 'b', 'c' >>;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: bag, element: string } }
+    },
+    {
+        name: "basics/sanity-lit-06",
+        statement: "--#[sanity-lit-06]\n{ 'a': 1, 'b': 2, 'c': 3 };\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: row,
+                fields: [
+                    { name: "a", type: integer },
+                    { name: "b", type: integer },
+                    { name: "c", type: integer }
+                ]
+            }
+        }
+    }
+]

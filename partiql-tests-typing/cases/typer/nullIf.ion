@@ -1,0 +1,111 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+'nullIf'::[
+    {
+        name: "nullIf/000",
+        statement: "--#[nullif-00]\n-- Currently, no constant-folding. If there was, return type could be int32.\n-- type: (int32)\nNULLIF(1, 2);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "nullIf/001",
+        statement: "--#[nullif-01]\n-- Currently, no constant-folding. If there was, return type could be null.\n-- type: (int32)\nNULLIF(1, 1);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "nullIf/002",
+        statement: "--#[nullif-02]\n-- type: (int32)\nNULLIF(t_item.t_int32, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "nullIf/003",
+        statement: "--#[nullif-03]\n-- type: (int32)\nNULLIF(t_item.t_int32, t_item.t_int64);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "nullIf/004",
+        statement: "--#[nullif-04]\n-- type: (int64)\nNULLIF(t_item.t_int64, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bigint }
+    },
+    {
+        name: "nullIf/005",
+        statement: "--#[nullif-05]\n-- type: (int32)\nNULLIF(t_item.t_int32, NULL);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "nullIf/006",
+        statement: "--#[nullif-06]\n-- type: (any)\nNULLIF(NULL, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "nullIf/007",
+        statement: "--#[nullif-07]\n-- type: (int32)\nNULLIF(t_item.t_int32, MISSING);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "nullIf/008",
+        statement: "--#[nullif-08]\n-- type: (any)\nNULLIF(MISSING, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "nullIf/009",
+        statement: "--#[nullif-09]\n-- type: (int32)\nNULLIF(t_item.t_int32, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "nullIf/010",
+        statement: "--#[nullif-11]\n-- type: (int32)\nNULLIF(t_item.t_int32, t_item.t_int64);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "nullIf/011",
+        statement: "--#[nullif-12]\n-- type: (int64)\nNULLIF(t_item.t_int64, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bigint }
+    },
+    {
+        name: "nullIf/012",
+        statement: "--#[nullif-13]\n-- type: (int32)\nNULLIF(t_item.t_int32, t_item.t_string);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "nullIf/013",
+        statement: "--#[nullif-14]\n-- type: (string)\nNULLIF(t_item.t_string, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "nullIf/014",
+        statement: "--#[nullif-15]\n-- type: (int32)\nNULLIF(t_item.t_int32, t_item.t_num_exact);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "nullIf/015",
+        statement: "--#[nullif-16]\n-- type: (int16 | int32 | int64 | int | decimal)\nNULLIF(t_item.t_num_exact, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "nullIf/016",
+        statement: "--#[nullif-17]\n-- type: (int32)\nNULLIF(t_item.t_int32, t_item.t_any);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "nullIf/017",
+        statement: "--#[nullif-18]\n-- type: (any)\nNULLIF(t_item.t_any, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    }
+]

@@ -1,0 +1,111 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+'coalesce'::[
+    {
+        name: "coalesce/000",
+        statement: "--#[coalesce-00]\n-- type: (int32)\nCOALESCE(1);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "coalesce/001",
+        statement: "--#[coalesce-01]\n-- type: (int32)\nCOALESCE(1, 2);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "coalesce/002",
+        statement: "--#[coalesce-02]\n-- type: (decimal)\nCOALESCE(1, 1.23);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 12, scale: 2 } }
+    },
+    {
+        name: "coalesce/003",
+        statement: "--#[coalesce-03]\n-- type: (decimal)\nCOALESCE(NULL, 1, 1.23);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 12, scale: 2 } }
+    },
+    {
+        name: "coalesce/004",
+        statement: "--#[coalesce-04]\n-- type: (decimal)\nCOALESCE(NULL, MISSING, 1, 1.23);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 12, scale: 2 } }
+    },
+    {
+        name: "coalesce/005",
+        statement: "--#[coalesce-05]\n-- type: (decimal); same as above\nCOALESCE(1, 1.23, NULL, MISSING);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 12, scale: 2 } }
+    },
+    {
+        name: "coalesce/006",
+        statement: "--#[coalesce-06]\n-- type: (int32)\nCOALESCE(t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "coalesce/007",
+        statement: "--#[coalesce-07]\n-- type: (int32)\nCOALESCE(t_item.t_int32, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "coalesce/008",
+        statement: "--#[coalesce-08]\n-- type: (int64)\nCOALESCE(t_item.t_int64, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bigint }
+    },
+    {
+        name: "coalesce/009",
+        statement: "--#[coalesce-09]\n-- type: (int64)\nCOALESCE(t_item.t_int64, t_item.t_int32, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bigint }
+    },
+    {
+        name: "coalesce/010",
+        statement: "--#[coalesce-10]\n-- type: (int64)\nCOALESCE(t_item.t_int64, t_item.t_int32, t_item.t_int32, MISSING);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bigint }
+    },
+    {
+        name: "coalesce/011",
+        statement: "--#[coalesce-11]\n-- type: (int64 | string)\nCOALESCE(t_item.t_int64, t_item.t_string);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "coalesce/012",
+        statement: "--#[coalesce-12]\n-- type: (int64 | string)\nCOALESCE(t_item.t_int64, t_item.t_string);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "coalesce/013",
+        statement: "--#[coalesce-13]\n-- type: (int16 | int32 | int64 | int | decimal)\nCOALESCE(t_item.t_num_exact, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "coalesce/014",
+        statement: "--#[coalesce-14]\n-- type: (int16 | int32 | int64 | int | decimal | string)\nCOALESCE(t_item.t_num_exact, t_item.t_string);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "coalesce/015",
+        statement: "--#[coalesce-15]\n-- type: (int16 | int32 | int64 | int | decimal | string)\nCOALESCE(t_item.t_num_exact, t_item.t_string, NULL);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "coalesce/016",
+        statement: "--#[coalesce-16]\n-- type: (any)\nCOALESCE(t_item.t_any, t_item.t_int32);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "coalesce/017",
+        statement: "--#[coalesce-17]\n-- type: (any)\nCOALESCE(t_item.t_int32, t_item.t_any);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    }
+]

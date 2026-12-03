@@ -1,0 +1,18 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+'scanCases'::[
+    {
+        name: "scanCases/000: Basic Scan Indexed",
+        statement: "--#[sanity-07]\nSELECT p.name.\"first\", i FROM main.person AS p AT i;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "first", type: string }, { name: "i", type: bigint } ]
+                }
+            }
+        }
+    }
+]

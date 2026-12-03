@@ -1,0 +1,36 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+catalog::{
+    name: "aggregations",
+    tables: [
+        {
+            path: [ "T1" ],
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "a", type: bool }, { name: "b", type: integer } ]
+                }
+            }
+        },
+        {
+            path: [ "T2" ],
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "c", type: bool }, { name: "d", type: integer } ]
+                }
+            }
+        },
+        {
+            path: [ "T3" ],
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "e", type: bool }, { name: "f", type: integer } ]
+                }
+            }
+        }
+    ]
+}

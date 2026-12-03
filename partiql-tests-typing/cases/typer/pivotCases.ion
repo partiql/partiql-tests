@@ -1,0 +1,9 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+'pivotCases'::[
+    {
+        name: "pivotCases/000: Basic PIVOT",
+        statement: "--#[pivot-00]\nPIVOT t.a AT t.c FROM main.T AS t;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: struct }
+    }
+]

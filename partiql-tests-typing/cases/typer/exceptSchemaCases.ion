@@ -1,0 +1,84 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+'exceptSchemaCases'::[
+    {
+        name: "exceptSchemaCases/000: EXCEPT INT and INT",
+        statement: "SELECT a FROM <<{'a': 1}>> EXCEPT SELECT a FROM <<{'a': 2}>>",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "a", type: integer } ] } }
+        }
+    },
+    {
+        name: "exceptSchemaCases/001: EXCEPT INT and BIGINT",
+        statement: "SELECT a FROM <<{'a': 1}>> EXCEPT SELECT a FROM <<{'a': CAST(1 AS BIGINT)}>>",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "a", type: bigint } ] } }
+        }
+    },
+    {
+        name: "exceptSchemaCases/002: EXCEPT INT and DECIMAL",
+        statement: "SELECT a FROM <<{'a': 1}>> EXCEPT SELECT a FROM <<{'a': 1.0}>>",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "a", type: { type: decimal, precision: 11, scale: 1 } } ]
+                }
+            }
+        }
+    },
+    {
+        name: "exceptSchemaCases/003: EXCEPT DATE and TIMESTAMP",
+        statement: "SELECT a FROM <<{'a': DATE '2024-01-01'}>> EXCEPT SELECT a FROM <<{'a': TIMESTAMP '2024-01-01 00:00:00'}>>",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "a", type: { type: timestamp, precision: 6 } } ]
+                }
+            }
+        }
+    },
+    {
+        name: "exceptSchemaCases/005: EXCEPT multi-column with coercion",
+        statement: "SELECT a, b FROM <<{'a': 1, 'b': 1.0}>> EXCEPT SELECT a, b FROM <<{'a': CAST(1 AS BIGINT), 'b': 2.0}>>",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        { name: "a", type: bigint },
+                        { name: "b", type: { type: decimal, precision: 2, scale: 1 } }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "exceptSchemaCases/007: EXCEPT DECIMAL and DECIMAL with different precision",
+        statement: "SELECT a FROM <<{'a': 12.234}>> EXCEPT SELECT a FROM <<{'a': 1.23}>>",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "a", type: { type: decimal, precision: 5, scale: 3 } } ]
+                }
+            }
+        }
+    }
+]

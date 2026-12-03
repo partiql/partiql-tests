@@ -1,0 +1,51 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+'isTypeCases'::[
+    {
+        name: "isTypeCases/000: IS BOOL",
+        statement: "--#[is-type-00]\nfalse IS BOOL;\n",
+        session: { catalog: "pql", path: [ "main" ] },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "isTypeCases/001: IS INT",
+        statement: "--#[is-type-01]\nitem.i_class_id IS INT;\n",
+        session: { catalog: "pql", path: [ "main" ] },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "isTypeCases/002: IS STRING",
+        statement: "--#[is-type-02]\nitem.i_brand IS STRING;\n",
+        session: { catalog: "pql", path: [ "main" ] },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "isTypeCases/003: IS NULL",
+        statement: "--#[is-type-03]\n1 IS NULL;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "isTypeCases/004: MISSING IS NULL",
+        statement: "--#[is-type-04]\nMISSING IS NULL;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "isTypeCases/005: NULL IS NULL",
+        statement: "--#[is-type-05]\nNULL IS NULL;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "isTypeCases/006: MISSING IS MISSING",
+        statement: "--#[is-type-06]\nMISSING IS MISSING;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "isTypeCases/007: NULL IS MISSING",
+        statement: "--#[is-type-07]\nNULL IS MISSING;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bool }
+    }
+]

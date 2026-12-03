@@ -1,0 +1,57 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+'scalarFunctions'::[
+    {
+        name: "scalarFunctions/000: UPPER on binding tuple of literal string",
+        statement: "\n                    SELECT\n                        UPPER(some_str) AS upper_str\n                    FROM\n                        << { 'some_str': 'hello world!' } >>\n                        AS t\n                ",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: { type: row, fields: [ { name: "upper_str", type: string } ] }
+            }
+        }
+    },
+    {
+        name: "scalarFunctions/001: UPPER on literal string",
+        statement: "\n                    UPPER('hello world')\n                ",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "scalarFunctions/002: UPPER on global string",
+        statement: "\n                    UPPER(os)\n                ",
+        session: { catalog: "pql", path: [ "main" ] },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "scalarFunctions/003: UPPER on global string",
+        statement: "\n                    UPPER(os)\n                ",
+        session: { catalog: "pql", path: [ "main" ] },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "scalarFunctions/004: UPPER on global struct",
+        statement: "\n                    UPPER(person.ssn)\n                ",
+        session: { catalog: "pql", path: [ "main" ] },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "scalarFunctions/005: UPPER on global nested struct",
+        statement: "\n                    UPPER(person.name.\"first\")\n                ",
+        session: { catalog: "pql", path: [ "main" ] },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "scalarFunctions/006: UPPER on global table",
+        statement: "\n                    SELECT UPPER(breed) AS upper_breed\n                    FROM dogs\n                ",
+        session: { catalog: "pql", path: [ "main" ] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: { type: row, fields: [ { name: "upper_breed", type: string } ] }
+            }
+        }
+    }
+]

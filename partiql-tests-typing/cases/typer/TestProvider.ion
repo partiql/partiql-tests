@@ -1,0 +1,315 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+'TestProvider'::[
+    {
+        name: "TestProvider/003: Project all explicitly",
+        statement: "SELECT * FROM pets",
+        session: { catalog: "aws", path: [ "ddb" ] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "id", type: integer }, { name: "breed", type: string } ]
+                }
+            }
+        }
+    },
+    {
+        name: "TestProvider/004: Project all implicitly",
+        statement: "SELECT id, breed FROM pets",
+        session: { catalog: "aws", path: [ "ddb" ] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "id", type: integer }, { name: "breed", type: string } ]
+                }
+            }
+        }
+    },
+    {
+        name: "TestProvider/006: Test #5",
+        statement: "SELECT * FROM b",
+        session: { catalog: "aws", path: [ "ddb" ] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: { type: row, fields: [ { name: "identifier", type: string } ] }
+            }
+        }
+    },
+    {
+        name: "TestProvider/011: Test #12",
+        statement: "SELECT * FROM b",
+        session: { catalog: "aws", path: [ "ddb" ] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: { type: row, fields: [ { name: "identifier", type: string } ] }
+            }
+        }
+    },
+    {
+        name: "TestProvider/012: Test #13",
+        statement: "SELECT * FROM ddb.b",
+        session: { catalog: "aws", path: [ "ddb" ] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: { type: row, fields: [ { name: "identifier", type: string } ] }
+            }
+        }
+    },
+    {
+        name: "TestProvider/013: Test #14",
+        statement: "SELECT * FROM aws.ddb.pets",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "id", type: integer }, { name: "breed", type: string } ]
+                }
+            }
+        }
+    },
+    {
+        name: "TestProvider/025: EQ",
+        statement: "order_info.customer_id = 1",
+        session: { catalog: "db", path: [ "markets" ] },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "TestProvider/026: NEQ",
+        statement: "order_info.customer_id <> 1",
+        session: { catalog: "db", path: [ "markets" ] },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "TestProvider/027: GEQ",
+        statement: "order_info.customer_id >= 1",
+        session: { catalog: "db", path: [ "markets" ] },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "TestProvider/028: GT",
+        statement: "order_info.customer_id > 1",
+        session: { catalog: "db", path: [ "markets" ] },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "TestProvider/029: LEQ",
+        statement: "order_info.customer_id <= 1",
+        session: { catalog: "db", path: [ "markets" ] },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "TestProvider/030: LT",
+        statement: "order_info.customer_id < 1",
+        session: { catalog: "db", path: [ "markets" ] },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "TestProvider/031: IN",
+        statement: "order_info.customer_id IN (1, 2, 3)",
+        session: { catalog: "db", path: [ "markets" ] },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "TestProvider/033: BETWEEN",
+        statement: "order_info.customer_id BETWEEN 1 AND 2",
+        session: { catalog: "db", path: [ "markets" ] },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "TestProvider/035: LIKE",
+        statement: "order_info.ship_option LIKE '%ABC%'",
+        session: { catalog: "db", path: [ "markets" ] },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "TestProvider/037: Case Insensitive success",
+        statement: "order_info.CUSTOMER_ID = 1",
+        session: { catalog: "db", path: [ "markets" ] },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "TestProvider/039: Case Sensitive success",
+        statement: "order_info.\"customer_id\" = 1",
+        session: { catalog: "db", path: [ "markets" ] },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "TestProvider/040: 1-Level Junction",
+        statement: "(order_info.customer_id = 1) AND (order_info.marketplace_id = 2)",
+        session: { catalog: "db", path: [ "markets" ] },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "TestProvider/041: 2-Level Junction",
+        statement: "(order_info.customer_id = 1) AND (order_info.marketplace_id = 2) OR (order_info.customer_id = 3) AND (order_info.marketplace_id = 4)",
+        session: { catalog: "db", path: [ "markets" ] },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "TestProvider/042: INT and STR Comparison",
+        statement: "order_info.customer_id = 'something'",
+        session: { catalog: "db", path: [ "markets" ] },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "TestProvider/047: LIMIT INT",
+        statement: "SELECT * FROM pets LIMIT 5",
+        session: { catalog: "aws", path: [ "ddb" ] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "id", type: integer }, { name: "breed", type: string } ]
+                }
+            }
+        }
+    },
+    {
+        name: "TestProvider/049: OFFSET INT",
+        statement: "SELECT * FROM pets LIMIT 1 OFFSET 5",
+        session: { catalog: "aws", path: [ "ddb" ] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "id", type: integer }, { name: "breed", type: string } ]
+                }
+            }
+        }
+    },
+    {
+        name: "TestProvider/051: CAST",
+        statement: "SELECT CAST(breed AS INT) AS cast_breed FROM pets",
+        session: { catalog: "aws", path: [ "ddb" ] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: { type: row, fields: [ { name: "cast_breed", type: integer } ] }
+            }
+        }
+    },
+    {
+        name: "TestProvider/052: UPPER",
+        statement: "SELECT UPPER(breed) AS upper_breed FROM pets",
+        session: { catalog: "aws", path: [ "ddb" ] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: { type: row, fields: [ { name: "upper_breed", type: string } ] }
+            }
+        }
+    },
+    {
+        name: "TestProvider/053: Non-tuples",
+        statement: "SELECT a FROM << [ 1, 1.0 ] >> AS a",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "a", type: { type: array, element: dynamic } } ]
+                }
+            }
+        }
+    },
+    {
+        name: "TestProvider/054: Non-tuples in SELECT VALUE",
+        statement: "SELECT VALUE a FROM << [ 1, 1.0 ] >> AS a",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: array, element: dynamic } }
+        }
+    },
+    {
+        name: "TestProvider/055: SELECT VALUE",
+        statement: "SELECT VALUE [1, 1.0] FROM <<>>",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: array, element: dynamic } }
+        }
+    },
+    {
+        name: "TestProvider/056: Duplicate fields in struct",
+        statement: "\n                    SELECT t.a AS a\n                    FROM <<\n                        { 'a': 1, 'a': 'hello' }\n                    >> AS t\n                ",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "a", type: dynamic } ] } }
+        }
+    },
+    {
+        name: "TestProvider/057: Duplicate fields in struct",
+        statement: "\n                    SELECT a AS a\n                    FROM <<\n                        { 'a': 1, 'a': 'hello' }\n                    >> AS t\n                ",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "a", type: dynamic } ] } }
+        }
+    },
+    {
+        name: "TestProvider/058: Current User",
+        statement: "CURRENT_USER",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "TestProvider/059: Trim",
+        statement: "trim(' ')",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "TestProvider/060: Current User Concat",
+        statement: "CURRENT_USER || 'hello'",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "TestProvider/061: Current User Concat in WHERE",
+        statement: "SELECT VALUE a FROM [ 0 ] AS a WHERE CURRENT_USER = 'hello'",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: bag, element: integer } }
+    },
+    {
+        name: "TestProvider/062: TRIM_2",
+        statement: "trim(' ' FROM ' Hello, World! ')",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "TestProvider/063: TRIM_1",
+        statement: "trim(' Hello, World! ')",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "TestProvider/064: TRIM_3",
+        statement: "trim(LEADING ' ' FROM ' Hello, World! ')",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    }
+]

@@ -1,0 +1,66 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+'tupleUnionCases'::[
+    {
+        name: "tupleUnionCases/000: Empty Tuple Union",
+        statement: "TUPLEUNION()",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: row, fields: [] } }
+    },
+    {
+        name: "tupleUnionCases/001: Tuple Union with Literal Struct",
+        statement: "TUPLEUNION({ 'a': 1, 'b': 'hello' })",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: row,
+                fields: [ { name: "a", type: integer }, { name: "b", type: string } ]
+            }
+        }
+    },
+    {
+        name: "tupleUnionCases/002: Tuple Union with Literal Struct AND Duplicates",
+        statement: "TUPLEUNION({ 'a': 1, 'a': 'hello' })",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: row,
+                fields: [ { name: "a", type: integer }, { name: "a", type: string } ]
+            }
+        }
+    },
+    {
+        name: "tupleUnionCases/003: Tuple Union with Nested Struct",
+        statement: "\n                    SELECT VALUE TUPLEUNION(\n                      t.a\n                    ) FROM <<\n                        { 'a': { 'b': 1 } }\n                    >> AS t\n                ",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "b", type: integer } ] } }
+        }
+    },
+    {
+        name: "tupleUnionCases/004: Tuple Union with Heterogeneous Data",
+        statement: "\n                    SELECT VALUE TUPLEUNION(\n                      t.a\n                    ) FROM <<\n                        { 'a': { 'b': 1 } },\n                        { 'a': 1 }\n                    >> AS t\n                ",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: bag, element: dynamic } }
+    },
+    {
+        name: "tupleUnionCases/005: Tuple Union with Heterogeneous Data (2)",
+        statement: "\n                    SELECT VALUE TUPLEUNION(\n                      t.a\n                    ) FROM <<\n                        { 'a': { 'b': 1 } },\n                        { 'a': { 'b': 'hello' } },\n                        { 'a': 'world' },\n                        { 'a': 4.5 },\n                        { }\n                    >> AS t\n                ",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: bag, element: dynamic } }
+    },
+    {
+        name: "tupleUnionCases/006: Tuple Union with Heterogeneous Data (3)",
+        statement: "\n                    SELECT VALUE TUPLEUNION(\n                      p.name\n                    ) FROM aws.ddb.persons AS p\n                ",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: bag, element: dynamic } }
+    },
+    {
+        name: "tupleUnionCases/007: Complex Tuple Union with Heterogeneous Data",
+        statement: "\n                    SELECT VALUE TUPLEUNION(\n                      p.name,\n                      p.name\n                    ) FROM aws.ddb.persons AS p\n                ",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: bag, element: dynamic } }
+    }
+]

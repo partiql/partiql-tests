@@ -1,0 +1,33 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+'orderByCases'::[
+    {
+        name: "orderByCases/000: ORDER BY int",
+        statement: "SELECT * FROM pets ORDER BY id",
+        session: { catalog: "aws", path: [ "ddb" ] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: array,
+                element: {
+                    type: row,
+                    fields: [ { name: "id", type: integer }, { name: "breed", type: string } ]
+                }
+            }
+        }
+    },
+    {
+        name: "orderByCases/001: ORDER BY str",
+        statement: "SELECT * FROM pets ORDER BY breed",
+        session: { catalog: "aws", path: [ "ddb" ] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: array,
+                element: {
+                    type: row,
+                    fields: [ { name: "id", type: integer }, { name: "breed", type: string } ]
+                }
+            }
+        }
+    }
+]

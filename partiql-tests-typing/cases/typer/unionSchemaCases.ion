@@ -1,0 +1,156 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+'unionSchemaCases'::[
+    {
+        name: "unionSchemaCases/000: UNION INT and INT",
+        statement: "SELECT a FROM <<{'a': 1}>> UNION SELECT a FROM <<{'a': 2}>>",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "a", type: integer } ] } }
+        }
+    },
+    {
+        name: "unionSchemaCases/001: UNION STRING and STRING",
+        statement: "SELECT a FROM <<{'a': 'x'}>> UNION SELECT a FROM <<{'a': 'y'}>>",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "a", type: string } ] } }
+        }
+    },
+    {
+        name: "unionSchemaCases/002: UNION BOOL and BOOL",
+        statement: "SELECT a FROM <<{'a': TRUE}>> UNION SELECT a FROM <<{'a': FALSE}>>",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "a", type: bool } ] } }
+        }
+    },
+    {
+        name: "unionSchemaCases/003: UNION INT and BIGINT",
+        statement: "SELECT a FROM <<{'a': 1}>> UNION SELECT a FROM <<{'a': CAST(1 AS BIGINT)}>>",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "a", type: bigint } ] } }
+        }
+    },
+    {
+        name: "unionSchemaCases/004: UNION INT and DECIMAL",
+        statement: "SELECT a FROM <<{'a': 1}>> UNION SELECT a FROM <<{'a': 1.0}>>",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "a", type: { type: decimal, precision: 11, scale: 1 } } ]
+                }
+            }
+        }
+    },
+    {
+        name: "unionSchemaCases/005: UNION INT and DOUBLE",
+        statement: "SELECT a FROM <<{'a': 1}>> UNION SELECT a FROM <<{'a': 1.0e0}>>",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "a", type: double } ] } }
+        }
+    },
+    {
+        name: "unionSchemaCases/006: UNION DECIMAL and DECIMAL with different precision",
+        statement: "SELECT a FROM <<{'a': 12.234}>> UNION SELECT a FROM <<{'a': 1.23}>>",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "a", type: { type: decimal, precision: 5, scale: 3 } } ]
+                }
+            }
+        }
+    },
+    {
+        name: "unionSchemaCases/007: UNION DATE and TIMESTAMP",
+        statement: "SELECT a FROM <<{'a': DATE '2024-01-01'}>> UNION SELECT a FROM <<{'a': TIMESTAMP '2024-01-01 00:00:00'}>>",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "a", type: { type: timestamp, precision: 6 } } ]
+                }
+            }
+        }
+    },
+    {
+        name: "unionSchemaCases/008: UNION TIMESTAMP and TIMESTAMPZ",
+        statement: "SELECT a FROM <<{'a': TIMESTAMP '2024-01-01 00:00:00'}>> UNION SELECT a FROM <<{'a': TIMESTAMP WITH TIME ZONE '2024-01-01 00:00:00+00:00'}>>",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "a", type: { type: timestamp_tz, precision: 6 } } ]
+                }
+            }
+        }
+    },
+    {
+        name: "unionSchemaCases/012: UNION multi-column same types",
+        statement: "SELECT a, b FROM <<{'a': 1, 'b': 'x'}>> UNION SELECT a, b FROM <<{'a': 2, 'b': 'y'}>>",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "a", type: integer }, { name: "b", type: string } ]
+                }
+            }
+        }
+    },
+    {
+        name: "unionSchemaCases/013: UNION multi-column with coercion",
+        statement: "SELECT a, b FROM <<{'a': 1, 'b': 1.0}>> UNION SELECT a, b FROM <<{'a': CAST(1 AS BIGINT), 'b': 2.0}>>",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        { name: "a", type: bigint },
+                        { name: "b", type: { type: decimal, precision: 2, scale: 1 } }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "unionSchemaCases/015: UNION DISTINCT INT and DECIMAL",
+        statement: "SELECT DISTINCT a FROM << {'a': 1} >> UNION SELECT DISTINCT a FROM << {'a': 4.0} >>",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "a", type: { type: decimal, precision: 11, scale: 1 } } ]
+                }
+            }
+        }
+    }
+]

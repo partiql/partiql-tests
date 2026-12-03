@@ -1,0 +1,333 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+'caseWhens'::[
+    {
+        name: "caseWhens/000: Easy case when",
+        statement: "\n                    CASE\n                        WHEN FALSE THEN 0\n                        WHEN TRUE THEN 1\n                        ELSE 2\n                    END;\n                ",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "caseWhens/001: Folded case when to grab the true",
+        statement: "\n                    CASE\n                        WHEN FALSE THEN 0\n                        WHEN TRUE THEN 'hello'\n                    END;\n                ",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "caseWhens/002: Boolean case when",
+        statement: "\n                    CASE 'Hello World'\n                        WHEN 'Hello World' THEN TRUE\n                        ELSE FALSE\n                    END;\n                ",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "caseWhens/003: Typing even with false condition",
+        statement: "\n                    CASE\n                        WHEN FALSE THEN 'IMPOSSIBLE TO GET'\n                        ELSE TRUE\n                    END;\n                ",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "caseWhens/004: Folded out false without default",
+        statement: "\n                    CASE\n                        WHEN FALSE THEN 'IMPOSSIBLE TO GET'\n                    END;\n                ",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "caseWhens/005: Not folded gives us a nullable without default",
+        statement: "\n                    CASE 1\n                        WHEN 1 THEN TRUE\n                        WHEN 2 THEN FALSE\n                    END;\n                ",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "caseWhens/006: Not folded gives us a nullable without default for query",
+        statement: "\n                    SELECT\n                        CASE breed\n                            WHEN 'golden retriever' THEN 'fluffy dog'\n                            WHEN 'pitbull' THEN 'short-haired dog'\n                        END AS breed_descriptor\n                    FROM dogs\n                ",
+        session: { catalog: "pql", path: [ "main" ] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: { type: row, fields: [ { name: "breed_descriptor", type: string } ] }
+            }
+        }
+    },
+    {
+        name: "caseWhens/007: Query",
+        statement: "\n                    SELECT\n                        CASE breed\n                            WHEN 'golden retriever' THEN 'fluffy dog'\n                            WHEN 'pitbull' THEN 'short-haired dog'\n                            ELSE 'something else'\n                        END AS breed_descriptor\n                    FROM dogs\n                ",
+        session: { catalog: "pql", path: [ "main" ] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: { type: row, fields: [ { name: "breed_descriptor", type: string } ] }
+            }
+        }
+    },
+    {
+        name: "caseWhens/008: Query with heterogeneous data",
+        statement: "\n                    SELECT\n                        CASE breed\n                            WHEN 'golden retriever' THEN 'fluffy dog'\n                            WHEN 'pitbull' THEN 2\n                            ELSE 2.0\n                        END AS breed_descriptor\n                    FROM dogs\n                ",
+        session: { catalog: "pql", path: [ "main" ] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: { type: row, fields: [ { name: "breed_descriptor", type: dynamic } ] }
+            }
+        }
+    },
+    {
+        name: "caseWhens/009",
+        statement: "--#[case-when-00]\n-- type: (int32)\nCASE t_item.t_bool\n    WHEN true THEN 0\n    WHEN false THEN 1\n    ELSE 2\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "caseWhens/010",
+        statement: "--#[case-when-02]\n-- type: (int32)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int16  -- cast(.. AS INT4)\n    ELSE t_item.t_int32           -- INT4\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "caseWhens/011",
+        statement: "--#[case-when-03]\n-- type: (int64)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int16   -- cast(.. AS INT8)\n    WHEN 'b' THEN t_item.t_int32   -- cast(.. AS INT8)\n    ELSE t_item.t_int64            -- INT8\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bigint }
+    },
+    {
+        name: "caseWhens/012",
+        statement: "--#[case-when-04]\n-- type: (int)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int16  -- cast(.. AS INT)\n    WHEN 'b' THEN t_item.t_int32  -- cast(.. AS INT)\n    WHEN 'c' THEN t_item.t_int64  -- cast(.. AS INT)\n    ELSE t_item.t_int             -- INT\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: numeric, precision: 38, scale: 0 } }
+    },
+    {
+        name: "caseWhens/013",
+        statement: "--#[case-when-05]\n-- type: (int)\nCASE t_item.t_string\n    WHEN 'b' THEN t_item.t_int32  -- cast(.. AS INT)\n    WHEN 'c' THEN t_item.t_int64  -- cast(.. AS INT)\n    ELSE t_item.t_int             -- INT\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: numeric, precision: 38, scale: 0 } }
+    },
+    {
+        name: "caseWhens/014",
+        statement: "--#[case-when-06]\n-- type: (int)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int16  -- cast(.. AS INT)\n    WHEN 'b' THEN t_item.t_int32  -- cast(.. AS INT)\n    ELSE t_item.t_int             -- INT\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: numeric, precision: 38, scale: 0 } }
+    },
+    {
+        name: "caseWhens/015",
+        statement: "--#[case-when-07]\n-- type: (int64)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32  -- cast(.. AS INT8)\n    WHEN 'b' THEN t_item.t_int64  -- INT8\n    ELSE t_item.t_int16           -- cast(.. AS INT8)\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bigint }
+    },
+    {
+        name: "caseWhens/016",
+        statement: "--#[case-when-09]\n-- type: (int)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int16      -- cast(.. AS INT)\n    WHEN 'b' THEN t_item.t_int32      -- cast(.. AS INT)\n    ELSE t_item.t_int\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: numeric, precision: 38, scale: 0 } }
+    },
+    {
+        name: "caseWhens/017",
+        statement: "--#[case-when-10]\n-- type: (decimal)\n-- nullable branch\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_decimal\n    WHEN 'b' THEN t_item.t_int32\n    ELSE NULL\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 38, scale: 0 } }
+    },
+    {
+        name: "caseWhens/018",
+        statement: "--#[case-when-11]\n-- type: (int4|missing)\nCOALESCE(CAST(t_item.t_string AS INT), 1);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "caseWhens/019",
+        statement: "--#[case-when-12]\n-- type: (float64)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int\n    ELSE t_item.t_float64\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: double }
+    },
+    {
+        name: "caseWhens/020",
+        statement: "--#[case-when-13]\n-- type: (float64)\n-- nullable branch\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int\n    WHEN 'b' THEN t_item.t_float64\n    ELSE NULL\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: double }
+    },
+    {
+        name: "caseWhens/021",
+        statement: "--#[case-when-14]\n-- type: string\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    ELSE 'default'\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "caseWhens/022",
+        statement: "--#[case-when-15]\n-- type: (string)\n-- null default\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    ELSE NULL\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "caseWhens/023",
+        statement: "--#[case-when-16]\n-- type: clob\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    WHEN 'b' THEN t_item.t_clob\n    ELSE 'default'\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: clob, length: 2147483647 } }
+    },
+    {
+        name: "caseWhens/024",
+        statement: "--#[case-when-17]\n-- type: (clob)\n-- null default\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    WHEN 'b' THEN t_item.t_clob\n    ELSE NULL\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: clob, length: 2147483647 } }
+    },
+    {
+        name: "caseWhens/025",
+        statement: "--#[case-when-18]\n-- type: (string)\nCASE t_item.t_string\n    WHEN 'a' THEN NULL\n    ELSE 'default'\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "caseWhens/026",
+        statement: "--#[case-when-19]\n-- type: (string)\nCASE t_item.t_string\n    WHEN 'a' THEN NULL\n    WHEN 'b' THEN NULL\n    WHEN 'c' THEN NULL\n    WHEN 'd' THEN NULL\n    ELSE 'default'\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "caseWhens/027",
+        statement: "--#[case-when-20]\n-- type: any\n-- no default, null anyways\nCASE t_item.t_string\n    WHEN 'a' THEN NULL\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "caseWhens/028",
+        statement: "--#[case-when-21]\n-- type: (string)\n-- no default\nCASE t_item.t_string\n    WHEN 'a' THEN 'ok!'\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "caseWhens/029",
+        statement: "--#[case-when-24]\n-- type: (int32|int64|string)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN t_item.t_int64\n    ELSE 'default'\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "caseWhens/030",
+        statement: "--#[case-when-25]\n-- type: (int32|int64|string)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN t_item.t_int64\n    WHEN 'c' THEN t_item.t_string\n    ELSE NULL\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "caseWhens/031",
+        statement: "--#[case-when-26]\n-- type: (int32|int64|string)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN t_item.t_int64\n    ELSE 'default'\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "caseWhens/032",
+        statement: "--#[case-when-27]\n-- type: (int16|int32|int64|int|decimal|string|clob)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_num_exact\n    WHEN 'b' THEN t_item.t_str\n    ELSE 'default'\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "caseWhens/033",
+        statement: "--#[case-when-28]\n-- type: (int16|int32|int64|int|decimal|string|clob)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_num_exact\n    WHEN 'b' THEN t_item.t_str\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "caseWhens/034",
+        statement: "--#[case-when-29]\n-- type: (struct_a|struct_b)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_struct_a\n    WHEN 'b' THEN t_item.t_struct_b\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: struct }
+    },
+    {
+        name: "caseWhens/035: CASE-WHEN always MISSING",
+        statement: "--#[case-when-30]\n-- type: any\nCASE t_item.t_string\n    WHEN 'a' THEN MISSING\n    WHEN 'b' THEN MISSING\n    ELSE MISSING\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "caseWhens/036",
+        statement: "--#[case-when-31]\n-- type: (any)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_any\n    WHEN 'b' THEN t_item.t_int32\n    ELSE NULL\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "caseWhens/037",
+        statement: "--#[case-when-32]\n-- type: (any)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN t_item.t_any\n    ELSE NULL\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "caseWhens/038",
+        statement: "--#[case-when-33]\n-- type: (any)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN NULL\n    ELSE t_item.t_any\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "caseWhens/039",
+        statement: "--#[case-when-34]\n-- type: (any)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN t_item.t_any\n    ELSE t_item.t_any\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    },
+    {
+        name: "caseWhens/040",
+        statement: "--#[case-when-35]\n-- type: decimal(10,5)|null\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_decimal_10_5\n    ELSE null\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 10, scale: 5 } }
+    },
+    {
+        name: "caseWhens/041",
+        statement: "--#[case-when-36]\n-- type: decimal(10,5)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_decimal_10_5\n    ELSE t_item.t_decimal_5_3\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 10, scale: 5 } }
+    },
+    {
+        name: "caseWhens/042",
+        statement: "--#[case-when-37]\n-- type: varchar(10)|null\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_varchar_10\n    ELSE null\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "caseWhens/043",
+        statement: "--#[case-when-38]\n-- type: varchar(10)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_varchar_10\n    ELSE t_item.t_varchar_5\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "caseWhens/044",
+        statement: "--#[case-when-39]\n-- type: char(10)|null\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_char_10\n    ELSE null\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "caseWhens/045",
+        statement: "--#[case-when-40]\n-- type: char(10)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_char_10\n    ELSE t_item.t_char_5\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "caseWhens/046",
+        statement: "--#[case-when-41]\n-- type: varchar(10)\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_char_10\n    ELSE t_item.t_varchar_10\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "caseWhens/047",
+        statement: "--#[case-when-42]\n-- type: varchar(10)|null\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_char_10\n    ELSE t_item.t_varchar_5\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "caseWhens/048",
+        statement: "--#[case-when-43]\n-- type: decimal\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_decimal_10_5\n    ELSE t_item.t_decimal\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 38, scale: 5 } }
+    },
+    {
+        name: "caseWhens/049",
+        statement: "--#[case-when-44]\n-- type: decimal\n-- coercion required. Common super type is arbitrary decimal\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_decimal_10_5\n    ELSE t_item.t_int32\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 15, scale: 5 } }
+    },
+    {
+        name: "caseWhens/050",
+        statement: "--#[case-when-45]\n-- type: string -- unconstrained\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    ELSE t_item.t_varchar_5\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "caseWhens/051",
+        statement: "--#[case-when-46]\n-- type: string -- unconstrained\nCASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    ELSE t_item.t_char_5\nEND;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: string }
+    }
+]

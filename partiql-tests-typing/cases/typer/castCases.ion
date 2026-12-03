@@ -1,0 +1,42 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+'castCases'::[
+    {
+        name: "castCases/000: DECIMAL AS INT2",
+        statement: "--#[cast-00]\nCAST(numbers.d AS INT2);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: smallint }
+    },
+    {
+        name: "castCases/001: DECIMAL AS INT4",
+        statement: "--#[cast-01]\nCAST(numbers.d AS INT4);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "castCases/002: DECIMAL AS INT8",
+        statement: "--#[cast-02]\nCAST(numbers.d AS INT8);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bigint }
+    },
+    {
+        name: "castCases/003: DECIMAL AS INT",
+        statement: "--#[cast-03]\nCAST(numbers.d AS INT);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "castCases/004: DECIMAL AS BIGINT",
+        statement: "--#[cast-04]\nCAST(numbers.d AS BIGINT);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bigint }
+    },
+    {
+        name: "castCases/005: DECIMAL_ARBITRARY AS DECIMAL",
+        statement: "--#[cast-05]\nCAST(numbers.d AS DECIMAL);\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: decimal, precision: 38, scale: 0, unspecified: [ precision, scale ] }
+        }
+    }
+]

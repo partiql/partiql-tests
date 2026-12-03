@@ -1,0 +1,45 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+'dynamicCalls'::[
+    {
+        name: "dynamicCalls/000: unary plus on varying numeric types -- this cannot return missing!",
+        statement: "SELECT +t.a AS a\nFROM <<\n    { 'a': CAST(1 AS INT8) },\n    { 'a': CAST(1 AS INT4) }\n>> AS t",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "a", type: dynamic } ] } }
+        }
+    },
+    {
+        name: "dynamicCalls/001: unary plus on varying numeric types including missing -- this may return missing",
+        statement: "SELECT +t.a AS a\nFROM <<\n    { 'a': CAST(1 AS INT8) },\n    { 'a': CAST(1 AS INT4) },\n    { }\n>> AS t",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "a", type: dynamic } ] } }
+        }
+    },
+    {
+        name: "dynamicCalls/002: unary plus on varying numeric types including string -- this may return missing",
+        statement: "SELECT +t.a AS a\nFROM <<\n    { 'a': CAST(1 AS INT8) },\n    { 'a': CAST(1 AS INT4) },\n    { 'a': 'hello world!' }\n>> AS t",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "a", type: dynamic } ] } }
+        }
+    },
+    {
+        name: "dynamicCalls/003: binary plus on varying types -- this will return missing if one of the operands is not a number",
+        statement: "SELECT t.a + t.b AS c\nFROM <<\n    { 'a': CAST(1 AS INT8), 'b': CAST(1.0 AS DECIMAL) },\n    { 'a': CAST(1 AS INT4), 'b': TRUE },\n    { 'a': 'hello world!!', 'b': DATE '2023-01-01' }\n>> AS t",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "c", type: dynamic } ] } }
+        }
+    },
+    {
+        name: "dynamicCalls/005: unary plus on dynamic types",
+        statement: "SELECT VALUE +t.a\nFROM <<\n    { 'a': 'hello world!'  },\n    { 'a': <<>> }\n>> AS t",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: bag, element: dynamic } }
+    }
+]

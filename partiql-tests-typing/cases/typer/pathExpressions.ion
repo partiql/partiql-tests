@@ -1,0 +1,75 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+'pathExpressions'::[
+    {
+        name: "pathExpressions/000: Index on literal list",
+        statement: "\n                    [0, 1, 2, 3][0]\n                ",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "pathExpressions/001: Index on global list",
+        statement: "\n                    dogs[0].breed\n                ",
+        session: { catalog: "pql", path: [ "main" ] },
+        assert: { result: TypeCheckSuccess, type: string }
+    },
+    {
+        name: "pathExpressions/002: Index on list attribute of global table",
+        statement: "\n                    SELECT typical_allergies[0] AS main_allergy FROM dogs\n                ",
+        session: { catalog: "pql", path: [ "main" ] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: { type: row, fields: [ { name: "main_allergy", type: string } ] }
+            }
+        }
+    },
+    {
+        name: "pathExpressions/003: Pathing into resolved local variable without qualification",
+        statement: "\n                    SELECT address.street AS s FROM employer;\n                ",
+        session: { catalog: "pql", path: [ "main" ] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "s", type: string } ] } }
+        }
+    },
+    {
+        name: "pathExpressions/004: Pathing into resolved local variable without qualification and with sensitivity",
+        statement: "\n                    SELECT address.\"street\" AS s FROM employer;\n                ",
+        session: { catalog: "pql", path: [ "main" ] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "s", type: string } ] } }
+        }
+    },
+    {
+        name: "pathExpressions/005: Pathing into resolved local variable without qualification and with indexing syntax",
+        statement: "\n                    SELECT address['street'] AS s FROM employer;\n                ",
+        session: { catalog: "pql", path: [ "main" ] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "s", type: string } ] } }
+        }
+    },
+    {
+        name: "pathExpressions/006: Pathing into resolved local variable without qualification and with indexing syntax and fully-qualified FROM",
+        statement: "\n                    SELECT e.address['street'] AS s FROM \"pql\".\"main\".\"employer\" AS e;\n                ",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "s", type: string } ] } }
+        }
+    },
+    {
+        name: "pathExpressions/009: Tuple indexing syntax on literal tuple with literal string key",
+        statement: "\n                    { 'aBc': 1, 'AbC': 2.0 }['AbC'];\n                ",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 2, scale: 1 } }
+    },
+    {
+        name: "pathExpressions/011: Tuple indexing syntax on literal tuple with explicit cast key",
+        statement: "\n                    { 'aBc': 1, 'AbC': 2.0 }[CAST('Ab' || 'C' AS STRING)];\n                ",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: dynamic }
+    }
+]

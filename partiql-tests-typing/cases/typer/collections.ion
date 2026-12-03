@@ -1,0 +1,36 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+'collections'::[
+    {
+        name: "collections/000: Collection BAG<INT4>",
+        statement: "--#[collections-01]\n-- Collection BAG<INT>\n<< 1, 2, 3 >>;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: bag, element: integer } }
+    },
+    {
+        name: "collections/001: Collection LIST<INT4>",
+        statement: "--#[collections-02]\n-- Collection LIST<INT>\n[ 1, 2, 3 ];\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: array, element: integer } }
+    },
+    {
+        name: "collections/002: Collection LIST<INT4>",
+        statement: "--#[collections-03]\n-- Collection LIST<INT>\n( 1, 2, 3 );\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: array, element: integer } }
+    },
+    {
+        name: "collections/003: SELECT from array",
+        statement: "--#[collections-05]\n--SELECT VALUE from array\nSELECT VALUE x FROM [ 1, 2, 3 ] as x;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: bag, element: integer } }
+    },
+    {
+        name: "collections/004: SELECT from array",
+        statement: "--#[collections-06]\n--SELECT from array\nSELECT x FROM [ 1, 2, 3 ] as x;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "x", type: integer } ] } }
+        }
+    }
+]

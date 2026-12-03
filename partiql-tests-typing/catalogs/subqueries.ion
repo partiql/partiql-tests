@@ -1,0 +1,20 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+catalog::{
+    name: "subqueries",
+    tables: [
+        {
+            path: [ "S" ],
+            type: {
+                type: array,
+                element: {
+                    type: row,
+                    fields: [
+                        { name: "a", type: integer },
+                        { name: "b", type: integer },
+                        { name: "c", type: integer }
+                    ]
+                }
+            }
+        }
+    ]
+}

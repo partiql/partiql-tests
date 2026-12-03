@@ -116,6 +116,20 @@ incompatible (it would increment `typing_format_version`).
 
 The cases under `cases/examples/` illustrate the format.
 
+## Recorded cases
+
+The cases under `cases/typer/` and `cases/inputs/`, and the catalogs other than
+`catalogs/examples.ion`, are generated, not hand-written. An exporter derives them from the
+reference typing results of PartiQL 1.6.1:
+- `typer/` holds the typer suite's cases;
+- `inputs/` holds its input files, one document per input group;
+- each catalog holds the tables those results read.
+
+Only results the format can state are included: typing successes whose result type the
+record gives. Results that carry typing warnings, results whose plan the format cannot
+check, and statements that do not parse are left out for now. Regenerate these files rather
+than editing them by hand; the first line of each says so.
+
 ## Version
 
 The format's version is `typing_format_version` in the header of `typing-schema.isl`; this is

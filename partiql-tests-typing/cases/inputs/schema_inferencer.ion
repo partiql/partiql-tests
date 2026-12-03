@@ -1,0 +1,1163 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+'schema_inferencer'::[
+    {
+        name: "schema_inferencer/cast-00",
+        statement: "--#[cast-00]\nCAST(numbers.d AS INT2);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: smallint }
+    },
+    {
+        name: "schema_inferencer/cast-01",
+        statement: "--#[cast-01]\nCAST(numbers.d AS INT4);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "schema_inferencer/cast-02",
+        statement: "--#[cast-02]\nCAST(numbers.d AS INT8);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bigint }
+    },
+    {
+        name: "schema_inferencer/cast-03",
+        statement: "--#[cast-03]\nCAST(numbers.d AS INT);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: integer }
+    },
+    {
+        name: "schema_inferencer/cast-04",
+        statement: "--#[cast-04]\nCAST(numbers.d AS BIGINT);\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bigint }
+    },
+    {
+        name: "schema_inferencer/cast-05",
+        statement: "--#[cast-05]\nCAST(numbers.d AS DECIMAL);\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: decimal, precision: 38, scale: 0, unspecified: [ precision, scale ] }
+        }
+    },
+    {
+        name: "schema_inferencer/collections-01",
+        statement: "--#[collections-01]\n-- Collection BAG<INT>\n<< 1, 2, 3 >>;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: bag, element: integer } }
+    },
+    {
+        name: "schema_inferencer/collections-02",
+        statement: "--#[collections-02]\n-- Collection LIST<INT>\n[ 1, 2, 3 ];\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: array, element: integer } }
+    },
+    {
+        name: "schema_inferencer/collections-03",
+        statement: "--#[collections-03]\n-- Collection LIST<INT>\n( 1, 2, 3 );\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: array, element: integer } }
+    },
+    {
+        name: "schema_inferencer/collections-05",
+        statement: "--#[collections-05]\n--SELECT VALUE from array\nSELECT VALUE x FROM [ 1, 2, 3 ] as x;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: bag, element: integer } }
+    },
+    {
+        name: "schema_inferencer/collections-06",
+        statement: "--#[collections-06]\n--SELECT from array\nSELECT x FROM [ 1, 2, 3 ] as x;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "x", type: integer } ] } }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-01",
+        statement: "--#[exclude-01]\nSELECT * EXCLUDE c.ssn FROM [\n    {\n        'name': 'Alan',\n        'custId': 1,\n        'address': {\n            'city': 'Seattle',\n            'zipcode': 98109,\n            'street': '123 Seaplane Dr.'\n        },\n        'ssn': 123456789\n    }] AS c;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        { name: "name", type: string },
+                        { name: "custId", type: integer },
+                        {
+                            name: "address",
+                            type: {
+                                type: row,
+                                fields: [
+                                    { name: "city", type: string },
+                                    { name: "zipcode", type: integer },
+                                    { name: "street", type: string }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-02",
+        statement: "--#[exclude-02]\nSELECT * EXCLUDE c.ssn, c.address.street FROM [\n    {\n        'name': 'Alan',\n        'custId': 1,\n        'address': {\n            'city': 'Seattle',\n            'zipcode': 98109,\n            'street': '123 Seaplane Dr.'\n        },\n        'ssn': 123456789\n    }] AS c;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        { name: "name", type: string },
+                        { name: "custId", type: integer },
+                        {
+                            name: "address",
+                            type: {
+                                type: row,
+                                fields: [
+                                    { name: "city", type: string },
+                                    { name: "zipcode", type: integer }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-03",
+        statement: "--#[exclude-03]\nSELECT * EXCLUDE t.a.b.c[0], t.a.b.c[1].field\nFROM [{\n    'a': {\n    'b': {\n    'c': [\n    {\n    'field': 0    -- c[0]\n    },\n    {\n    'field': 1    -- c[1]\n    },\n    {\n    'field': 2    -- c[2]\n    }\n    ]\n    }\n    },\n    'foo': 'bar'\n    }] AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "a",
+                            type: {
+                                type: row,
+                                fields: [
+                                    {
+                                        name: "b",
+                                        type: {
+                                            type: row,
+                                            fields: [
+                                                {
+                                                    name: "c",
+                                                    type: {
+                                                        type: array,
+                                                        element: {
+                                                            type: row,
+                                                            fields: [
+                                                                { name: "field", type: integer }
+                                                            ]
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        { name: "foo", type: string }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-04",
+        statement: "--#[exclude-04]\nSELECT *\n           EXCLUDE\n    t.a.b.c[0]\nFROM [{\n    'a': {\n    'b': {\n    'c': [0, 1, 2]\n    }\n    },\n    'foo': 'bar'\n    }] AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "a",
+                            type: {
+                                type: row,
+                                fields: [
+                                    {
+                                        name: "b",
+                                        type: {
+                                            type: row,
+                                            fields: [
+                                                {
+                                                    name: "c",
+                                                    type: { type: array, element: integer }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        { name: "foo", type: string }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-05",
+        statement: "--#[exclude-05]\nSELECT *\n           EXCLUDE\n    t.a[*]\nFROM [{\n    'a': [0, 1, 2]\n    }] AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "a", type: { type: array, element: integer } } ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-06",
+        statement: "--#[exclude-06]\nSELECT *\n           EXCLUDE\n    t.a.b.c[*].field_x\nFROM [{\n    'a': {\n    'b': {\n    'c': [\n    {                    -- c[0]\n    'field_x': 0,\n    'field_y': 0\n    },\n    {                    -- c[1]\n    'field_x': 1,\n    'field_y': 1\n    },\n    {                    -- c[2]\n    'field_x': 2,\n    'field_y': 2\n    }\n    ]\n    }\n    },\n    'foo': 'bar'\n    }] AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "a",
+                            type: {
+                                type: row,
+                                fields: [
+                                    {
+                                        name: "b",
+                                        type: {
+                                            type: row,
+                                            fields: [
+                                                {
+                                                    name: "c",
+                                                    type: {
+                                                        type: array,
+                                                        element: {
+                                                            type: row,
+                                                            fields: [
+                                                                { name: "field_y", type: integer }
+                                                            ]
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        { name: "foo", type: string }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-07",
+        statement: "--#[exclude-07]\nSELECT *\n           EXCLUDE\n    t.a.b.c[*].*\nFROM [{\n    'a': {\n    'b': {\n    'c': [\n    {                    -- c[0]\n    'field_x': 0,\n    'field_y': 0\n    },\n    {                    -- c[1]\n    'field_x': 1,\n    'field_y': 1\n    },\n    {                    -- c[2]\n    'field_x': 2,\n    'field_y': 2\n    }\n    ]\n    }\n    },\n    'foo': 'bar'\n    }] AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "a",
+                            type: {
+                                type: row,
+                                fields: [
+                                    {
+                                        name: "b",
+                                        type: {
+                                            type: row,
+                                            fields: [
+                                                {
+                                                    name: "c",
+                                                    type: {
+                                                        type: array,
+                                                        element: { type: row, fields: [] }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                ]
+                            }
+                        },
+                        { name: "foo", type: string }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-08",
+        statement: "--#[exclude-08]\nSELECT *\n           EXCLUDE\n    t.a\nFROM [\n    {\n    'a': 2,\n    'foo': 'bar2'\n    },\n    {\n    'a': 1,\n    'foo': 'bar1'\n    },\n    {\n    'a': 3,\n    'foo': 'bar3'\n    }\n    ] AS t\nORDER BY t.a;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: array, element: { type: row, fields: [ { name: "foo", type: string } ] } }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-09",
+        statement: "--#[exclude-09]\nSELECT *\n           EXCLUDE bar.d\nFROM\n    <<\n    {'a': 1, 'b': 11},\n    {'a': 2, 'b': 22}\n    >> AS foo,\n    <<\n    {'c': 3, 'd': 33},\n    {'c': 4, 'd': 44}\n    >> AS bar;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        { name: "a", type: integer },
+                        { name: "b", type: integer },
+                        { name: "c", type: integer }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-10",
+        statement: "--#[exclude-10]\nSELECT t.b EXCLUDE t.b[*].b_1\nFROM <<\n    {\n    'a': {'a_1':1,'a_2':2},\n    'b': [ {'b_1':3,'b_2':4}, {'b_1':5,'b_2':6} ],\n    'c': 7,\n    'd': 8\n    } >> AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "b",
+                            type: {
+                                type: array,
+                                element: { type: row, fields: [ { name: "b_2", type: integer } ] }
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-11",
+        statement: "--#[exclude-11]\nSELECT * EXCLUDE t.b[*].b_1\nFROM <<\n    {\n    'a': {'a_1':1,'a_2':2},\n    'b': [ {'b_1':3,'b_2':4}, {'b_1':5,'b_2':6} ],\n    'c': 7,\n    'd': 8\n    } >> AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "a",
+                            type: {
+                                type: row,
+                                fields: [
+                                    { name: "a_1", type: integer },
+                                    { name: "a_2", type: integer }
+                                ]
+                            }
+                        },
+                        {
+                            name: "b",
+                            type: {
+                                type: array,
+                                element: { type: row, fields: [ { name: "b_2", type: integer } ] }
+                            }
+                        },
+                        { name: "c", type: integer },
+                        { name: "d", type: integer }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-12",
+        statement: "--#[exclude-12]\nSELECT VALUE t.b EXCLUDE t.b[*].b_1\nFROM <<\n    {\n    'a': {'a_1':1,'a_2':2},\n    'b': [ {'b_1':3,'b_2':4}, {'b_1':5,'b_2':6} ],\n    'c': 7,\n    'd': 8\n    } >> AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: array,
+                    element: { type: row, fields: [ { name: "b_2", type: integer } ] }
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-13",
+        statement: "--#[exclude-13]\nSELECT * EXCLUDE t.a[*].b.c\nFROM <<\n    {\n    'a': [\n    { 'b': { 'c': 0, 'd': 'zero' } },\n    { 'b': { 'c': 1, 'd': 'one' } },\n    { 'b': { 'c': 2, 'd': 'two' } }\n    ]\n    }\n    >> AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "a",
+                            type: {
+                                type: array,
+                                element: {
+                                    type: row,
+                                    fields: [
+                                        {
+                                            name: "b",
+                                            type: {
+                                                type: row,
+                                                fields: [ { name: "d", type: string } ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-14",
+        statement: "--#[exclude-14]\nSELECT * EXCLUDE t.a[1].b.c\nFROM <<\n    {\n    'a': [\n    { 'b': { 'c': 0, 'd': 'zero' } },\n    { 'b': { 'c': 1, 'd': 'one' } },\n    { 'b': { 'c': 2, 'd': 'two' } }\n    ]\n    }\n    >> AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "a",
+                            type: {
+                                type: array,
+                                element: {
+                                    type: row,
+                                    fields: [
+                                        {
+                                            name: "b",
+                                            type: {
+                                                type: row,
+                                                fields: [
+                                                    { name: "c", type: integer },
+                                                    { name: "d", type: string }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-15",
+        statement: "--#[exclude-15]\nSELECT * EXCLUDE t.a[*].b.*\nFROM <<\n    {\n    'a': [\n    { 'b': { 'c': 0, 'd': 'zero' } },\n    { 'b': { 'c': 1, 'd': 'one' } },\n    { 'b': { 'c': 2, 'd': 'two' } }\n    ]\n    }\n    >> AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "a",
+                            type: {
+                                type: array,
+                                element: {
+                                    type: row,
+                                    fields: [ { name: "b", type: { type: row, fields: [] } } ]
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-16",
+        statement: "--#[exclude-16]\nSELECT * EXCLUDE t.a[1].b.*\nFROM <<\n    {\n    'a': [\n    { 'b': { 'c': 0, 'd': 'zero' } },\n    { 'b': { 'c': 1, 'd': 'one' } },\n    { 'b': { 'c': 2, 'd': 'two' } }\n    ]\n    }\n    >> AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "a",
+                            type: {
+                                type: array,
+                                element: {
+                                    type: row,
+                                    fields: [
+                                        {
+                                            name: "b",
+                                            type: {
+                                                type: row,
+                                                fields: [
+                                                    { name: "c", type: integer },
+                                                    { name: "d", type: string }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-17",
+        statement: "--#[exclude-17]\nSELECT * EXCLUDE t.a[*].b.d[*].e\nFROM <<\n    {\n    'a': [\n    { 'b': { 'c': 0, 'd': [ {'e': 'zero', 'f': true}] } },\n    { 'b': { 'c': 1, 'd': [ {'e': 'one', 'f': true}] } },\n    { 'b': { 'c': 2, 'd': [ {'e': 'two', 'f': true}] } }\n    ]\n    }\n    >> AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "a",
+                            type: {
+                                type: array,
+                                element: {
+                                    type: row,
+                                    fields: [
+                                        {
+                                            name: "b",
+                                            type: {
+                                                type: row,
+                                                fields: [
+                                                    { name: "c", type: integer },
+                                                    {
+                                                        name: "d",
+                                                        type: {
+                                                            type: array,
+                                                            element: {
+                                                                type: row,
+                                                                fields: [
+                                                                    { name: "f", type: bool }
+                                                                ]
+                                                            }
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-18",
+        statement: "--#[exclude-18]\nSELECT * EXCLUDE t.a[1].b.d[*].e\nFROM <<\n    {\n    'a': [\n    { 'b': { 'c': 0, 'd': [{'e': 'zero', 'f': true}] } },\n    { 'b': { 'c': 1, 'd': [{'e': 'one', 'f': true}] } },\n    { 'b': { 'c': 2, 'd': [{'e': 'two', 'f': true}] } }\n    ]\n    }\n    >> AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "a",
+                            type: {
+                                type: array,
+                                element: {
+                                    type: row,
+                                    fields: [
+                                        {
+                                            name: "b",
+                                            type: {
+                                                type: row,
+                                                fields: [
+                                                    { name: "c", type: integer },
+                                                    {
+                                                        name: "d",
+                                                        type: {
+                                                            type: array,
+                                                            element: {
+                                                                type: row,
+                                                                fields: [
+                                                                    { name: "e", type: string },
+                                                                    { name: "f", type: bool }
+                                                                ]
+                                                            }
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-19",
+        statement: "--#[exclude-19]\nSELECT * EXCLUDE t.a[1].b.d[0].e\nFROM <<\n    {\n    'a': [\n    { 'b': { 'c': 0, 'd': [{'e': 'zero', 'f': true}] } },\n    { 'b': { 'c': 1, 'd': [{'e': 'one', 'f': true}] } },\n    { 'b': { 'c': 2, 'd': [{'e': 'two', 'f': true}] } }\n    ]\n    }\n    >> AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "a",
+                            type: {
+                                type: array,
+                                element: {
+                                    type: row,
+                                    fields: [
+                                        {
+                                            name: "b",
+                                            type: {
+                                                type: row,
+                                                fields: [
+                                                    { name: "c", type: integer },
+                                                    {
+                                                        name: "d",
+                                                        type: {
+                                                            type: array,
+                                                            element: {
+                                                                type: row,
+                                                                fields: [
+                                                                    { name: "e", type: string },
+                                                                    { name: "f", type: bool }
+                                                                ]
+                                                            }
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-20",
+        statement: "--#[exclude-20]\nSELECT * EXCLUDE t.\"a\".b['c']\nFROM <<\n    {\n    'a': {\n    'B': {\n    'c': 0,\n    'd': 'foo'\n    }\n    }\n    }\n    >> AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "a",
+                            type: {
+                                type: row,
+                                fields: [
+                                    {
+                                        name: "B",
+                                        type: { type: row, fields: [ { name: "d", type: string } ] }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-21",
+        statement: "--#[exclude-21]\nSELECT * EXCLUDE t.\"a\".b['c']\nFROM <<\n    {\n    'a': {\n    'B': {\n    'c': 0,\n    'C': true,\n    'd': 'foo'\n    }\n    }\n    }\n    >> AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "a",
+                            type: {
+                                type: row,
+                                fields: [
+                                    {
+                                        name: "B",
+                                        type: {
+                                            type: row,
+                                            fields: [
+                                                { name: "C", type: bool },
+                                                { name: "d", type: string }
+                                            ]
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-22",
+        statement: "--#[exclude-22]\nSELECT * EXCLUDE t.\"a\".b.c\nFROM <<\n    {\n    'a': {\n    'B': {          -- both 'c' and 'C' to be removed\n    'c': 0,\n    'C': true,\n    'd': 'foo'\n    }\n    }\n    }\n    >> AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "a",
+                            type: {
+                                type: row,
+                                fields: [
+                                    {
+                                        name: "B",
+                                        type: { type: row, fields: [ { name: "d", type: string } ] }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-23",
+        statement: "--#[exclude-23]\nSELECT * EXCLUDE t.\"a\".b.c\nFROM <<\n    {\n    'a': {\n    'B': {\n    'c': 0,\n    'c': true,\n    'd': 'foo'\n    }\n    }\n    }\n    >> AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "a",
+                            type: {
+                                type: row,
+                                fields: [
+                                    {
+                                        name: "B",
+                                        type: { type: row, fields: [ { name: "d", type: string } ] }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-24",
+        statement: "--#[exclude-24]\nSELECT * EXCLUDE t.a, t.a.b FROM << { 'a': { 'b': 1 }, 'c': 2 } >> AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: { type: row, fields: [ { name: "c", type: integer } ] } }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-26",
+        statement: "--#[exclude-26]\nSELECT t EXCLUDE t.a.b\nFROM <<\n    {\n    'a': {\n    'b': 1,    -- `b` to be excluded\n    'c': 'foo'\n    }\n    },\n    {\n    'a': NULL\n    }\n    >> AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "t",
+                            type: {
+                                type: row,
+                                fields: [
+                                    {
+                                        name: "a",
+                                        type: { type: row, fields: [ { name: "c", type: string } ] }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-27",
+        statement: "--#[exclude-27]\nSELECT t EXCLUDE t.a.b\nFROM <<\n    {\n    'a': {\n    'b': 1,    -- `b` to be excluded\n    'c': 'foo'\n    }\n    },\n    {\n    'a': {\n    'b': 1,    -- `b` to be excluded\n    'c': NULL\n    }\n    }\n    >> AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "t",
+                            type: {
+                                type: row,
+                                fields: [
+                                    {
+                                        name: "a",
+                                        type: { type: row, fields: [ { name: "c", type: string } ] }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-28",
+        statement: "--#[exclude-28]\nSELECT t EXCLUDE t.a.c\nFROM <<\n    {\n    'a': {\n    'b': 1,\n    'c': 'foo'  -- `c` to be excluded\n    }\n    },\n    {\n    'a': {\n    'b': 1,\n    'c': NULL   -- `c` to be excluded\n    }\n    }\n    >> AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "t",
+                            type: {
+                                type: row,
+                                fields: [
+                                    {
+                                        name: "a",
+                                        type: {
+                                            type: row,
+                                            fields: [ { name: "b", type: integer } ]
+                                        }
+                                    }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/exclude-35",
+        statement: "--#[exclude-35]\nSELECT * EXCLUDE t.a[0].c    -- `c`'s type to be unioned with `MISSING`\nFROM <<\n    {\n    'a': [\n    {\n    'b': 0,\n    'c': 0\n    },\n    {\n    'b': 1,\n    'c': NULL\n    },\n    {\n    'b': 2,\n    'c': 0.1\n    }\n    ]\n    }\n    >> AS t;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "a",
+                            type: {
+                                type: array,
+                                element: {
+                                    type: row,
+                                    fields: [
+                                        { name: "b", type: integer },
+                                        { name: "c", type: dynamic }
+                                    ]
+                                }
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/is-type-00",
+        statement: "--#[is-type-00]\nfalse IS BOOL;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "schema_inferencer/is-type-03",
+        statement: "--#[is-type-03]\n1 IS NULL;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "schema_inferencer/is-type-04",
+        statement: "--#[is-type-04]\nMISSING IS NULL;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "schema_inferencer/is-type-05",
+        statement: "--#[is-type-05]\nNULL IS NULL;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "schema_inferencer/is-type-06",
+        statement: "--#[is-type-06]\nMISSING IS MISSING;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "schema_inferencer/is-type-07",
+        statement: "--#[is-type-07]\nNULL IS MISSING;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: bool }
+    },
+    {
+        name: "schema_inferencer/join-01",
+        statement: "--#[join-01]\nSELECT * FROM <<{ 'a': 1 }>> AS t1, <<{ 'b': 2.0 }>> AS t2;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        { name: "a", type: integer },
+                        { name: "b", type: { type: decimal, precision: 2, scale: 1 } }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/join-02",
+        statement: "--#[join-02]\nSELECT * FROM <<{ 'a': 1 }>> AS t1 LEFT JOIN <<{ 'b': 2.0 }>> AS t2 ON TRUE;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        { name: "a", type: integer },
+                        { name: "b", type: { type: decimal, precision: 2, scale: 1 } }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/join-03",
+        statement: "--#[join-03]\nSELECT b, a FROM <<{ 'a': 1 }>> AS t1 LEFT JOIN <<{ 'b': 2.0 }>> AS t2 ON TRUE;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        { name: "b", type: { type: decimal, precision: 2, scale: 1 } },
+                        { name: "a", type: integer }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/join-04",
+        statement: "--#[join-04]\nSELECT t1.a, t2.a FROM <<{ 'a': 1 }>> AS t1 LEFT JOIN <<{ 'a': 2.0 }>> AS t2 ON t1.a = t2.a;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        { name: "a", type: integer },
+                        { name: "a", type: { type: decimal, precision: 2, scale: 1 } }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/join-05",
+        statement: "--#[join-05]\nSELECT * FROM <<{ 'a': 1 }>> AS t1 LEFT JOIN <<{ 'a': 2.0 }>> AS t2 ON t1.a = t2.a;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        { name: "a", type: integer },
+                        { name: "a", type: { type: decimal, precision: 2, scale: 1 } }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/join-06",
+        statement: "--#[join-06]\nSELECT * FROM\n    <<{ 'a': 1 }>> AS t1\n    LEFT JOIN\n    <<{ 'a': 2.0 }>> AS t2\n    ON t1.a = t2.a\n    LEFT JOIN\n    <<{ 'a': 'hello, world' }>> AS t3\n    ON t3.a = 'hello';\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        { name: "a", type: integer },
+                        { name: "a", type: { type: decimal, precision: 2, scale: 1 } },
+                        { name: "a", type: string }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/pivot-00",
+        statement: "--#[pivot-00]\nPIVOT t.a AT t.c FROM main.T AS t;\n",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: struct }
+    },
+    {
+        name: "schema_inferencer/sanity-05",
+        statement: "--#[sanity-05]\nSELECT p.*, e.*\nFROM\n    main.person AS p\n    INNER JOIN\n    main.employer AS e\n    ON p.employer = e.name;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        {
+                            name: "name",
+                            type: {
+                                type: row,
+                                fields: [
+                                    { name: "first", type: string },
+                                    { name: "last", type: string }
+                                ]
+                            }
+                        },
+                        { name: "ssn", type: string },
+                        { name: "employer", type: string },
+                        { name: "name", type: string },
+                        { name: "tax_id", type: bigint },
+                        {
+                            name: "address",
+                            type: {
+                                type: row,
+                                fields: [
+                                    { name: "street", type: string },
+                                    { name: "zip", type: integer }
+                                ]
+                            }
+                        }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/sanity-06",
+        statement: "--#[sanity-06]\nSELECT\n       p.name.*,\n       (p.name.\"first\" || ' ' || p.name.\"last\") AS full_name\nFROM main.person AS p;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        { name: "first", type: string },
+                        { name: "last", type: string },
+                        { name: "full_name", type: string }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "schema_inferencer/sanity-07",
+        statement: "--#[sanity-07]\nSELECT p.name.\"first\", i FROM main.person AS p AT i;\n",
+        session: { catalog: "pql" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [ { name: "first", type: string }, { name: "i", type: bigint } ]
+                }
+            }
+        }
+    }
+]

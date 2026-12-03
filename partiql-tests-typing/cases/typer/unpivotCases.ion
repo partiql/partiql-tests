@@ -1,0 +1,9 @@
+// Generated from reference typing results (PartiQL 1.6.1). Regenerate rather than edit by hand.
+'unpivotCases'::[
+    {
+        name: "unpivotCases/000: UNPIVOT",
+        statement: "SELECT VALUE v FROM UNPIVOT { 'a': 2 } AS v AT attr WHERE attr = 'a'",
+        session: { catalog: "pql" },
+        assert: { result: TypeCheckSuccess, type: { type: bag, element: integer } }
+    }
+]
