@@ -38,8 +38,8 @@ a static-analysis failure.
 
 ## What the expected types are
 
-The expected types are recorded results of an existing typer, the partiql-lang-kotlin 1.x
-typer, reviewed against the rules of this format. Where the specification would allow a more
+The expected types are recorded results of an existing reference typer, reviewed against the
+rules of this format. Where the specification would allow a more
 precise type (a union for a CASE of an integer and a string, or a non-nullable type), the
 format's rules decide: such a type is written `dynamic`, and nullability is left out. A typer
 that infers the more precise type fails such a case. Marking those cases, like `unspecified`
@@ -99,7 +99,7 @@ later, that is a new format version.
 
 Nullability is still part of a type's domain in the language (a column can be declared
 `foo INT NOT NULL`). Leaving it out of these types follows the behavior of the existing
-partiql-lang-kotlin 1.x typer, from which the recorded cases come. It may change: a future
+reference typer, from which the recorded cases come. It may change: a future
 revision of this format may add nullability to types, and that change would be backward
 incompatible (it would increment `typing_format_version`).
 
