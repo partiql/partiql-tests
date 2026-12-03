@@ -39,6 +39,11 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    // The test data is what the tests check: a changed data file must re-run them.
+    inputs.dir("../partiql-tests-data")
+    inputs.dir("../partiql-tests-data-extended")
+    inputs.dir("../partiql-tests-typing")
     environment("PARTIQL_TESTS_DATA", file("../partiql-tests-data/").absolutePath)
     environment("PARTIQL_TESTS_DATA_EXTENDED", file("../partiql-tests-data-extended/").absolutePath)
+    environment("PARTIQL_TESTS_TYPING", file("../partiql-tests-typing/").absolutePath)
 }

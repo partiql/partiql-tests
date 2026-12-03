@@ -1,0 +1,46 @@
+'examples'::[
+    {
+        name: "typing example: project two columns",
+        statement: "SELECT o.id, o.total FROM orders AS o",
+        session: { catalog: "examples" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        { name: "id", type: integer },
+                        { name: "total", type: { type: decimal, precision: 10, scale: 2 } }
+                    ]
+                }
+            }
+        }
+    },
+    {
+        name: "typing example: a cast to DECIMAL with explicit parameters",
+        statement: "CAST(1 AS DECIMAL(5, 2))",
+        session: { catalog: "examples" },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: decimal, precision: 5, scale: 2 }
+        }
+    },
+    {
+        name: "typing example: a table in a namespace, with open rows",
+        statement: "SELECT VALUE e FROM events AS e",
+        session: { catalog: "examples", path: ["archive"] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: bag, element: struct }
+        }
+    },
+    {
+        name: "typing example: comparing a string column with a number fails",
+        statement: "SELECT o.note > 5 FROM orders AS o",
+        session: { catalog: "examples" },
+        assert: {
+            result: TypeCheckFail
+        }
+    }
+]
