@@ -155,9 +155,12 @@ catalog::{
                         name: "decimals",
                         type: { type: array, element: { type: decimal, precision: 38, scale: 0 } }
                     },
-                    { name: "nullable_float32s", type: { type: array, element: double } },
+                    {
+                        name: "nullable_doubles_from_float32",
+                        type: { type: array, element: double }
+                    },
                     { name: "nullable_float64s", type: { type: array, element: double } },
-                    { name: "float32s", type: { type: array, element: double } },
+                    { name: "doubles_from_float32", type: { type: array, element: double } },
                     { name: "float64s", type: { type: array, element: double } }
                 ]
             }
