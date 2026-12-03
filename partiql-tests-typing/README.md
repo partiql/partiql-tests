@@ -120,7 +120,7 @@ The cases under `cases/examples/` illustrate the format.
 
 The cases under `cases/typer/` and `cases/inputs/`, and the catalogs other than
 `catalogs/examples.ion`, are generated, not hand-written. An exporter derives them from the
-reference typing results of PartiQL 1.6.1:
+recorded reference typing results:
 - `typer/` holds the typer suite's cases;
 - `inputs/` holds its input files, one document per input group;
 - the catalogs hold the tables for which a reference result gives a type. A catalog or table
