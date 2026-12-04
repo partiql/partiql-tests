@@ -2,37 +2,37 @@
 'caseWhens'::[
     {
         name: "caseWhens/Easy case when: CASE WHEN FALSE THEN 0 WHEN TRUE THEN 1 ELSE 2 END is integer",
-        statement: "CASE\n    WHEN FALSE THEN 0\n    WHEN TRUE THEN 1\n    ELSE 2\nEND;",
+        statement: "CASE\n    WHEN FALSE THEN 0\n    WHEN TRUE THEN 1\n    ELSE 2\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: integer }
     },
     {
         name: "caseWhens/Folded case when to grab the true: CASE WHEN FALSE THEN 0 WHEN TRUE THEN 'hello' END is dynamic",
-        statement: "CASE\n    WHEN FALSE THEN 0\n    WHEN TRUE THEN 'hello'\nEND;",
+        statement: "CASE\n    WHEN FALSE THEN 0\n    WHEN TRUE THEN 'hello'\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: dynamic }
     },
     {
         name: "caseWhens/Boolean case when: CASE 'Hello World' WHEN 'Hello World' THEN TRUE ELSE FALSE END is bool",
-        statement: "CASE 'Hello World'\n    WHEN 'Hello World' THEN TRUE\n    ELSE FALSE\nEND;",
+        statement: "CASE 'Hello World'\n    WHEN 'Hello World' THEN TRUE\n    ELSE FALSE\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: bool }
     },
     {
         name: "caseWhens/Typing even with false condition: CASE WHEN FALSE THEN 'IMPOSSIBLE TO GET' ELSE TRUE END is dynamic",
-        statement: "CASE\n    WHEN FALSE THEN 'IMPOSSIBLE TO GET'\n    ELSE TRUE\nEND;",
+        statement: "CASE\n    WHEN FALSE THEN 'IMPOSSIBLE TO GET'\n    ELSE TRUE\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: dynamic }
     },
     {
         name: "caseWhens/Folded out false without default: CASE WHEN FALSE THEN 'IMPOSSIBLE TO GET' END is string",
-        statement: "CASE\n    WHEN FALSE THEN 'IMPOSSIBLE TO GET'\nEND;",
+        statement: "CASE\n    WHEN FALSE THEN 'IMPOSSIBLE TO GET'\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: string }
     },
     {
         name: "caseWhens/Not folded gives us a nullable without default: CASE 1 WHEN 1 THEN TRUE WHEN 2 THEN FALSE END is bool",
-        statement: "CASE 1\n    WHEN 1 THEN TRUE\n    WHEN 2 THEN FALSE\nEND;",
+        statement: "CASE 1\n    WHEN 1 THEN TRUE\n    WHEN 2 THEN FALSE\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: bool }
     },
@@ -73,230 +73,230 @@
         }
     },
     {
-        name: "basics/case-when-00: CASE t_item.t_bool WHEN true THEN 0 WHEN false THEN 1 ELSE 2 END is integer",
-        statement: "CASE t_item.t_bool\n    WHEN true THEN 0\n    WHEN false THEN 1\n    ELSE 2\nEND;",
+        name: "caseWhens/case-when-00: CASE t_item.t_bool WHEN true THEN 0 WHEN false THEN 1 ELSE 2 END is integer",
+        statement: "CASE t_item.t_bool\n    WHEN true THEN 0\n    WHEN false THEN 1\n    ELSE 2\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: integer }
     },
     {
-        name: "basics/case-when-02: CASE t_item.t_string WHEN 'a' THEN t_item.t_int16 ELSE t_item.t_int32 END is integer",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int16\n    ELSE t_item.t_int32\nEND;",
+        name: "caseWhens/case-when-02: CASE t_item.t_string WHEN 'a' THEN t_item.t_int16 ELSE t_item.t_int32 END is integer",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int16\n    ELSE t_item.t_int32\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: integer }
     },
     {
-        name: "basics/case-when-03: CASE t_item.t_string WHEN 'a' THEN t_item.t_int16 WHEN 'b' THEN t_item.t_int32 ELSE t_item.t_int64 END is bigint",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int16\n    WHEN 'b' THEN t_item.t_int32\n    ELSE t_item.t_int64\nEND;",
+        name: "caseWhens/case-when-03: CASE t_item.t_string WHEN 'a' THEN t_item.t_int16 WHEN 'b' THEN t_item.t_int32 ELSE t_item.t_int64 END is bigint",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int16\n    WHEN 'b' THEN t_item.t_int32\n    ELSE t_item.t_int64\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: bigint }
     },
     {
-        name: "basics/case-when-04: CASE t_item.t_string WHEN 'a' THEN t_item.t_int16 WHEN 'b' THEN t_item.t_int32 WHEN 'c' THEN t_item.t_int64 ELSE t_item.t_numeric_38_0 END is numeric(38, 0)",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int16\n    WHEN 'b' THEN t_item.t_int32\n    WHEN 'c' THEN t_item.t_int64\n    ELSE t_item.t_numeric_38_0\nEND;",
+        name: "caseWhens/case-when-04: CASE t_item.t_string WHEN 'a' THEN t_item.t_int16 WHEN 'b' THEN t_item.t_int32 WHEN 'c' THEN t_item.t_int64 ELSE t_item.t_numeric_38_0 END is numeric(38, 0)",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int16\n    WHEN 'b' THEN t_item.t_int32\n    WHEN 'c' THEN t_item.t_int64\n    ELSE t_item.t_numeric_38_0\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: { type: numeric, precision: 38, scale: 0 } }
     },
     {
-        name: "basics/case-when-05: CASE t_item.t_string WHEN 'b' THEN t_item.t_int32 WHEN 'c' THEN t_item.t_int64 ELSE t_item.t_numeric_38_0 END is numeric(38, 0)",
-        statement: "CASE t_item.t_string\n    WHEN 'b' THEN t_item.t_int32\n    WHEN 'c' THEN t_item.t_int64\n    ELSE t_item.t_numeric_38_0\nEND;",
+        name: "caseWhens/case-when-05: CASE t_item.t_string WHEN 'b' THEN t_item.t_int32 WHEN 'c' THEN t_item.t_int64 ELSE t_item.t_numeric_38_0 END is numeric(38, 0)",
+        statement: "CASE t_item.t_string\n    WHEN 'b' THEN t_item.t_int32\n    WHEN 'c' THEN t_item.t_int64\n    ELSE t_item.t_numeric_38_0\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: { type: numeric, precision: 38, scale: 0 } }
     },
     {
-        name: "basics/case-when-06: CASE t_item.t_string WHEN 'a' THEN t_item.t_int16 WHEN 'b' THEN t_item.t_int32 ELSE t_item.t_numeric_38_0 END is numeric(38, 0)",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int16\n    WHEN 'b' THEN t_item.t_int32\n    ELSE t_item.t_numeric_38_0\nEND;",
+        name: "caseWhens/case-when-06: CASE t_item.t_string WHEN 'a' THEN t_item.t_int16 WHEN 'b' THEN t_item.t_int32 ELSE t_item.t_numeric_38_0 END is numeric(38, 0)",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int16\n    WHEN 'b' THEN t_item.t_int32\n    ELSE t_item.t_numeric_38_0\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: { type: numeric, precision: 38, scale: 0 } }
     },
     {
-        name: "basics/case-when-07: CASE t_item.t_string WHEN 'a' THEN t_item.t_int32 WHEN 'b' THEN t_item.t_int64 ELSE t_item.t_int16 END is bigint",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN t_item.t_int64\n    ELSE t_item.t_int16\nEND;",
+        name: "caseWhens/case-when-07: CASE t_item.t_string WHEN 'a' THEN t_item.t_int32 WHEN 'b' THEN t_item.t_int64 ELSE t_item.t_int16 END is bigint",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN t_item.t_int64\n    ELSE t_item.t_int16\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: bigint }
     },
     {
-        name: "basics/case-when-10: CASE t_item.t_string WHEN 'a' THEN t_item.t_decimal_38_0 WHEN 'b' THEN t_item.t_int32 ELSE NULL END is decimal(38, 0)",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_decimal_38_0\n    WHEN 'b' THEN t_item.t_int32\n    ELSE NULL\nEND;",
+        name: "caseWhens/case-when-10: CASE t_item.t_string WHEN 'a' THEN t_item.t_decimal_38_0 WHEN 'b' THEN t_item.t_int32 ELSE NULL END is decimal(38, 0)",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_decimal_38_0\n    WHEN 'b' THEN t_item.t_int32\n    ELSE NULL\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 38, scale: 0 } }
     },
     {
-        name: "basics/case-when-11: COALESCE(CAST(t_item.t_string AS INT), 1) is integer",
-        statement: "COALESCE(CAST(t_item.t_string AS INT), 1);",
+        name: "caseWhens/case-when-11: COALESCE(CAST(t_item.t_string AS INT), 1) is integer",
+        statement: "COALESCE(CAST(t_item.t_string AS INT), 1)",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: integer }
     },
     {
-        name: "basics/case-when-12: CASE t_item.t_string WHEN 'a' THEN t_item.t_numeric_38_0 ELSE t_item.t_double END is double",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_numeric_38_0\n    ELSE t_item.t_double\nEND;",
+        name: "caseWhens/case-when-12: CASE t_item.t_string WHEN 'a' THEN t_item.t_numeric_38_0 ELSE t_item.t_double END is double",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_numeric_38_0\n    ELSE t_item.t_double\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: double }
     },
     {
-        name: "basics/case-when-13: CASE t_item.t_string WHEN 'a' THEN t_item.t_numeric_38_0 WHEN 'b' THEN t_item.t_double ELSE NULL END is double",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_numeric_38_0\n    WHEN 'b' THEN t_item.t_double\n    ELSE NULL\nEND;",
+        name: "caseWhens/case-when-13: CASE t_item.t_string WHEN 'a' THEN t_item.t_numeric_38_0 WHEN 'b' THEN t_item.t_double ELSE NULL END is double",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_numeric_38_0\n    WHEN 'b' THEN t_item.t_double\n    ELSE NULL\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: double }
     },
     {
-        name: "basics/case-when-14: CASE t_item.t_string WHEN 'a' THEN t_item.t_string ELSE 'default' END is string",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    ELSE 'default'\nEND;",
+        name: "caseWhens/case-when-14: CASE t_item.t_string WHEN 'a' THEN t_item.t_string ELSE 'default' END is string",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    ELSE 'default'\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: string }
     },
     {
-        name: "basics/case-when-15: CASE t_item.t_string WHEN 'a' THEN t_item.t_string ELSE NULL END is string",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    ELSE NULL\nEND;",
+        name: "caseWhens/case-when-15: CASE t_item.t_string WHEN 'a' THEN t_item.t_string ELSE NULL END is string",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    ELSE NULL\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: string }
     },
     {
-        name: "basics/case-when-16: CASE t_item.t_string WHEN 'a' THEN t_item.t_string WHEN 'b' THEN t_item.t_clob ELSE 'default' END is clob(2147483647)",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    WHEN 'b' THEN t_item.t_clob\n    ELSE 'default'\nEND;",
+        name: "caseWhens/case-when-16: CASE t_item.t_string WHEN 'a' THEN t_item.t_string WHEN 'b' THEN t_item.t_clob ELSE 'default' END is clob(2147483647)",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    WHEN 'b' THEN t_item.t_clob\n    ELSE 'default'\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: { type: clob, length: 2147483647 } }
     },
     {
-        name: "basics/case-when-17: CASE t_item.t_string WHEN 'a' THEN t_item.t_string WHEN 'b' THEN t_item.t_clob ELSE NULL END is clob(2147483647)",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    WHEN 'b' THEN t_item.t_clob\n    ELSE NULL\nEND;",
+        name: "caseWhens/case-when-17: CASE t_item.t_string WHEN 'a' THEN t_item.t_string WHEN 'b' THEN t_item.t_clob ELSE NULL END is clob(2147483647)",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    WHEN 'b' THEN t_item.t_clob\n    ELSE NULL\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: { type: clob, length: 2147483647 } }
     },
     {
-        name: "basics/case-when-18: CASE t_item.t_string WHEN 'a' THEN NULL ELSE 'default' END is string",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN NULL\n    ELSE 'default'\nEND;",
+        name: "caseWhens/case-when-18: CASE t_item.t_string WHEN 'a' THEN NULL ELSE 'default' END is string",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN NULL\n    ELSE 'default'\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: string }
     },
     {
-        name: "basics/case-when-19: CASE t_item.t_string WHEN 'a' THEN NULL WHEN 'b' THEN NULL WHEN 'c' THEN NULL WHEN 'd' THEN NULL ELSE 'default' END is string",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN NULL\n    WHEN 'b' THEN NULL\n    WHEN 'c' THEN NULL\n    WHEN 'd' THEN NULL\n    ELSE 'default'\nEND;",
+        name: "caseWhens/case-when-19: CASE t_item.t_string WHEN 'a' THEN NULL WHEN 'b' THEN NULL WHEN 'c' THEN NULL WHEN 'd' THEN NULL ELSE 'default' END is string",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN NULL\n    WHEN 'b' THEN NULL\n    WHEN 'c' THEN NULL\n    WHEN 'd' THEN NULL\n    ELSE 'default'\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: string }
     },
     {
-        name: "basics/case-when-21: CASE t_item.t_string WHEN 'a' THEN 'ok!' END is string",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN 'ok!'\nEND;",
+        name: "caseWhens/case-when-21: CASE t_item.t_string WHEN 'a' THEN 'ok!' END is string",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN 'ok!'\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: string }
     },
     {
-        name: "basics/case-when-24: CASE t_item.t_string WHEN 'a' THEN t_item.t_int32 WHEN 'b' THEN t_item.t_int64 ELSE 'default' END is dynamic",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN t_item.t_int64\n    ELSE 'default'\nEND;",
+        name: "caseWhens/case-when-24: CASE t_item.t_string WHEN 'a' THEN t_item.t_int32 WHEN 'b' THEN t_item.t_int64 ELSE 'default' END is dynamic",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN t_item.t_int64\n    ELSE 'default'\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: dynamic }
     },
     {
-        name: "basics/case-when-25: CASE t_item.t_string WHEN 'a' THEN t_item.t_int32 WHEN 'b' THEN t_item.t_int64 WHEN 'c' THEN t_item.t_string ELSE NULL END is dynamic",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN t_item.t_int64\n    WHEN 'c' THEN t_item.t_string\n    ELSE NULL\nEND;",
+        name: "caseWhens/case-when-25: CASE t_item.t_string WHEN 'a' THEN t_item.t_int32 WHEN 'b' THEN t_item.t_int64 WHEN 'c' THEN t_item.t_string ELSE NULL END is dynamic",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN t_item.t_int64\n    WHEN 'c' THEN t_item.t_string\n    ELSE NULL\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: dynamic }
     },
     {
-        name: "basics/case-when-27: CASE t_item.t_string WHEN 'a' THEN t_item.t_dynamic_num_exact WHEN 'b' THEN t_item.t_dynamic_str ELSE 'default' END is dynamic",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_dynamic_num_exact\n    WHEN 'b' THEN t_item.t_dynamic_str\n    ELSE 'default'\nEND;",
+        name: "caseWhens/case-when-27: CASE t_item.t_string WHEN 'a' THEN t_item.t_dynamic_num_exact WHEN 'b' THEN t_item.t_dynamic_str ELSE 'default' END is dynamic",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_dynamic_num_exact\n    WHEN 'b' THEN t_item.t_dynamic_str\n    ELSE 'default'\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: dynamic }
     },
     {
-        name: "basics/case-when-28: CASE t_item.t_string WHEN 'a' THEN t_item.t_dynamic_num_exact WHEN 'b' THEN t_item.t_dynamic_str END is dynamic",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_dynamic_num_exact\n    WHEN 'b' THEN t_item.t_dynamic_str\nEND;",
+        name: "caseWhens/case-when-28: CASE t_item.t_string WHEN 'a' THEN t_item.t_dynamic_num_exact WHEN 'b' THEN t_item.t_dynamic_str END is dynamic",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_dynamic_num_exact\n    WHEN 'b' THEN t_item.t_dynamic_str\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: dynamic }
     },
     {
-        name: "basics/case-when-29: CASE t_item.t_string WHEN 'a' THEN t_item.t_struct_a WHEN 'b' THEN t_item.t_struct_b END is struct",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_struct_a\n    WHEN 'b' THEN t_item.t_struct_b\nEND;",
+        name: "caseWhens/case-when-29: CASE t_item.t_string WHEN 'a' THEN t_item.t_struct_a WHEN 'b' THEN t_item.t_struct_b END is struct",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_struct_a\n    WHEN 'b' THEN t_item.t_struct_b\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: struct }
     },
     {
-        name: "basics/case-when-31: CASE t_item.t_string WHEN 'a' THEN t_item.t_any WHEN 'b' THEN t_item.t_int32 ELSE NULL END is dynamic",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_any\n    WHEN 'b' THEN t_item.t_int32\n    ELSE NULL\nEND;",
+        name: "caseWhens/case-when-31: CASE t_item.t_string WHEN 'a' THEN t_item.t_any WHEN 'b' THEN t_item.t_int32 ELSE NULL END is dynamic",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_any\n    WHEN 'b' THEN t_item.t_int32\n    ELSE NULL\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: dynamic }
     },
     {
-        name: "basics/case-when-32: CASE t_item.t_string WHEN 'a' THEN t_item.t_int32 WHEN 'b' THEN t_item.t_any ELSE NULL END is dynamic",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN t_item.t_any\n    ELSE NULL\nEND;",
+        name: "caseWhens/case-when-32: CASE t_item.t_string WHEN 'a' THEN t_item.t_int32 WHEN 'b' THEN t_item.t_any ELSE NULL END is dynamic",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN t_item.t_any\n    ELSE NULL\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: dynamic }
     },
     {
-        name: "basics/case-when-33: CASE t_item.t_string WHEN 'a' THEN t_item.t_int32 WHEN 'b' THEN NULL ELSE t_item.t_any END is dynamic",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN NULL\n    ELSE t_item.t_any\nEND;",
+        name: "caseWhens/case-when-33: CASE t_item.t_string WHEN 'a' THEN t_item.t_int32 WHEN 'b' THEN NULL ELSE t_item.t_any END is dynamic",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN NULL\n    ELSE t_item.t_any\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: dynamic }
     },
     {
-        name: "basics/case-when-34: CASE t_item.t_string WHEN 'a' THEN t_item.t_int32 WHEN 'b' THEN t_item.t_any ELSE t_item.t_any END is dynamic",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN t_item.t_any\n    ELSE t_item.t_any\nEND;",
+        name: "caseWhens/case-when-34: CASE t_item.t_string WHEN 'a' THEN t_item.t_int32 WHEN 'b' THEN t_item.t_any ELSE t_item.t_any END is dynamic",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_int32\n    WHEN 'b' THEN t_item.t_any\n    ELSE t_item.t_any\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: dynamic }
     },
     {
-        name: "basics/case-when-35: CASE t_item.t_string WHEN 'a' THEN t_item.t_decimal_10_5 ELSE null END is decimal(10, 5)",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_decimal_10_5\n    ELSE null\nEND;",
+        name: "caseWhens/case-when-35: CASE t_item.t_string WHEN 'a' THEN t_item.t_decimal_10_5 ELSE null END is decimal(10, 5)",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_decimal_10_5\n    ELSE null\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 10, scale: 5 } }
     },
     {
-        name: "basics/case-when-36: CASE t_item.t_string WHEN 'a' THEN t_item.t_decimal_10_5 ELSE t_item.t_decimal_10_5_b END is decimal(10, 5)",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_decimal_10_5\n    ELSE t_item.t_decimal_10_5_b\nEND;",
+        name: "caseWhens/case-when-36: CASE t_item.t_string WHEN 'a' THEN t_item.t_decimal_10_5 ELSE t_item.t_decimal_10_5_b END is decimal(10, 5)",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_decimal_10_5\n    ELSE t_item.t_decimal_10_5_b\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 10, scale: 5 } }
     },
     {
-        name: "basics/case-when-37: CASE t_item.t_string WHEN 'a' THEN t_item.t_string_from_varchar_10 ELSE null END is string",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string_from_varchar_10\n    ELSE null\nEND;",
+        name: "caseWhens/case-when-37: CASE t_item.t_string WHEN 'a' THEN t_item.t_string_from_varchar_10 ELSE null END is string",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string_from_varchar_10\n    ELSE null\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: string }
     },
     {
-        name: "basics/case-when-38: CASE t_item.t_string WHEN 'a' THEN t_item.t_string_from_varchar_10 ELSE t_item.t_string_from_varchar_5 END is string",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string_from_varchar_10\n    ELSE t_item.t_string_from_varchar_5\nEND;",
+        name: "caseWhens/case-when-38: CASE t_item.t_string WHEN 'a' THEN t_item.t_string_from_varchar_10 ELSE t_item.t_string_from_varchar_5 END is string",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string_from_varchar_10\n    ELSE t_item.t_string_from_varchar_5\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: string }
     },
     {
-        name: "basics/case-when-39: CASE t_item.t_string WHEN 'a' THEN t_item.t_string_from_char_10 ELSE null END is string",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string_from_char_10\n    ELSE null\nEND;",
+        name: "caseWhens/case-when-39: CASE t_item.t_string WHEN 'a' THEN t_item.t_string_from_char_10 ELSE null END is string",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string_from_char_10\n    ELSE null\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: string }
     },
     {
-        name: "basics/case-when-40: CASE t_item.t_string WHEN 'a' THEN t_item.t_string_from_char_10 ELSE t_item.t_string_from_char_5 END is string",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string_from_char_10\n    ELSE t_item.t_string_from_char_5\nEND;",
+        name: "caseWhens/case-when-40: CASE t_item.t_string WHEN 'a' THEN t_item.t_string_from_char_10 ELSE t_item.t_string_from_char_5 END is string",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string_from_char_10\n    ELSE t_item.t_string_from_char_5\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: string }
     },
     {
-        name: "basics/case-when-41: CASE t_item.t_string WHEN 'a' THEN t_item.t_string_from_char_10 ELSE t_item.t_string_from_varchar_10 END is string",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string_from_char_10\n    ELSE t_item.t_string_from_varchar_10\nEND;",
+        name: "caseWhens/case-when-41: CASE t_item.t_string WHEN 'a' THEN t_item.t_string_from_char_10 ELSE t_item.t_string_from_varchar_10 END is string",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string_from_char_10\n    ELSE t_item.t_string_from_varchar_10\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: string }
     },
     {
-        name: "basics/case-when-42: CASE t_item.t_string WHEN 'a' THEN t_item.t_string_from_char_10 ELSE t_item.t_string_from_varchar_5 END is string",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string_from_char_10\n    ELSE t_item.t_string_from_varchar_5\nEND;",
+        name: "caseWhens/case-when-42: CASE t_item.t_string WHEN 'a' THEN t_item.t_string_from_char_10 ELSE t_item.t_string_from_varchar_5 END is string",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string_from_char_10\n    ELSE t_item.t_string_from_varchar_5\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: string }
     },
     {
-        name: "basics/case-when-44: CASE t_item.t_string WHEN 'a' THEN t_item.t_decimal_10_5 ELSE t_item.t_int32 END is decimal(15, 5)",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_decimal_10_5\n    ELSE t_item.t_int32\nEND;",
+        name: "caseWhens/case-when-44: CASE t_item.t_string WHEN 'a' THEN t_item.t_decimal_10_5 ELSE t_item.t_int32 END is decimal(15, 5)",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_decimal_10_5\n    ELSE t_item.t_int32\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 15, scale: 5 } }
     },
     {
-        name: "basics/case-when-45: CASE t_item.t_string WHEN 'a' THEN t_item.t_string ELSE t_item.t_string_from_varchar_5 END is string",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    ELSE t_item.t_string_from_varchar_5\nEND;",
+        name: "caseWhens/case-when-45: CASE t_item.t_string WHEN 'a' THEN t_item.t_string ELSE t_item.t_string_from_varchar_5 END is string",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    ELSE t_item.t_string_from_varchar_5\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: string }
     },
     {
-        name: "basics/case-when-46: CASE t_item.t_string WHEN 'a' THEN t_item.t_string ELSE t_item.t_string_from_char_5 END is string",
-        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    ELSE t_item.t_string_from_char_5\nEND;",
+        name: "caseWhens/case-when-46: CASE t_item.t_string WHEN 'a' THEN t_item.t_string ELSE t_item.t_string_from_char_5 END is string",
+        statement: "CASE t_item.t_string\n    WHEN 'a' THEN t_item.t_string\n    ELSE t_item.t_string_from_char_5\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: string }
     }

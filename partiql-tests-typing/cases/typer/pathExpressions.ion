@@ -26,13 +26,13 @@
     },
     {
         name: "pathExpressions/Tuple indexing syntax on literal tuple with literal string key: { 'aBc': 1, 'AbC': 2.0 }['AbC'] is decimal(2, 1)",
-        statement: "{ 'aBc': 1, 'AbC': 2.0 }['AbC'];",
+        statement: "{ 'aBc': 1, 'AbC': 2.0 }['AbC']",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: { type: decimal, precision: 2, scale: 1 } }
     },
     {
         name: "pathExpressions/Tuple indexing syntax on literal tuple with explicit cast key: { 'aBc': 1, 'AbC': 2.0 }[CAST('Ab' || 'C' AS STRING)] is dynamic",
-        statement: "{ 'aBc': 1, 'AbC': 2.0 }[CAST('Ab' || 'C' AS STRING)];",
+        statement: "{ 'aBc': 1, 'AbC': 2.0 }[CAST('Ab' || 'C' AS STRING)]",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: dynamic }
     }
