@@ -147,9 +147,9 @@ The cases under `cases/typer/` and `cases/inputs/`, and the catalogs other than
 recorded reference typing results:
 - `typer/` holds the typer suite's cases;
 - `inputs/` holds its input files, one document per input group;
-- the catalogs hold the tables for which a reference result gives a type. A catalog or table
-  may be declared and read by no case yet (for example `catalogs/b.ion`); it stays so that
-  later cases can read it.
+- the catalogs hold all 55 tables of the recorded typing environment, typed by the catalog
+  rules. Some are read by no case yet (for example the tables of `catalogs/b.ion`), and four
+  are marked `ambiguous: true`.
 
 Only results the format can state are included: typing successes whose result type the
 record gives. Four kinds of result are left out for now:
