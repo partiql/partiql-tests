@@ -262,7 +262,11 @@ type::{
             element: { type: string, codepoint_length: range::[1, max] },
             occurs: required
         },
-        type: { type: Type, occurs: required }
+        type: { type: Type, occurs: required },
+        // `true` marks a test table that is deliberately ambiguous: its rows repeat column names,
+        // or names that differ only in case, or its type is `dynamic`. Such a table is exempt from
+        // the validator's rules against those; see README.md. Omitted otherwise.
+        ambiguous: { type: bool }
     }
 }
 

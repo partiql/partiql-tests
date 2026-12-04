@@ -14,6 +14,7 @@
 
 package org.partiql.tests.validator
 
+import com.amazon.ion.IonBool
 import com.amazon.ion.IonDatagram
 import com.amazon.ion.IonInt
 import com.amazon.ion.IonList
@@ -283,6 +284,10 @@ object TypingChecks {
                 val what = tableLabel(c, t)
                 val ty = t.get("type")
                 val top = kind(ty)
+                // A deliberately ambiguous test table is exempt from the rules against a dynamic type and
+                // repeated column names; the marker must be needed.
+                val ambiguous = (t.get("ambiguous") as? IonBool)?.booleanValue() == true
+                var needsMarker = false
                 // Follow nested collections down to the first non-collection element.
                 var level: IonValue? = ty
                 var leaf = top
@@ -290,7 +295,9 @@ object TypingChecks {
                     level = level.get("element")
                     leaf = kind(level)
                 }
-                if (leaf in setOf("dynamic", "unknown")) {
+                if (leaf == "dynamic" && ambiguous) {
+                    needsMarker = true
+                } else if (leaf in setOf("dynamic", "unknown")) {
                     out.add("$what: type $leaf (${if (leaf == top) "as the table's type" else "as a collection's element"}) does not declare the table's type")
                 }
                 for (row in allTypes(ty).filterIsInstance<IonStruct>().filter { kind(it) == "row" }) {
@@ -299,8 +306,15 @@ object TypingChecks {
                     if (names.any { it.isNullOrEmpty() }) out.add("$what: column with an empty name")
                     // Compared ignoring case, as catalog and table names are: an unquoted name in a statement
                     // matches either.
-                    names.filter { !it.isNullOrEmpty() }.groupBy { it?.lowercase() }.filter { it.value.size > 1 }
-                        .forEach { out.add("$what: column names ${it.value} repeated (compared ignoring case)") }
+                    val repeated = names.filter { !it.isNullOrEmpty() }.groupBy { it?.lowercase() }.filter { it.value.size > 1 }
+                    if (repeated.isNotEmpty() && ambiguous) {
+                        needsMarker = true
+                    } else {
+                        repeated.forEach { out.add("$what: column names ${it.value} repeated (compared ignoring case)") }
+                    }
+                }
+                if (ambiguous && !needsMarker) {
+                    out.add("$what: marked ambiguous, but its type is neither dynamic nor has repeated column names")
                 }
             }
         }
@@ -701,6 +715,26 @@ class TypingTestDataValidator {
         assertNone(TypingChecks.tableTypes(tables("{ type: bag, element: struct }")))
         // A table may also be a single value, such as a row.
         assertNone(TypingChecks.tableTypes(tables("{ type: row, fields: [ { name: \"a\", type: { type: array, element: integer } } ] }")))
+    }
+
+    @Test
+    fun checkAmbiguousTestTables() {
+        fun table(t: String, marker: String = "") =
+            load("""catalog::{ name: "c", tables: [ { path: ["t"], type: $t$marker } ] }""")
+        val dupRow = "{ type: row, fields: [ { name: \"definition\", type: string }, { name: \"definition\", type: double }, { name: \"DEFINITION\", type: integer } ] }"
+        // Without the marker, repeated columns and a dynamic table type are rejected.
+        assertEquals(1, TypingChecks.tableTypes(table(dupRow)).size)
+        assertEquals(1, TypingChecks.tableTypes(table("dynamic")).size)
+        // With it, they are allowed.
+        assertNone(TypingChecks.tableTypes(table(dupRow, ", ambiguous: true")))
+        assertNone(TypingChecks.tableTypes(table("dynamic", ", ambiguous: true")))
+        // The marker must be needed; `unknown` and empty column names stay rejected.
+        assertEquals(1, TypingChecks.tableTypes(table("{ type: bag, element: struct }", ", ambiguous: true")).size)
+        // `unknown` is rejected even when marked, and then the marker is not needed either.
+        assertEquals(2, TypingChecks.tableTypes(table("unknown", ", ambiguous: true")).size)
+        // The schema accepts the field only as a bool.
+        assertValid(catalogDocument, table(dupRow, ", ambiguous: true"))
+        assertInvalid(catalogDocument, table(dupRow, ", ambiguous: yes"))
     }
 
     @Test

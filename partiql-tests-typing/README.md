@@ -24,8 +24,13 @@ checks every file here against it.
 - A table's type is a collection (`bag` or `array`) of any type other than `dynamic` or
   `unknown`, or a single value (a table may name one row, for example). `dynamic` and `unknown`
   are not allowed as a table's type, nor as the element type at any level of nested
-  collections (`bag` of `array` of `dynamic` is rejected too), and a row in a table's type may not have an empty column name
-  or two column names that differ only in case.
+  collections (`bag` of `array` of `dynamic` is rejected too), and a row in a table's type may
+  not have an empty column name or two column names that differ only in case.
+- A table may be marked `ambiguous: true`. The marker is for test tables that are ambiguous on
+  purpose: a row with repeated column names, or names that differ only in case, or a table
+  whose type is `dynamic` (for example a union of several row types). Such a table is exempt
+  from the two rules above, and the validator rejects the marker on a table that does not need
+  it. A query over such a table is typed by the ambiguity rule in "Typing mode".
 - A namespace is a list with exactly one annotation, its name: `'ns'::[ ... ]`.
 - A map's key type is a scalar type or `dynamic`. It may not be a collection, a row, a struct,
   a map, or `unknown` (a map key is never absent).
@@ -86,6 +91,12 @@ comparison is not typed as MISSING (`unknown`), as the permissive mode of the sp
 version of the format: in permissive mode such errors are deferred to evaluation, which leaves
 little for static typing to assert. A case carries no mode field. If permissive cases are added
 later, that is a new format version.
+
+An ambiguous column reference types as `dynamic`. A column reference that matches more than
+one column of a row, under the language's name resolution (for example an unquoted
+`t.definition` over columns `definition`, `definition` and `DEFINITION`), has type `dynamic`.
+A reference that matches exactly one column (the quoted `t."DEFINITION"` above) has that
+column's type. Any path into a table of type `dynamic` is `dynamic`.
 
 Equality and ordering differ. `=` and `<>` are defined across all types, so comparing values of
 different types (`CURRENT_USER = 5`) is not a type error. The ordering comparisons (`<`, `<=`,
