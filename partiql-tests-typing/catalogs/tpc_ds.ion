@@ -3,12 +3,14 @@ catalog::{
     name: "tpc_ds",
     tables: [
         { path: [ "call_center" ], type: { type: bag, element: struct } },
+        { path: [ "catalog_page" ], type: { type: bag, element: struct } },
         { path: [ "catalog_returns" ], type: { type: bag, element: struct } },
         { path: [ "catalog_sales" ], type: { type: bag, element: struct } },
         { path: [ "customer" ], type: { type: bag, element: struct } },
         { path: [ "customer_address" ], type: { type: bag, element: struct } },
         { path: [ "customer_demographics" ], type: { type: bag, element: struct } },
         { path: [ "date_dim" ], type: { type: bag, element: struct } },
+        { path: [ "dbgen_version" ], type: { type: bag, element: struct } },
         { path: [ "household_demographics" ], type: { type: bag, element: struct } },
         { path: [ "income_band" ], type: { type: bag, element: struct } },
         { path: [ "inventory" ], type: { type: bag, element: struct } },
@@ -23,6 +25,7 @@ catalog::{
         { path: [ "warehouse" ], type: { type: bag, element: struct } },
         { path: [ "web_page" ], type: { type: bag, element: struct } },
         { path: [ "web_returns" ], type: { type: bag, element: struct } },
-        { path: [ "web_sales" ], type: { type: bag, element: struct } }
+        { path: [ "web_sales" ], type: { type: bag, element: struct } },
+        { path: [ "web_site" ], type: { type: bag, element: struct } }
     ]
 }

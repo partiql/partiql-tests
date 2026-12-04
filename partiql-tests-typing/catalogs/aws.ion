@@ -3,6 +3,13 @@ catalog::{
     name: "aws",
     tables: [
         {
+            path: [ "b", "b" ],
+            type: {
+                type: bag,
+                element: { type: row, fields: [ { name: "identifier", type: integer } ] }
+            }
+        },
+        {
             path: [ "ddb", "b" ],
             type: {
                 type: bag,

@@ -3,6 +3,21 @@ catalog::{
     name: "aggregations",
     tables: [
         {
+            path: [ "T" ],
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        { name: "a", type: bool },
+                        { name: "b", type: integer },
+                        { name: "c", type: string },
+                        { name: "d", type: { type: row, fields: [ { name: "e", type: string } ] } }
+                    ]
+                }
+            }
+        },
+        {
             path: [ "T1" ],
             type: {
                 type: bag,

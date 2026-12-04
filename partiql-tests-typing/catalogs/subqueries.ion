@@ -15,6 +15,20 @@ catalog::{
                     ]
                 }
             }
+        },
+        {
+            path: [ "T" ],
+            type: {
+                type: array,
+                element: {
+                    type: row,
+                    fields: [
+                        { name: "x", type: integer },
+                        { name: "y", type: integer },
+                        { name: "z", type: integer }
+                    ]
+                }
+            }
         }
     ]
 }

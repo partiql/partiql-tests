@@ -21,6 +21,31 @@ catalog::{
             }
         },
         {
+            path: [ "main", "closed_duplicates_struct" ],
+            type: {
+                type: row,
+                fields: [
+                    { name: "definition", type: string },
+                    { name: "definition", type: double },
+                    { name: "DEFINITION", type: { type: decimal, precision: 38, scale: 0 } }
+                ]
+            },
+            ambiguous: true
+        },
+        {
+            path: [ "main", "closed_ordered_duplicates_struct" ],
+            type: {
+                type: row,
+                fields: [
+                    { name: "definition", type: string },
+                    { name: "definition", type: double },
+                    { name: "DEFINITION", type: { type: decimal, precision: 38, scale: 0 } }
+                ]
+            },
+            ambiguous: true
+        },
+        { path: [ "main", "closed_union_duplicates_struct" ], type: dynamic, ambiguous: true },
+        {
             path: [ "main", "dogs" ],
             type: {
                 type: array,
@@ -110,6 +135,7 @@ catalog::{
                 ]
             }
         },
+        { path: [ "main", "open_duplicates_struct" ], type: struct },
         { path: [ "main", "os" ], type: string },
         {
             path: [ "main", "person" ],
@@ -163,6 +189,20 @@ catalog::{
                     { name: "doubles_from_float32", type: { type: array, element: double } },
                     { name: "float64s", type: { type: array, element: double } }
                 ]
+            }
+        },
+        {
+            path: [ "points" ],
+            type: {
+                type: bag,
+                element: {
+                    type: row,
+                    fields: [
+                        { name: "x", type: double },
+                        { name: "y", type: double },
+                        { name: "z", type: double }
+                    ]
+                }
             }
         },
         {
