@@ -105,7 +105,7 @@ A reference that matches exactly one column (over the same columns, the quoted, 
 Equality and ordering differ. `=` and `<>` are defined across all types, so comparing values of
 different types (`CURRENT_USER = 5`) is not a type error. The ordering comparisons (`<`, `<=`,
 `>`, `>=`) are defined only between comparable types, so `o.note > 5` (a string and a number)
-is.
+is a type error.
 
 ## Absent values and unions
 
@@ -145,19 +145,67 @@ The cases under `cases/examples/` illustrate the format.
 The cases under `cases/typer/` and `cases/inputs/`, and the catalogs other than
 `catalogs/examples.ion`, are generated, not hand-written. An exporter derives them from the
 recorded reference typing results:
-- `typer/` holds the typer suite's cases;
-- `inputs/` holds its input files, one document per input group;
+- `typer/` holds the cases of the reference's typer test suite, one document per group;
+- `inputs/` holds the cases of that suite's input files, one document per input group;
 - the catalogs hold all 55 tables of the recorded typing environment, typed by the catalog
   rules. Some are read by no case yet (for example the tables of `catalogs/b.ion`), and four
   are marked `ambiguous: true`.
 
+The catalog rules resolve the source declarations, which this format records only after
+resolution. Some source distinctions therefore collapse:
+- a declared `float32` becomes `double`;
+- a string declared with a length (`VARCHAR(10)`, `CHAR(10)`) becomes `string`, without the
+  length;
+- an unconstrained integer becomes `numeric(38, 0)`, an unconstrained decimal `decimal(38, 0)`;
+- a union of several types becomes `dynamic`;
+- a closed struct becomes a `row` whether or not it was declared ordered;
+- an open struct becomes `struct`, without its declared fields. For example every table of
+  `catalogs/tpc_ds.ion` is a `bag<struct>`, though its source declares the columns.
+
+So `pql` `main.closed_duplicates_struct` and `main.closed_ordered_duplicates_struct` have the
+same type here; the ordered variant stays because it is one of the recorded tables.
+
+The exporter renames the columns below, in `pql` `t_item` and `numbers`, after their resolved
+type. No other column is renamed, so some names still give a source type rather than the
+resolved one (for example `ints`, an `array<numeric(38, 0)>`). `t_decimal_5_3` was declared
+`decimal(10, 5)` despite its name; the `_b` keeps it apart from `t_decimal_10_5`.
+
+| source name | recorded name |
+|---|---|
+| `t_int` | `t_numeric_38_0` |
+| `t_decimal` | `t_decimal_38_0` |
+| `t_decimal_5_3` | `t_decimal_10_5_b` |
+| `t_float32` | `t_double_from_float32` |
+| `t_float64` | `t_double` |
+| `t_varchar_10`, `t_varchar_5` | `t_string_from_varchar_10`, `t_string_from_varchar_5` |
+| `t_char_10`, `t_char_5` | `t_string_from_char_10`, `t_string_from_char_5` |
+| `t_num_exact`, `t_str` | `t_dynamic_num_exact`, `t_dynamic_str` |
+| `float32s`, `nullable_float32s` | `doubles_from_float32`, `nullable_doubles_from_float32` |
+
+A statement that reads a renamed column uses the recorded name, so its text differs from the
+source statement's.
+
 Only results the format can state are included: typing successes whose result type the
-record gives. Four kinds of result are left out for now:
+record gives. These kinds of result are left out for now:
 - results that carry typing warnings;
 - results whose plan the format cannot check;
-- results that break one of the format's rules, for example a single-row FROM, which strict
-  typing rejects;
-- statements that do not parse.
+- results that conflict with the format's rules: a FROM over a single row, which strict
+  typing rejects; an expression that can only be NULL or MISSING recorded as other than
+  `unknown`; a set operation over DATE and TIMESTAMP; TUPLEUNION (or the spread of `SELECT *`)
+  recorded as `dynamic`; arithmetic dispatched at run time over an operand of no static
+  numeric type;
+- results whose type is implementation-defined, such as aggregate result types and decimal
+  precision caps;
+- results with a column name the implementation derived, such as `_1`;
+- results that read a table path two catalogs both declare, where the record does not say
+  which catalog it read; without the catalog, the expected type cannot be checked. This
+  removes most of the reference's name-resolution cases over catalog `b`, whose `b.b` is
+  also declared by `aws`, and the cases over `T`, which `aggregations` and `subqueries` both
+  declare;
+- statements that do not parse (including those the reference reports as an internal
+  error), or that are not exactly one statement;
+- failures that only report a feature or an internal limitation of the reference;
+- duplicates of another case (the same statement, session and expected type).
 
 The reference results were recorded in the reference typer's default mode, not a strict one.
 Strict typing (see "Typing mode") is approximated by leaving out every result that carries
@@ -167,8 +215,11 @@ candidate for correction. Regenerate these files rather
 than editing them by hand; the first line of each says so. The exporter is maintained
 outside this repository.
 
-Revisions: these files were generated by exporter revision `a1098f6` from reference typing
-results recorded at reference commit `6c6e2225b1f2dbe0592c9844337bf65bedd052ee`. A later
+Revisions: these files were generated by exporter revision `41bc012` from reference typing
+results recorded at reference commit `6c6e2225b1f2dbe0592c9844337bf65bedd052ee`. The exporter
+is not public, and the reference is described here only by its behavior, so neither revision
+can be looked up from this repository. They identify the generating inputs for the
+maintainers who regenerate the files. A later
 regeneration that changes an expected type records its new revisions here, so the change can
 be traced to the exporter or to the reference results.
 
