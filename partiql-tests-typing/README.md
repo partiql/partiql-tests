@@ -17,11 +17,23 @@ checks every file here against it.
   name resolution, which the cases test. So that no case depends on how an ambiguity is
   resolved, two catalogs, or two tables of a catalog, may not have names that differ only in
   case, and a table's path may not also be the namespace of another table.
+- Every declared catalog is reachable by name, not only the session's: a name in a statement
+  may start with a catalog's name (`aws.ddb.pets` while the session's catalog is `pql`). A name
+  is resolved in the session's catalog and namespace first, and only then as a catalog name,
+  so a table in the current namespace named like a catalog (`b`) is that table.
 - A table's type is a collection (`bag` or `array`) of any type other than `dynamic` or
   `unknown`, or a single value (a table may name one row, for example). `dynamic` and `unknown`
   are not allowed as a table's type, nor as the element type at any level of nested
-  collections (`bag` of `array` of `dynamic` is rejected too), and a row in a table's type may not have an empty column name
-  or two column names that differ only in case.
+  collections (`bag` of `array` of `dynamic` is rejected too), and a row in a table's type may
+  not have an empty column name or two column names that differ only in case.
+- A table may be marked `ambiguous: true` (the marker is otherwise omitted). It is for test
+  tables that are ambiguous on purpose: a row anywhere in the table's type has repeated column
+  names, or names that differ only in case, or the table's own type is `dynamic` (for example a
+  union of several row types). A marked table is exempt from exactly those two rules, for every
+  row in its type. It is not exempt from the others: a collection of `dynamic`, an `unknown`
+  type and an empty column name are still rejected. The validator also rejects the marker on a
+  table that does not need it. A query over such a table is typed by the ambiguity rule in
+  "Typing mode".
 - A namespace is a list with exactly one annotation, its name: `'ns'::[ ... ]`.
 - A map's key type is a scalar type or `dynamic`. It may not be a collection, a row, a struct,
   a map, or `unknown` (a map key is never absent).
@@ -38,8 +50,8 @@ a static-analysis failure.
 
 ## What the expected types are
 
-The expected types are recorded results of an existing typer, the partiql-lang-kotlin 1.x
-typer, reviewed against the rules of this format. Where the specification would allow a more
+The expected types are recorded results of an existing reference typer, reviewed against the
+rules of this format. Where the specification would allow a more
 precise type (a union for a CASE of an integer and a string, or a non-nullable type), the
 format's rules decide: such a type is written `dynamic`, and nullability is left out. A typer
 that infers the more precise type fails such a case. Marking those cases, like `unspecified`
@@ -83,6 +95,18 @@ version of the format: in permissive mode such errors are deferred to evaluation
 little for static typing to assert. A case carries no mode field. If permissive cases are added
 later, that is a new format version.
 
+An ambiguous column reference types as `dynamic`. A column reference that matches more than
+one column of a row, under the language's name resolution (for example an unquoted
+`t.definition` over columns `definition`, `definition` and `DEFINITION`), has type `dynamic`.
+A reference that matches exactly one column (over the same columns, the quoted, case-sensitive
+`t."DEFINITION"`) has that column's type. Any path into a table whose own type is `dynamic` is
+`dynamic`.
+
+Equality and ordering differ. `=` and `<>` are defined across all types, so comparing values of
+different types (`CURRENT_USER = 5`) is not a type error. The ordering comparisons (`<`, `<=`,
+`>`, `>=`) are defined only between comparable types, so `o.note > 5` (a string and a number)
+is a type error.
+
 ## Absent values and unions
 
 - NULL and MISSING are absent values, not types: every type admits them. A type therefore
@@ -99,7 +123,7 @@ later, that is a new format version.
 
 Nullability is still part of a type's domain in the language (a column can be declared
 `foo INT NOT NULL`). Leaving it out of these types follows the behavior of the existing
-partiql-lang-kotlin 1.x typer, from which the recorded cases come. It may change: a future
+reference typer, from which the recorded cases come. It may change: a future
 revision of this format may add nullability to types, and that change would be backward
 incompatible (it would increment `typing_format_version`).
 
@@ -115,6 +139,94 @@ incompatible (it would increment `typing_format_version`).
   code points.
 
 The cases under `cases/examples/` illustrate the format.
+
+## Recorded cases
+
+The cases under `cases/typer/` and `cases/inputs/`, and the catalogs other than
+`catalogs/examples.ion`, are generated, not hand-written. An exporter derives them from the
+recorded reference typing results:
+- `typer/` holds the cases of the reference's typer test suite, one document per group;
+- `inputs/` holds the cases of that suite's input files, one document per input group;
+- the catalogs hold all 55 tables of the recorded typing environment, typed by the catalog
+  rules. Some are read by no case yet (for example the tables of `catalogs/b.ion`), and four
+  are marked `ambiguous: true`.
+
+The catalog rules resolve the source declarations, which this format records only after
+resolution. Some source distinctions therefore collapse:
+- a declared `float32` becomes `double`;
+- a string declared with a length (`VARCHAR(10)`, `CHAR(10)`) becomes `string`, without the
+  length;
+- an unconstrained integer becomes `numeric(38, 0)`, an unconstrained decimal `decimal(38, 0)`;
+- a union of several types becomes `dynamic`;
+- a closed struct becomes a `row` whether or not it was declared ordered;
+- an open struct becomes `struct`, without its declared fields. For example every table of
+  `catalogs/tpc_ds.ion` is a `bag<struct>`, though its source declares the columns.
+
+So `pql` `main.closed_duplicates_struct` and `main.closed_ordered_duplicates_struct` have the
+same type here; the ordered variant stays because it is one of the recorded tables.
+
+The exporter renames the columns below, in `pql` `t_item` and `numbers`, after their resolved
+type. No other column is renamed, so some names still give a source type rather than the
+resolved one (for example `ints`, an `array<numeric(38, 0)>`). `t_decimal_5_3` was declared
+`decimal(10, 5)` despite its name; the `_b` keeps it apart from `t_decimal_10_5`.
+
+| source name | recorded name |
+|---|---|
+| `t_int` | `t_numeric_38_0` |
+| `t_decimal` | `t_decimal_38_0` |
+| `t_decimal_5_3` | `t_decimal_10_5_b` |
+| `t_float32` | `t_double_from_float32` |
+| `t_float64` | `t_double` |
+| `t_varchar_10`, `t_varchar_5` | `t_string_from_varchar_10`, `t_string_from_varchar_5` |
+| `t_char_10`, `t_char_5` | `t_string_from_char_10`, `t_string_from_char_5` |
+| `t_num_exact`, `t_str` | `t_dynamic_num_exact`, `t_dynamic_str` |
+| `float32s`, `nullable_float32s` | `doubles_from_float32`, `nullable_doubles_from_float32` |
+
+A statement that reads a renamed column uses the recorded name, so its text differs from the
+source statement's.
+
+Only results the format can state are included: typing successes whose result type the
+record gives. These kinds of result are left out for now:
+- results that carry typing warnings;
+- results whose plan the format cannot check;
+- results that conflict with the format's rules: a FROM over a single row, which strict
+  typing rejects; an expression that can only be NULL or MISSING recorded as other than
+  `unknown`; a set operation over DATE and TIMESTAMP; TUPLEUNION (or the spread of `SELECT *`)
+  recorded as `dynamic`; arithmetic dispatched at run time over an operand of no static
+  numeric type;
+- results whose type is implementation-defined, such as aggregate result types and decimal
+  precision caps;
+- results with a column name the implementation derived, such as `_1`;
+- results that read a table path two catalogs both declare, where the record does not say
+  which catalog it read; without the catalog, the expected type cannot be checked. This
+  removes most of the reference's name-resolution cases over catalog `b`, whose `b.b` is
+  also declared by `aws`, and the cases over `T`, which `aggregations` and `subqueries` both
+  declare;
+- statements that do not parse (including those the reference reports as an internal
+  error), or that are not exactly one statement;
+- failures that only report a feature or an internal limitation of the reference;
+- duplicates of another case (the same statement, session and expected type).
+
+The reference results were recorded in the reference typer's default mode, not a strict one.
+Strict typing (see "Typing mode") is approximated by leaving out every result that carries
+a typing warning and every result that breaks one of the format's rules. A strict typer may
+therefore still reject a statement the reference typed without a warning; such a case is a
+candidate for correction. Regenerate these files rather
+than editing them by hand; the first line of each says so. The exporter is maintained
+outside this repository.
+
+Revisions: these files were generated by exporter revision `41bc012` from reference typing
+results recorded at reference commit `6c6e2225b1f2dbe0592c9844337bf65bedd052ee`. The exporter
+is not public, and the reference is described here only by its behavior, so neither revision
+can be looked up from this repository. They identify the generating inputs for the
+maintainers who regenerate the files. A later
+regeneration that changes an expected type records its new revisions here, so the change can
+be traced to the exporter or to the reference results.
+
+To report a wrong expected type, or to propose a correction, open an issue in this
+repository naming the case. A correction reaches the files on the next regeneration: the
+exporter is changed, or the case is held out, and the files are regenerated. Hand edits are
+not merged, because the next regeneration would undo them.
 
 ## Version
 
