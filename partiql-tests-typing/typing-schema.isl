@@ -263,10 +263,11 @@ type::{
             occurs: required
         },
         type: { type: Type, occurs: required },
-        // `true` marks a test table that is deliberately ambiguous: its rows repeat column names,
-        // or names that differ only in case, or its type is `dynamic`. Such a table is exempt from
-        // the validator's rules against those; see README.md. Omitted otherwise.
-        ambiguous: { type: bool }
+        // `true` marks a test table that is deliberately ambiguous: a row in its type repeats column
+        // names, or names that differ only in case, or its own type is `dynamic`. Such a table is
+        // exempt from the validator's rules against those two things only; see README.md. Omitted
+        // otherwise (`false` is not allowed).
+        ambiguous: { type: bool, valid_values: [true], annotations: closed::[] }
     }
 }
 

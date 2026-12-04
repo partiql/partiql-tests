@@ -286,7 +286,8 @@ object TypingChecks {
                 val top = kind(ty)
                 // A deliberately ambiguous test table is exempt from the rules against a dynamic type and
                 // repeated column names; the marker must be needed.
-                val ambiguous = (t.get("ambiguous") as? IonBool)?.booleanValue() == true
+                val marker = t.get("ambiguous") as? IonBool
+                val ambiguous = marker != null && !marker.isNullValue && marker.booleanValue()
                 var needsMarker = false
                 // Follow nested collections down to the first non-collection element.
                 var level: IonValue? = ty
@@ -295,7 +296,8 @@ object TypingChecks {
                     level = level.get("element")
                     leaf = kind(level)
                 }
-                if (leaf == "dynamic" && ambiguous) {
+                // Only a table whose own type is `dynamic` is exempt; a collection of `dynamic` is not.
+                if (top == "dynamic" && ambiguous) {
                     needsMarker = true
                 } else if (leaf in setOf("dynamic", "unknown")) {
                     out.add("$what: type $leaf (${if (leaf == top) "as the table's type" else "as a collection's element"}) does not declare the table's type")
@@ -728,13 +730,31 @@ class TypingTestDataValidator {
         // With it, they are allowed.
         assertNone(TypingChecks.tableTypes(table(dupRow, ", ambiguous: true")))
         assertNone(TypingChecks.tableTypes(table("dynamic", ", ambiguous: true")))
-        // The marker must be needed; `unknown` and empty column names stay rejected.
-        assertEquals(1, TypingChecks.tableTypes(table("{ type: bag, element: struct }", ", ambiguous: true")).size)
+        // The marker must be needed.
+        val unneeded = TypingChecks.tableTypes(table("{ type: bag, element: struct }", ", ambiguous: true"))
+        assertEquals(1, unneeded.size)
+        assertTrue(unneeded[0].contains("marked ambiguous, but"), unneeded[0])
+        // Only a table whose own type is dynamic is exempt, not a collection of dynamic.
+        val bagOfDynamic = TypingChecks.tableTypes(table("{ type: bag, element: dynamic }", ", ambiguous: true"))
+        assertTrue(bagOfDynamic.any { it.contains("does not declare the table's type") }, bagOfDynamic.toString())
+        // Empty column names stay rejected on a marked table.
+        val emptyName = TypingChecks.tableTypes(table("{ type: row, fields: [ { name: \"\", type: integer }, { name: \"a\", type: integer }, { name: \"A\", type: string } ] }", ", ambiguous: true"))
+        assertEquals(listOf(true), emptyName.map { it.contains("column with an empty name") })
+        // A nested row's repeated names need the marker too, and are covered by it.
+        val nested = "{ type: bag, element: { type: row, fields: [ { name: \"x\", type: { type: row, fields: [ { name: \"e\", type: integer }, { name: \"E\", type: integer } ] } } ] } }"
+        assertEquals(1, TypingChecks.tableTypes(table(nested)).size)
+        assertNone(TypingChecks.tableTypes(table(nested, ", ambiguous: true")))
         // `unknown` is rejected even when marked, and then the marker is not needed either.
-        assertEquals(2, TypingChecks.tableTypes(table("unknown", ", ambiguous: true")).size)
+        val unknownMarked = TypingChecks.tableTypes(table("unknown", ", ambiguous: true"))
+        assertEquals(listOf(true, true), listOf(unknownMarked.any { it.contains("does not declare") }, unknownMarked.any { it.contains("marked ambiguous, but") }))
         // The schema accepts the field only as a bool.
         assertValid(catalogDocument, table(dupRow, ", ambiguous: true"))
         assertInvalid(catalogDocument, table(dupRow, ", ambiguous: yes"))
+        // Only `true` is allowed (the marker is omitted otherwise), with no annotation.
+        assertInvalid(catalogDocument, table("{ type: bag, element: integer }", ", ambiguous: false"))
+        assertInvalid(catalogDocument, table(dupRow, ", ambiguous: x::true"))
+        // A null marker is not a marker.
+        assertEquals(1, TypingChecks.tableTypes(table(dupRow, ", ambiguous: null.bool")).size)
     }
 
     @Test
