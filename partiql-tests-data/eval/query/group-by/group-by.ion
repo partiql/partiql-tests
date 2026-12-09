@@ -1069,7 +1069,7 @@
   },
   {
     name:"max and min of rep grouped by fiscal_year",
-    statement:"SELECT max(rep), min(rep)) FROM sales_report group by fiscal_year",
+    statement:"SELECT max(rep), min(rep) FROM sales_report group by fiscal_year",
     assert:{
       result:EvaluationSuccess,
       evalMode:[
@@ -1137,7 +1137,7 @@
         },
         {
           _1:$timestamp::{year:2002,month:7,day:23,hour:13,minute:25,second:45.901,offset:100},
-          _2:$timestamp::{year:2002,month:6,day:9,hour:10,minute:55,second:35.678,offset:100}
+          _2:$timestamp::{year:2002,month:5,day:13,hour:16,minute:40,second:50.123,offset:100}
         }
       ]
     }
