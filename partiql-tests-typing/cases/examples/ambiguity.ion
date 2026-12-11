@@ -4,7 +4,7 @@
 // table whose own type is `dynamic` is `dynamic`.
 'ambiguity'::[
     {
-        name: "ambiguity: an unquoted name matching three columns of closed_duplicates_struct is dynamic",
+        name: "ambiguity/Unquoted name matching three columns: closed_duplicates_struct.definition is dynamic",
         statement: "closed_duplicates_struct.definition",
         session: { catalog: "pql", path: ["main"] },
         assert: {
@@ -13,7 +13,16 @@
         }
     },
     {
-        name: "ambiguity: a quoted name matching two columns of closed_duplicates_struct is dynamic",
+        name: "ambiguity/Unquoted upper-case name matching three columns: closed_duplicates_struct.DEFINITION is dynamic",
+        statement: "closed_duplicates_struct.DEFINITION",
+        session: { catalog: "pql", path: ["main"] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: dynamic
+        }
+    },
+    {
+        name: "ambiguity/Quoted name matching two columns: closed_duplicates_struct.\"definition\" is dynamic",
         statement: "closed_duplicates_struct.\"definition\"",
         session: { catalog: "pql", path: ["main"] },
         assert: {
@@ -22,7 +31,7 @@
         }
     },
     {
-        name: "ambiguity: a quoted name matching one column of closed_duplicates_struct has its type",
+        name: "ambiguity/Quoted name matching one column: closed_duplicates_struct.\"DEFINITION\" is decimal(38, 0)",
         statement: "closed_duplicates_struct.\"DEFINITION\"",
         session: { catalog: "pql", path: ["main"] },
         assert: {
@@ -31,7 +40,7 @@
         }
     },
     {
-        name: "ambiguity: an unquoted name into closed_union_duplicates_struct, typed dynamic, is dynamic",
+        name: "ambiguity/Unquoted name into a table typed dynamic: closed_union_duplicates_struct.definition is dynamic",
         statement: "closed_union_duplicates_struct.definition",
         session: { catalog: "pql", path: ["main"] },
         assert: {
@@ -40,7 +49,7 @@
         }
     },
     {
-        name: "ambiguity: a quoted name into closed_union_duplicates_struct, typed dynamic, is dynamic",
+        name: "ambiguity/Quoted name into a table typed dynamic: closed_union_duplicates_struct.\"definition\" is dynamic",
         statement: "closed_union_duplicates_struct.\"definition\"",
         session: { catalog: "pql", path: ["main"] },
         assert: {
@@ -49,7 +58,7 @@
         }
     },
     {
-        name: "ambiguity: an unquoted name matching both columns e of b.d is dynamic",
+        name: "ambiguity/Unquoted name matching two columns e: d.e is dynamic",
         statement: "d.e",
         session: { catalog: "b", path: ["b"] },
         assert: {
@@ -58,7 +67,16 @@
         }
     },
     {
-        name: "ambiguity: a quoted name matching both columns e of b.d is dynamic",
+        name: "ambiguity/Unquoted upper-case name matching two columns e: d.E is dynamic",
+        statement: "d.E",
+        session: { catalog: "b", path: ["b"] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: dynamic
+        }
+    },
+    {
+        name: "ambiguity/Quoted name matching two columns e: d.\"e\" is dynamic",
         statement: "d.\"e\"",
         session: { catalog: "b", path: ["b"] },
         assert: {

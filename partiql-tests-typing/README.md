@@ -62,9 +62,9 @@ it.
 
 A type is written with every parameter explicit, so a runner needs no defaults to read it:
 - `dynamic` (statically unknown; compared exactly like any other type, so a runner must
-  infer `dynamic` itself, it is not a wildcard), `unknown` (a NULL or MISSING literal), `bool`, `tinyint`,
-  `smallint`, `integer`, `bigint`, `real`, `double`, `string`, `date`, and `struct` (an open
-  struct, fields unknown);
+  infer `dynamic` itself, it is not a wildcard), `unknown` (an expression absent by its form;
+  see "Absent values and unions"), `bool`, `tinyint`, `smallint`, `integer`, `bigint`, `real`,
+  `double`, `string`, `date`, and `struct` (an open struct, fields unknown);
 - `{type: float, precision}` (an approximate numeric of binary precision `precision`, as in
   SQL's `FLOAT(p)`; the standard spelling of binary precision 24 is `real` and of 53 is
   `double`, so `float` with precision 24 or 53 is not allowed), and `{type: variant,
@@ -111,13 +111,27 @@ is a type error.
 
 - NULL and MISSING are absent values, not types: every type admits them. A type therefore
   says nothing about nullability, and types are compared without it. `unknown` is the type of
-  an expression that is absent by its form: a NULL or MISSING literal, or an expression whose
-  every result is one (`CASE x WHEN 'a' THEN NULL END`, `NULLIF(NULL, x)`) or propagates one
-  (`1 & NULL`).
-- A type is the declared type of an expression, as SQL defines it. Constant conditions are not
-  evaluated, so `CASE WHEN FALSE THEN 'a' END` is `string`, `NULLIF(1, 1)` is `integer`, and
-  `CASE WHEN FALSE THEN 0 WHEN TRUE THEN 'a' END` is `dynamic`. A typer that folds them infers a
-  narrower type and fails such a case.
+  an expression that is absent by its form, and only of such an expression. An expression is
+  absent by its form when it is:
+  - a NULL or MISSING literal;
+  - a CASE whose every THEN result, and its ELSE (an omitted ELSE is ELSE NULL), is absent by
+    its form;
+  - a COALESCE whose every argument is, a NULLIF whose first argument is, or a CAST of one;
+  - any other operator or function applied to an argument that is absent by its form, except
+    those defined on absent values: the IS predicates, AND, OR, COALESCE and NULLIF.
+
+  Nothing else is evaluated: not a condition, and not the value of an operand that is not
+  absent by its form. So `1 + NULL`, `CASE x WHEN 'a' THEN NULL END` and
+  `CASE WHEN TRUE THEN NULL ELSE NULL END` are `unknown`, while `NULLIF(1, 1)` is not (its
+  first argument is not absent by its form). No recorded case asserts `unknown` for such an
+  expression: the reference results record another type for each, so they are left out (see
+  "Recorded cases").
+- A type is the declared type of an expression, as SQL defines it (ISO/IEC 9075-2, the rules
+  of `<case expression>` and of the result of data type combinations). Constant conditions are
+  not evaluated, so `CASE WHEN FALSE THEN 'a' END` is `string`, `NULLIF(1, 1)` is `integer`,
+  and `CASE WHEN FALSE THEN 0 WHEN TRUE THEN 'a' END` is `dynamic`. A typer that folds them
+  infers a narrower type and fails such a case; see also "What the expected types are", which
+  states the same for every more precise type.
 - A `row` lists every field that can be present, including a field whose value may be MISSING
   at runtime. Such a field is dropped from the tuple when it is built (specification section
   6.1.4), but the type keeps it: every type admits MISSING, so the field's type already says it
@@ -172,8 +186,11 @@ resolution. Some source distinctions therefore collapse:
   `catalogs/tpc_ds.ion` is a `bag<struct>`, though its source declares the columns.
 
 The source also declares `pql` `main.closed_ordered_duplicates_struct`, an ordered variant of
-`main.closed_duplicates_struct`. Once resolved the two are identical, and no recorded result
-reads the ordered one, so it is not written.
+`main.closed_duplicates_struct`. This version of the format does not model the difference: it
+has no unordered closed row, so both resolve to the same `row`. That is a known gap, not an
+equivalence: under ordered semantics a reference to a repeated column could resolve to the
+first matching column rather than be ambiguous. The reference results have no enabled result over the ordered
+variant, so it is not written.
 
 The exporter renames the columns below, in `pql` `t_item` and `numbers`, after their resolved
 type. No other column is renamed, so some names still give a source type rather than the
@@ -201,9 +218,9 @@ record gives. These kinds of result are left out for now:
 - results whose plan the format cannot check;
 - results that conflict with the format's rules: a FROM over a single row, which strict
   typing rejects; an expression absent by its form (see "Absent values and unions") recorded
-  as other than `unknown`; a set operation over DATE and TIMESTAMP; TUPLEUNION (or the spread of `SELECT *`)
-  recorded as `dynamic`; arithmetic dispatched at run time over an operand of no static
-  numeric type;
+  as other than `unknown`; a set operation over DATE and TIMESTAMP; TUPLEUNION (or the spread
+  of `SELECT *`) recorded as `dynamic`; arithmetic dispatched at run time over an operand of no
+  static numeric type;
 - results whose type is implementation-defined, such as aggregate result types and decimal
   precision caps;
 - results with a column name the implementation derived, such as `_1`;
