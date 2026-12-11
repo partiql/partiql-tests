@@ -74,8 +74,8 @@ A type is written with every parameter explicit, so a runner needs no defaults t
   `{type: interval, qualifier, precision}`, with `fractional_precision` too when the
   qualifier ends in seconds;
 - `{type: array | bag, element}`, `{type: map, key, value}`, and `{type: row, fields: [{name,
-  type}, ..]}` (a closed row, its fields listed in order; "ordered" says only that the list
-  is in order, and name resolution over a `row` follows the ambiguity rule in "Typing mode");
+  type}, ..]}` (a closed row, its fields listed in order; name resolution over a `row`
+  follows the ambiguity rule in "Typing mode");
 - `unspecified: [..]` lists the parameters a statement left out (`CAST(x AS DECIMAL)`), and the
   values written beside them are the defaults. Where SQL fixes the default, the value is
   compared like any other: scale 0 (`DECIMAL(p)`), `char` length 1, `time` and `time_tz`
@@ -123,8 +123,8 @@ is a type error.
   - any other operator or function applied to an argument that is absent by its form, except
     those defined on absent values: the IS predicates, AND and OR.
 
-  The bullets for CASE, COALESCE, NULLIF and CAST are the only rules for those forms: a
-  CASE is not absent by its form because its operand or a condition is (`CASE WHEN NULL THEN
+  The bullets for CASE, COALESCE, NULLIF and CAST are the only rules for those forms: an
+  absent operand or condition does not make a CASE absent by its form (`CASE WHEN NULL THEN
   1 ELSE 2 END` and `CASE NULL WHEN 1 THEN 'a' ELSE 'b' END` are `integer` and `string`).
 
   Nothing else is evaluated: not a condition, and not the value of an operand that is not
@@ -178,9 +178,9 @@ recorded reference typing results:
 - `inputs/` holds the cases of that suite's input files, one document per input group;
 - the catalogs hold the tables of the recorded typing environment, typed by the catalog
   rules: 54 of its 55, as the ordered variant of `closed_duplicates_struct` is not written
-  (see below). Some are
-  read by no recorded case (for example the tables of `catalogs/b.ion`). Three are marked
-  `ambiguous: true`; the hand-written cases in `cases/examples/ambiguity.ion` read them.
+  (see below). Some are read by no recorded case (for example the tables of
+  `catalogs/b.ion`). Three are marked `ambiguous: true`; the hand-written cases in
+  `cases/examples/ambiguity.ion` read them.
 
 The catalog rules resolve the source declarations, which this format records only after
 resolution. Some source distinctions therefore collapse:
