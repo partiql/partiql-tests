@@ -111,7 +111,13 @@ is a type error.
 
 - NULL and MISSING are absent values, not types: every type admits them. A type therefore
   says nothing about nullability, and types are compared without it. `unknown` is the type of
-  an expression that can only be absent, such as a NULL or MISSING literal.
+  an expression that is absent by its form: a NULL or MISSING literal, or an expression whose
+  every result is one (`CASE x WHEN 'a' THEN NULL END`, `NULLIF(NULL, x)`) or propagates one
+  (`1 & NULL`).
+- A type is the declared type of an expression, as SQL defines it. Constant conditions are not
+  evaluated, so `CASE WHEN FALSE THEN 'a' END` is `string`, `NULLIF(1, 1)` is `integer`, and
+  `CASE WHEN FALSE THEN 0 WHEN TRUE THEN 'a' END` is `dynamic`. A typer that folds them infers a
+  narrower type and fails such a case.
 - A `row` lists every field that can be present, including a field whose value may be MISSING
   at runtime. Such a field is dropped from the tuple when it is built (specification section
   6.1.4), but the type keeps it: every type admits MISSING, so the field's type already says it
@@ -194,8 +200,8 @@ record gives. These kinds of result are left out for now:
 - results that carry typing warnings;
 - results whose plan the format cannot check;
 - results that conflict with the format's rules: a FROM over a single row, which strict
-  typing rejects; an expression that can only be NULL or MISSING recorded as other than
-  `unknown`; a set operation over DATE and TIMESTAMP; TUPLEUNION (or the spread of `SELECT *`)
+  typing rejects; an expression absent by its form (see "Absent values and unions") recorded
+  as other than `unknown`; a set operation over DATE and TIMESTAMP; TUPLEUNION (or the spread of `SELECT *`)
   recorded as `dynamic`; arithmetic dispatched at run time over an operand of no static
   numeric type;
 - results whose type is implementation-defined, such as aggregate result types and decimal
