@@ -32,18 +32,6 @@ catalog::{
             },
             ambiguous: true
         },
-        {
-            path: [ "main", "closed_ordered_duplicates_struct" ],
-            type: {
-                type: row,
-                fields: [
-                    { name: "definition", type: string },
-                    { name: "definition", type: double },
-                    { name: "DEFINITION", type: { type: decimal, precision: 38, scale: 0 } }
-                ]
-            },
-            ambiguous: true
-        },
         { path: [ "main", "closed_union_duplicates_struct" ], type: dynamic, ambiguous: true },
         {
             path: [ "main", "dogs" ],

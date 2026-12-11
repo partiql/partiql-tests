@@ -1,0 +1,87 @@
+// Hand-written cases for the tables marked `ambiguous: true`, typed by the ambiguity rule in the
+// README's "Typing mode": a column reference that matches more than one column of a row is
+// `dynamic`, one that matches exactly one column has that column's type, and any path into a
+// table whose own type is `dynamic` is `dynamic`.
+'ambiguity'::[
+    {
+        name: "ambiguity/Unquoted name matching three columns: closed_duplicates_struct.definition is dynamic",
+        statement: "closed_duplicates_struct.definition",
+        session: { catalog: "pql", path: ["main"] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: dynamic
+        }
+    },
+    {
+        name: "ambiguity/Unquoted upper-case name matching three columns: closed_duplicates_struct.DEFINITION is dynamic",
+        statement: "closed_duplicates_struct.DEFINITION",
+        session: { catalog: "pql", path: ["main"] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: dynamic
+        }
+    },
+    {
+        name: "ambiguity/Quoted name matching two columns: closed_duplicates_struct.\"definition\" is dynamic",
+        statement: "closed_duplicates_struct.\"definition\"",
+        session: { catalog: "pql", path: ["main"] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: dynamic
+        }
+    },
+    {
+        name: "ambiguity/Quoted name matching one column: closed_duplicates_struct.\"DEFINITION\" is decimal(38, 0)",
+        statement: "closed_duplicates_struct.\"DEFINITION\"",
+        session: { catalog: "pql", path: ["main"] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: { type: decimal, precision: 38, scale: 0 }
+        }
+    },
+    {
+        name: "ambiguity/Unquoted name into a table typed dynamic: closed_union_duplicates_struct.definition is dynamic",
+        statement: "closed_union_duplicates_struct.definition",
+        session: { catalog: "pql", path: ["main"] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: dynamic
+        }
+    },
+    {
+        name: "ambiguity/Quoted name into a table typed dynamic: closed_union_duplicates_struct.\"definition\" is dynamic",
+        statement: "closed_union_duplicates_struct.\"definition\"",
+        session: { catalog: "pql", path: ["main"] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: dynamic
+        }
+    },
+    {
+        name: "ambiguity/Unquoted name matching two columns e: d.e is dynamic",
+        statement: "d.e",
+        session: { catalog: "b", path: ["b"] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: dynamic
+        }
+    },
+    {
+        name: "ambiguity/Unquoted upper-case name matching two columns e: d.E is dynamic",
+        statement: "d.E",
+        session: { catalog: "b", path: ["b"] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: dynamic
+        }
+    },
+    {
+        name: "ambiguity/Quoted name matching two columns e: d.\"e\" is dynamic",
+        statement: "d.\"e\"",
+        session: { catalog: "b", path: ["b"] },
+        assert: {
+            result: TypeCheckSuccess,
+            type: dynamic
+        }
+    }
+]
