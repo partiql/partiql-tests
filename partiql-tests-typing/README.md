@@ -74,7 +74,8 @@ A type is written with every parameter explicit, so a runner needs no defaults t
   `{type: interval, qualifier, precision}`, with `fractional_precision` too when the
   qualifier ends in seconds;
 - `{type: array | bag, element}`, `{type: map, key, value}`, and `{type: row, fields: [{name,
-  type}, ..]}` (a closed, ordered row, its fields in order);
+  type}, ..]}` (a closed row, its fields listed in order; "ordered" says only that the list
+  is in order, and name resolution over a `row` follows the ambiguity rule in "Typing mode");
 - `unspecified: [..]` lists the parameters a statement left out (`CAST(x AS DECIMAL)`), and the
   values written beside them are the defaults. Where SQL fixes the default, the value is
   compared like any other: scale 0 (`DECIMAL(p)`), `char` length 1, `time` and `time_tz`
@@ -100,7 +101,9 @@ one column of a row, under the language's name resolution (for example an unquot
 `t.definition` over columns `definition`, `definition` and `DEFINITION`), has type `dynamic`.
 A reference that matches exactly one column (over the same columns, the quoted, case-sensitive
 `t."DEFINITION"`) has that column's type. Any path into a table whose own type is `dynamic` is
-`dynamic`.
+`dynamic`. The rule applies to every `row`. This version does not settle a reference that
+matches no column of a row with repeated column names (`t."Definition"` over the same
+columns), and no case asserts one.
 
 Equality and ordering differ. `=` and `<>` are defined across all types, so comparing values of
 different types (`CURRENT_USER = 5`) is not a type error. The ordering comparisons (`<`, `<=`,
@@ -118,7 +121,11 @@ is a type error.
     its form;
   - a COALESCE whose every argument is, a NULLIF whose first argument is, or a CAST of one;
   - any other operator or function applied to an argument that is absent by its form, except
-    those defined on absent values: the IS predicates, AND, OR, COALESCE and NULLIF.
+    those defined on absent values: the IS predicates, AND and OR.
+
+  The bullets for CASE, COALESCE, NULLIF and CAST are the only rules for those forms: a
+  CASE is not absent by its form because its operand or a condition is (`CASE WHEN NULL THEN
+  1 ELSE 2 END` and `CASE NULL WHEN 1 THEN 'a' ELSE 'b' END` are `integer` and `string`).
 
   Nothing else is evaluated: not a condition, and not the value of an operand that is not
   absent by its form. So `1 + NULL`, `CASE x WHEN 'a' THEN NULL END` and
@@ -170,7 +177,8 @@ recorded reference typing results:
 - `typer/` holds the cases of the reference's typer test suite, one document per group;
 - `inputs/` holds the cases of that suite's input files, one document per input group;
 - the catalogs hold the tables of the recorded typing environment, typed by the catalog
-  rules: 54 of its 55, as one is identical to another once resolved (see below). Some are
+  rules: 54 of its 55, as the ordered variant of `closed_duplicates_struct` is not written
+  (see below). Some are
   read by no recorded case (for example the tables of `catalogs/b.ion`). Three are marked
   `ambiguous: true`; the hand-written cases in `cases/examples/ambiguity.ion` read them.
 
@@ -188,9 +196,9 @@ resolution. Some source distinctions therefore collapse:
 The source also declares `pql` `main.closed_ordered_duplicates_struct`, an ordered variant of
 `main.closed_duplicates_struct`. This version of the format does not model the difference: it
 has no unordered closed row, so both resolve to the same `row`. That is a known gap, not an
-equivalence: under ordered semantics a reference to a repeated column could resolve to the
-first matching column rather than be ambiguous. The reference results have no enabled result over the ordered
-variant, so it is not written.
+equivalence: name resolution over ordered structs is not modeled, and under it a reference
+to a repeated column could resolve to the first matching column rather than be ambiguous. The
+reference results have no enabled result over the ordered variant, so it is not written.
 
 The exporter renames the columns below, in `pql` `t_item` and `numbers`, after their resolved
 type. No other column is renamed, so some names still give a source type rather than the
