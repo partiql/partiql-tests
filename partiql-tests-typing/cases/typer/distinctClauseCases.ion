@@ -61,13 +61,13 @@
         }
     },
     {
-        name: "distinctClauseCases/Distinct PartiQL Select Value *: SELECT DISTINCT VALUE a FROM << { 'a': 1, 'b': 'Hello, world!' } >> is bag<integer>",
+        name: "distinctClauseCases/Distinct PartiQL Select Value: SELECT DISTINCT VALUE a FROM << { 'a': 1, 'b': 'Hello, world!' } >> is bag<integer>",
         statement: "SELECT DISTINCT VALUE a FROM << { 'a': 1, 'b': 'Hello, world!' } >>",
         session: { catalog: "aws" },
         assert: { result: TypeCheckSuccess, type: { type: bag, element: integer } }
     },
     {
-        name: "distinctClauseCases/Distinct PartiQL Select Value * with Ordering: SELECT DISTINCT VALUE a FROM << { 'a': 1, 'b': 'Hello, world!' } >> ORDER BY a is array<integer>",
+        name: "distinctClauseCases/Distinct PartiQL Select Value with Ordering: SELECT DISTINCT VALUE a FROM << { 'a': 1, 'b': 'Hello, world!' } >> ORDER BY a is array<integer>",
         statement: "SELECT DISTINCT VALUE a FROM << { 'a': 1, 'b': 'Hello, world!' } >> ORDER BY a",
         session: { catalog: "aws" },
         assert: { result: TypeCheckSuccess, type: { type: array, element: integer } }
