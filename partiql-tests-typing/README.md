@@ -257,16 +257,15 @@ outside this repository.
 `cases/inputs/tpc_ds.ion` holds 21 `TypeCheckFail` cases. Each is a TPC-DS query that the
 reference rejects. It reports functions it does not provide (`SUBSTR`, `STDDEV_SAMP`, `ROUND`
 with a scale, `ROLLUP`, `GROUPING`), or it rejects set operations over open structs as
-incompatible; for query02, query05 and query54 that is followed by an internal error of the
-reference, which `codes` does not list, as it lists typing codes only. Most also carry typing
-warnings for columns it cannot resolve over the open-struct tables. The queries read tables of
-`catalogs/tpc_ds.ion`, so they are typing cases even where the error is a missing function.
-They are valid, and a conforming typer is expected to type them, so a typer that accepts one of
-these queries fails that case. The cases record the reference result as it is, so that a change
-in it shows. A TODO comment before each case links the follow-ups:
-https://github.com/partiql/partiql-tests/issues/183 and an issue of the reference, with its
-release. Once the reference types the queries, the regenerated files replace them with
-`TypeCheckSuccess` cases.
+incompatible, each time followed by an internal error of the reference, which `codes` does not
+list: it lists typing error codes only. Most also carry typing warnings for columns it cannot
+resolve over the open-struct tables. The queries read tables of `catalogs/tpc_ds.ion`, so they
+are typing cases even where the error is a missing function. They are valid, and a conforming
+typer is expected to type them, so a typer that accepts one of these queries fails that case.
+The cases record the reference result as it is, so that a change in it shows. A TODO comment
+before each case links the follow-ups: https://github.com/partiql/partiql-tests/issues/183 and
+an issue of the reference, with its release. Once the reference types the queries, the
+regenerated files replace them with `TypeCheckSuccess` cases.
 
 These are the only recorded failures among the typing cases. A recorded failure whose statement
 reads no table needs no catalog, so it belongs in `partiql-tests-data/fail/static-analysis`
