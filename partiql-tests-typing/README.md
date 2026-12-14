@@ -265,7 +265,8 @@ typer is expected to type them, so a typer that accepts one of these queries fai
 The cases record the reference result as it is, so that a change in it shows. A TODO comment
 before each case links the follow-ups: https://github.com/partiql/partiql-tests/issues/183 and
 an issue of the reference, with its release. Once the reference types the queries, the
-regenerated files replace them with `TypeCheckSuccess` cases.
+regenerated cases become `TypeCheckSuccess` cases, or are left out if the result still carries
+a typing warning.
 
 These are the only recorded failures among the typing cases. A recorded failure whose statement
 reads no table needs no catalog, so it belongs in `partiql-tests-data/fail/static-analysis`
