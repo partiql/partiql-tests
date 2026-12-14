@@ -2,7 +2,8 @@
 // union-compatible: a different number of columns, or a column whose types are not comparable.
 // Both inputs are literal bags, so the failure needs no catalog. The same rule fails at evaluation
 // in eval/rfc/0007.ion ("Union of Heterogenous Relations", "Value Coercion not union-compatible").
-// The statements and results come from the recorded reference typing results.
+// The statements and results come from the recorded reference typing results. This file is
+// maintained by hand, not generated: correct it with an ordinary change.
 'set-op-schema-mismatch'::[
   {
     name: "set op static analysis EXCEPT INT and STRING",
