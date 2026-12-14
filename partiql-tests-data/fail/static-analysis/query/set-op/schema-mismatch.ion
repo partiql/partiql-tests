@@ -1,0 +1,63 @@
+// SQL set operations (UNION, INTERSECT, EXCEPT, without OUTER) over inputs that are not
+// union-compatible: a different number of columns, or a column whose types are not comparable.
+// Both inputs are literal bags, so the failure needs no catalog. The same rule fails at evaluation
+// in eval/rfc/0007.ion ("Union of Heterogenous Relations", "Value Coercion not union-compatible").
+// The statements and results come from the recorded reference typing results.
+'set-op-schema-mismatch'::[
+  {
+    name: "set op static analysis EXCEPT INT and STRING",
+    statement: "SELECT a FROM <<{'a': 1}>> EXCEPT SELECT a FROM <<{'a': 'x'}>>",
+    assert: {
+      result: StaticAnalysisFail
+    }
+  },
+  {
+    name: "set op static analysis EXCEPT column count mismatch",
+    statement: "SELECT a FROM <<{'a': 1}>> EXCEPT SELECT a, b FROM <<{'a': 1, 'b': 2}>>",
+    assert: {
+      result: StaticAnalysisFail
+    }
+  },
+  {
+    name: "set op static analysis INTERSECT INT and STRING",
+    statement: "SELECT a FROM <<{'a': 1}>> INTERSECT SELECT a FROM <<{'a': 'x'}>>",
+    assert: {
+      result: StaticAnalysisFail
+    }
+  },
+  {
+    name: "set op static analysis INTERSECT column count mismatch",
+    statement: "SELECT a FROM <<{'a': 1}>> INTERSECT SELECT a, b FROM <<{'a': 1, 'b': 2}>>",
+    assert: {
+      result: StaticAnalysisFail
+    }
+  },
+  {
+    name: "set op static analysis UNION INT and STRING",
+    statement: "SELECT a FROM <<{'a': 1}>> UNION SELECT a FROM <<{'a': 'x'}>>",
+    assert: {
+      result: StaticAnalysisFail
+    }
+  },
+  {
+    name: "set op static analysis UNION INT and BOOL",
+    statement: "SELECT a FROM <<{'a': 1}>> UNION SELECT a FROM <<{'a': TRUE}>>",
+    assert: {
+      result: StaticAnalysisFail
+    }
+  },
+  {
+    name: "set op static analysis UNION INT and DATE",
+    statement: "SELECT a FROM <<{'a': 1}>> UNION SELECT a FROM <<{'a': DATE '2024-01-01'}>>",
+    assert: {
+      result: StaticAnalysisFail
+    }
+  },
+  {
+    name: "set op static analysis UNION column count mismatch",
+    statement: "SELECT a FROM <<{'a': 1}>> UNION SELECT a, b FROM <<{'a': 1, 'b': 2}>>",
+    assert: {
+      result: StaticAnalysisFail
+    }
+  }
+]
