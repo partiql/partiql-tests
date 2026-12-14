@@ -62,9 +62,9 @@ it.
 
 A type is written with every parameter explicit, so a runner needs no defaults to read it:
 - `dynamic` (statically unknown; compared exactly like any other type, so a runner must
-  infer `dynamic` itself, it is not a wildcard), `unknown` (a NULL or MISSING literal), `bool`, `tinyint`,
-  `smallint`, `integer`, `bigint`, `real`, `double`, `string`, `date`, and `struct` (an open
-  struct, fields unknown);
+  infer `dynamic` itself, it is not a wildcard), `unknown` (an expression absent by its form;
+  see "Absent values and unions"), `bool`, `tinyint`, `smallint`, `integer`, `bigint`, `real`,
+  `double`, `string`, `date`, and `struct` (an open struct, fields unknown);
 - `{type: float, precision}` (an approximate numeric of binary precision `precision`, as in
   SQL's `FLOAT(p)`; the standard spelling of binary precision 24 is `real` and of 53 is
   `double`, so `float` with precision 24 or 53 is not allowed), and `{type: variant,
@@ -74,7 +74,8 @@ A type is written with every parameter explicit, so a runner needs no defaults t
   `{type: interval, qualifier, precision}`, with `fractional_precision` too when the
   qualifier ends in seconds;
 - `{type: array | bag, element}`, `{type: map, key, value}`, and `{type: row, fields: [{name,
-  type}, ..]}` (a closed, ordered row, its fields in order);
+  type}, ..]}` (a closed row, its fields listed in order; name resolution over a `row`
+  follows the ambiguity rule in "Typing mode");
 - `unspecified: [..]` lists the parameters a statement left out (`CAST(x AS DECIMAL)`), and the
   values written beside them are the defaults. Where SQL fixes the default, the value is
   compared like any other: scale 0 (`DECIMAL(p)`), `char` length 1, `time` and `time_tz`
@@ -100,7 +101,9 @@ one column of a row, under the language's name resolution (for example an unquot
 `t.definition` over columns `definition`, `definition` and `DEFINITION`), has type `dynamic`.
 A reference that matches exactly one column (over the same columns, the quoted, case-sensitive
 `t."DEFINITION"`) has that column's type. Any path into a table whose own type is `dynamic` is
-`dynamic`.
+`dynamic`. The rule applies to every `row`. This version does not settle a reference that
+matches no column of a row with repeated column names (`t."Definition"` over the same
+columns), and no case asserts one.
 
 Equality and ordering differ. `=` and `<>` are defined across all types, so comparing values of
 different types (`CURRENT_USER = 5`) is not a type error. The ordering comparisons (`<`, `<=`,
@@ -111,7 +114,31 @@ is a type error.
 
 - NULL and MISSING are absent values, not types: every type admits them. A type therefore
   says nothing about nullability, and types are compared without it. `unknown` is the type of
-  an expression that can only be absent, such as a NULL or MISSING literal.
+  an expression that is absent by its form, and only of such an expression. An expression is
+  absent by its form when it is:
+  - a NULL or MISSING literal;
+  - a CASE whose every THEN result, and its ELSE (an omitted ELSE is ELSE NULL), is absent by
+    its form;
+  - a COALESCE whose every argument is, a NULLIF whose first argument is, or a CAST of one;
+  - any other operator or function applied to an argument that is absent by its form, except
+    those defined on absent values: the IS predicates, AND and OR.
+
+  The bullets for CASE, COALESCE, NULLIF and CAST are the only rules for those forms: an
+  absent operand or condition does not make a CASE absent by its form (`CASE WHEN NULL THEN
+  1 ELSE 2 END` and `CASE NULL WHEN 1 THEN 'a' ELSE 'b' END` are `integer` and `string`).
+
+  Nothing else is evaluated: not a condition, and not the value of an operand that is not
+  absent by its form. So `1 + NULL`, `CASE x WHEN 'a' THEN NULL END` and
+  `CASE WHEN TRUE THEN NULL ELSE NULL END` are `unknown`, while `NULLIF(1, 1)` is not (its
+  first argument is not absent by its form). No recorded case asserts `unknown` for such an
+  expression: the reference results record another type for each, so they are left out (see
+  "Recorded cases").
+- A type is the declared type of an expression, as SQL defines it (ISO/IEC 9075-2, the rules
+  of `<case expression>` and of the result of data type combinations). Constant conditions are
+  not evaluated, so `CASE WHEN FALSE THEN 'a' END` is `string`, `NULLIF(1, 1)` is `integer`,
+  and `CASE WHEN FALSE THEN 0 WHEN TRUE THEN 'a' END` is `dynamic`. A typer that folds them
+  infers a narrower type and fails such a case; see also "What the expected types are", which
+  states the same for every more precise type.
 - A `row` lists every field that can be present, including a field whose value may be MISSING
   at runtime. Such a field is dropped from the tuple when it is built (specification section
   6.1.4), but the type keeps it: every type admits MISSING, so the field's type already says it
@@ -138,7 +165,9 @@ incompatible (it would increment `typing_format_version`).
   a 1-based `line` and `column`, and a `length`, with columns and lengths counted in Unicode
   code points.
 
-The cases under `cases/examples/` illustrate the format.
+The cases under `cases/examples/` are hand-written: `basics.ion` illustrates the format, and
+`ambiguity.ion` applies the ambiguity rule (see "Typing mode") to the tables marked
+`ambiguous: true`.
 
 ## Recorded cases
 
@@ -147,9 +176,11 @@ The cases under `cases/typer/` and `cases/inputs/`, and the catalogs other than
 recorded reference typing results:
 - `typer/` holds the cases of the reference's typer test suite, one document per group;
 - `inputs/` holds the cases of that suite's input files, one document per input group;
-- the catalogs hold all 55 tables of the recorded typing environment, typed by the catalog
-  rules. Some are read by no case yet (for example the tables of `catalogs/b.ion`), and four
-  are marked `ambiguous: true`.
+- the catalogs hold the tables of the recorded typing environment, typed by the catalog
+  rules: 54 of its 55, as the ordered variant of `closed_duplicates_struct` is not written
+  (see below). Some are read by no recorded case (for example the tables of
+  `catalogs/b.ion`). Three are marked `ambiguous: true`; the hand-written cases in
+  `cases/examples/ambiguity.ion` read them.
 
 The catalog rules resolve the source declarations, which this format records only after
 resolution. Some source distinctions therefore collapse:
@@ -162,8 +193,12 @@ resolution. Some source distinctions therefore collapse:
 - an open struct becomes `struct`, without its declared fields. For example every table of
   `catalogs/tpc_ds.ion` is a `bag<struct>`, though its source declares the columns.
 
-So `pql` `main.closed_duplicates_struct` and `main.closed_ordered_duplicates_struct` have the
-same type here; the ordered variant stays because it is one of the recorded tables.
+The source also declares `pql` `main.closed_ordered_duplicates_struct`, an ordered variant of
+`main.closed_duplicates_struct`. This version of the format does not model the difference: it
+has no unordered closed row, so both resolve to the same `row`. That is a known gap, not an
+equivalence: name resolution over ordered structs is not modeled, and under it a reference
+to a repeated column could resolve to the first matching column rather than be ambiguous. The
+reference results have no enabled result over the ordered variant, so it is not written.
 
 The exporter renames the columns below, in `pql` `t_item` and `numbers`, after their resolved
 type. No other column is renamed, so some names still give a source type rather than the
@@ -190,10 +225,10 @@ record gives. These kinds of result are left out for now:
 - results that carry typing warnings;
 - results whose plan the format cannot check;
 - results that conflict with the format's rules: a FROM over a single row, which strict
-  typing rejects; an expression that can only be NULL or MISSING recorded as other than
-  `unknown`; a set operation over DATE and TIMESTAMP; TUPLEUNION (or the spread of `SELECT *`)
-  recorded as `dynamic`; arithmetic dispatched at run time over an operand of no static
-  numeric type;
+  typing rejects; an expression absent by its form (see "Absent values and unions") recorded
+  as other than `unknown`; a set operation over DATE and TIMESTAMP; TUPLEUNION (or the spread
+  of `SELECT *`) recorded as `dynamic`; arithmetic dispatched at run time over an operand of no
+  static numeric type;
 - results whose type is implementation-defined, such as aggregate result types and decimal
   precision caps;
 - results with a column name the implementation derived, such as `_1`;
@@ -215,7 +250,7 @@ candidate for correction. Regenerate these files rather
 than editing them by hand; the first line of each says so. The exporter is maintained
 outside this repository.
 
-Revisions: these files were generated by exporter revision `41bc012` from reference typing
+Revisions: these files were generated by exporter revision `aad41ad` from reference typing
 results recorded at reference commit `6c6e2225b1f2dbe0592c9844337bf65bedd052ee`. The exporter
 is not public, and the reference is described here only by its behavior, so neither revision
 can be looked up from this repository. They identify the generating inputs for the

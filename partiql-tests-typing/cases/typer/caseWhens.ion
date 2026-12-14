@@ -7,7 +7,7 @@
         assert: { result: TypeCheckSuccess, type: integer }
     },
     {
-        name: "caseWhens/Folded case when to grab the true: CASE WHEN FALSE THEN 0 WHEN TRUE THEN 'hello' END is dynamic",
+        name: "caseWhens/Searched CASE with constant conditions, integer and string branches: CASE WHEN FALSE THEN 0 WHEN TRUE THEN 'hello' END is dynamic",
         statement: "CASE\n    WHEN FALSE THEN 0\n    WHEN TRUE THEN 'hello'\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: dynamic }
@@ -25,19 +25,19 @@
         assert: { result: TypeCheckSuccess, type: dynamic }
     },
     {
-        name: "caseWhens/Folded out false without default: CASE WHEN FALSE THEN 'IMPOSSIBLE TO GET' END is string",
+        name: "caseWhens/Searched CASE with a FALSE condition and no default: CASE WHEN FALSE THEN 'IMPOSSIBLE TO GET' END is string",
         statement: "CASE\n    WHEN FALSE THEN 'IMPOSSIBLE TO GET'\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: string }
     },
     {
-        name: "caseWhens/Not folded gives us a nullable without default: CASE 1 WHEN 1 THEN TRUE WHEN 2 THEN FALSE END is bool",
+        name: "caseWhens/Simple CASE without default, bool branches: CASE 1 WHEN 1 THEN TRUE WHEN 2 THEN FALSE END is bool",
         statement: "CASE 1\n    WHEN 1 THEN TRUE\n    WHEN 2 THEN FALSE\nEND",
         session: { catalog: "pql" },
         assert: { result: TypeCheckSuccess, type: bool }
     },
     {
-        name: "caseWhens/Not folded gives us a nullable without default for query: SELECT CASE breed WHEN 'golden retriever' THEN 'fluffy dog' WHEN 'pitbull' THEN 'short-haired dog' END AS breed_descriptor FROM dogs is bag<row(breed_descriptor string)>",
+        name: "caseWhens/Simple CASE without default, string branches, in a query: SELECT CASE breed WHEN 'golden retriever' THEN 'fluffy dog' WHEN 'pitbull' THEN 'short-haired dog' END AS breed_descriptor FROM dogs is bag<row(breed_descriptor string)>",
         statement: "SELECT\n    CASE breed\n        WHEN 'golden retriever' THEN 'fluffy dog'\n        WHEN 'pitbull' THEN 'short-haired dog'\n    END AS breed_descriptor\nFROM dogs",
         session: { catalog: "pql", path: [ "main" ] },
         assert: {
