@@ -515,6 +515,146 @@
 }
 
 {
+    name: "character string type largest length CHAR(2147483647) in MAP",
+    statement: "a IS MAP<STRING, CHAR(2147483647)>",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length CHARACTER(2147483647)",
+    statement: "CAST(a AS CHARACTER(2147483647))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length CHARACTER(2147483647) in MAP",
+    statement: "a IS MAP<STRING, CHARACTER(2147483647)>",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length VARCHAR(2147483647) in MAP",
+    statement: "a IS MAP<STRING, VARCHAR(2147483647)>",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length CHAR VARYING(2147483647)",
+    statement: "CAST(a AS CHAR VARYING(2147483647))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length CHAR VARYING(2147483647) in MAP",
+    statement: "a IS MAP<STRING, CHAR VARYING(2147483647)>",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length CHARACTER VARYING(2147483647)",
+    statement: "CAST(a AS CHARACTER VARYING(2147483647))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length CHARACTER VARYING(2147483647) in MAP",
+    statement: "a IS MAP<STRING, CHARACTER VARYING(2147483647)>",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length CHAR(2147483647) after IS",
+    statement: "a IS CHAR(2147483647)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length CHAR(2147483647) after IS NOT",
+    statement: "a IS NOT CHAR(2147483647)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length CHARACTER(2147483647) after IS",
+    statement: "a IS CHARACTER(2147483647)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length CHARACTER(2147483647) after IS NOT",
+    statement: "a IS NOT CHARACTER(2147483647)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length VARCHAR(2147483647) after IS",
+    statement: "a IS VARCHAR(2147483647)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length VARCHAR(2147483647) after IS NOT",
+    statement: "a IS NOT VARCHAR(2147483647)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
     name: "character string type length with leading zeros",
     statement: "CAST(a AS VARCHAR(03))",
     assert: [

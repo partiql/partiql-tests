@@ -232,6 +232,16 @@
 }
 
 {
+    name: "character string type CAN_CAST target largest length",
+    statement: "CAN_CAST(a AS CHARACTER VARYING(2147483647))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
     name: "character string type CAN_LOSSLESS_CAST target CHAR",
     statement: "CAN_LOSSLESS_CAST(a AS CHAR)",
     assert: [
@@ -282,6 +292,16 @@
 }
 
 {
+    name: "character string type CAN_LOSSLESS_CAST target largest length",
+    statement: "CAN_LOSSLESS_CAST(a AS CHARACTER VARYING(2147483647))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
     name: "character string type TRY_CAST target CHAR",
     statement: "TRY_CAST(a AS CHAR)",
     assert: [
@@ -324,6 +344,16 @@
 {
     name: "character string type TRY_CAST target MAP",
     statement: "TRY_CAST(a AS MAP<CHAR VARYING(3), VARCHAR>)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type TRY_CAST target largest length",
+    statement: "TRY_CAST(a AS CHARACTER VARYING(2147483647))",
     assert: [
         {
             result: SyntaxSuccess
