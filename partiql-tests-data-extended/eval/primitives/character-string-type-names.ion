@@ -1,0 +1,70 @@
+// CHAR, CHARACTER and VARCHAR as variable names, where a value is expected: the operands of
+// special forms other than the casts, and positional arguments. SQL reserves these words, so
+// this assumes an implementation that reads them as names there.
+
+'character-string-type-names'::[
+  {
+    name:"character string type name as a value, COUNT DISTINCT operand",
+    statement:"SELECT COUNT(DISTINCT char) AS n FROM <<1, 1, 2>> AS char",
+    assert:{
+      result:EvaluationSuccess,
+      evalMode:[
+        EvalModeCoerce,
+        EvalModeError
+      ],
+      output:$bag::[{n: 2}]
+    }
+  },
+  {
+    name:"character string type name as a value, TRIM operand",
+    statement:"TRIM(BOTH FROM varchar)",
+    env:{varchar: "  a  "},
+    assert:{
+      result:EvaluationSuccess,
+      evalMode:[
+        EvalModeCoerce,
+        EvalModeError
+      ],
+      output:"a"
+    }
+  },
+  {
+    name:"character string type name as a value, SUBSTRING operand",
+    statement:"SUBSTRING('abc' FROM char)",
+    env:{char: 2},
+    assert:{
+      result:EvaluationSuccess,
+      evalMode:[
+        EvalModeCoerce,
+        EvalModeError
+      ],
+      output:"bc"
+    }
+  },
+  {
+    name:"character string type name as a value, positional argument of UPPER",
+    statement:"UPPER(varchar)",
+    env:{varchar: "a"},
+    assert:{
+      result:EvaluationSuccess,
+      evalMode:[
+        EvalModeCoerce,
+        EvalModeError
+      ],
+      output:"A"
+    }
+  },
+  {
+    name:"character string type name as a value, positional argument of CHAR_LENGTH",
+    statement:"CHAR_LENGTH(character)",
+    env:{character: "abc"},
+    assert:{
+      result:EvaluationSuccess,
+      evalMode:[
+        EvalModeCoerce,
+        EvalModeError
+      ],
+      output:3
+    }
+  }
+]

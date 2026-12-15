@@ -1,0 +1,373 @@
+// Character string types (CHAR, CHARACTER, VARCHAR, CHAR VARYING, CHARACTER VARYING, each
+// with an optional length, unquoted, any case) as a CAST target, after IS and IS NOT (the
+// one-word spellings), and in MAP<k, v>.
+
+{
+    name: "character string type CAST target CHAR",
+    statement: "CAST(a AS CHAR)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAST target CHAR with length",
+    statement: "CAST(a AS CHAR(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAST target CHARACTER",
+    statement: "CAST(a AS CHARACTER)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAST target CHARACTER with length",
+    statement: "CAST(a AS CHARACTER(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAST target VARCHAR",
+    statement: "CAST(a AS VARCHAR)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAST target VARCHAR with length",
+    statement: "CAST(a AS VARCHAR(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAST target CHAR VARYING",
+    statement: "CAST(a AS CHAR VARYING)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAST target CHAR VARYING with length",
+    statement: "CAST(a AS CHAR VARYING(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAST target CHARACTER VARYING",
+    statement: "CAST(a AS CHARACTER VARYING)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAST target CHARACTER VARYING with length",
+    statement: "CAST(a AS CHARACTER VARYING(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type in lower case",
+    statement: "cast(a as varchar(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type in lower case two words",
+    statement: "cast(a as character varying(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type in mixed case two words",
+    statement: "CAST(a AS Char Varying(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type in mixed case one word",
+    statement: "CAST(a AS VarChar)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type in lower case after IS",
+    statement: "a is char(2)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type in mixed case in MAP",
+    statement: "a IS MAP<Character Varying(3), INT>",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type smallest length VARCHAR(1)",
+    statement: "CAST(a AS VARCHAR(1))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length VARCHAR(2147483647)",
+    statement: "CAST(a AS VARCHAR(2147483647))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type smallest length CHAR(1)",
+    statement: "CAST(a AS CHAR(1))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length CHAR(2147483647)",
+    statement: "CAST(a AS CHAR(2147483647))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type IS CHAR",
+    statement: "a IS CHAR",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type IS CHAR with length",
+    statement: "a IS CHAR(3)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type IS NOT CHAR",
+    statement: "a IS NOT CHAR",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type IS NOT CHAR with length",
+    statement: "a IS NOT CHAR(2)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type IS CHARACTER",
+    statement: "a IS CHARACTER",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type IS CHARACTER with length",
+    statement: "a IS CHARACTER(3)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type IS NOT CHARACTER",
+    statement: "a IS NOT CHARACTER",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type IS NOT CHARACTER with length",
+    statement: "a IS NOT CHARACTER(2)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type IS VARCHAR",
+    statement: "a IS VARCHAR",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type IS VARCHAR with length",
+    statement: "a IS VARCHAR(3)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type IS NOT VARCHAR",
+    statement: "a IS NOT VARCHAR",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type IS NOT VARCHAR with length",
+    statement: "a IS NOT VARCHAR(2)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type MAP key and value",
+    statement: "a IS MAP<VARCHAR(3), CHAR(2)>",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type MAP two word key",
+    statement: "a IS MAP<CHAR VARYING(3), INT>",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type MAP two word value",
+    statement: "a IS MAP<STRING, CHARACTER VARYING(3)>",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type MAP without length",
+    statement: "a IS MAP<VARCHAR, CHARACTER>",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type MAP in CAST",
+    statement: "CAST(a AS MAP<CHAR VARYING(3), INT>)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
