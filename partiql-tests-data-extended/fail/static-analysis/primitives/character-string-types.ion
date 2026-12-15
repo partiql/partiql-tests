@@ -1,6 +1,54 @@
-// An out-of-range character string type length (0, or past 2147483647) as the target of
+// A character string type length that is an expression but no valid length, as the target of
 // CAN_CAST, CAN_LOSSLESS_CAST and TRY_CAST, and as a named argument: it parses and fails in
 // static analysis.
+
+{
+    name: "character string type length negative in CAN_CAST",
+    statement: "CAN_CAST(a AS VARCHAR(-1))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed in CAN_CAST",
+    statement: "CAN_CAST(a AS VARCHAR(+3))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers in CAN_CAST",
+    statement: "CAN_CAST(a AS VARCHAR(3, 4))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer in CAN_CAST",
+    statement: "CAN_CAST(a AS VARCHAR(1.5))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name in CAN_CAST",
+    statement: "CAN_CAST(a AS VARCHAR(a))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent in CAN_CAST",
+    statement: "CAN_CAST(a AS VARCHAR(1e2))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
 
 {
     name: "character string type length zero in CAN_CAST",
@@ -21,6 +69,62 @@
 {
     name: "character string type length past 64 bits in CAN_CAST",
     statement: "CAN_CAST(a AS VARCHAR(99999999999999999999))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative in MAP in CAN_CAST",
+    statement: "CAN_CAST(a AS MAP<VARCHAR(-1), INT>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative in CAN_LOSSLESS_CAST",
+    statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(-1))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed in CAN_LOSSLESS_CAST",
+    statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(+3))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers in CAN_LOSSLESS_CAST",
+    statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(3, 4))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer in CAN_LOSSLESS_CAST",
+    statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(1.5))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name in CAN_LOSSLESS_CAST",
+    statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(a))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent in CAN_LOSSLESS_CAST",
+    statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(1e2))",
     assert: {
         result: StaticAnalysisFail
     },
@@ -51,6 +155,62 @@
 }
 
 {
+    name: "character string type length negative in MAP in CAN_LOSSLESS_CAST",
+    statement: "CAN_LOSSLESS_CAST(a AS MAP<VARCHAR(-1), INT>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative in TRY_CAST",
+    statement: "TRY_CAST(a AS VARCHAR(-1))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed in TRY_CAST",
+    statement: "TRY_CAST(a AS VARCHAR(+3))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers in TRY_CAST",
+    statement: "TRY_CAST(a AS VARCHAR(3, 4))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer in TRY_CAST",
+    statement: "TRY_CAST(a AS VARCHAR(1.5))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name in TRY_CAST",
+    statement: "TRY_CAST(a AS VARCHAR(a))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent in TRY_CAST",
+    statement: "TRY_CAST(a AS VARCHAR(1e2))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
     name: "character string type length zero in TRY_CAST",
     statement: "TRY_CAST(a AS VARCHAR(0))",
     assert: {
@@ -75,8 +235,128 @@
 }
 
 {
+    name: "character string type length negative in MAP in TRY_CAST",
+    statement: "TRY_CAST(a AS MAP<VARCHAR(-1), INT>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative in named argument CHAR",
+    statement: "f(t: CHAR(-1))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed in named argument CHAR",
+    statement: "f(t: CHAR(+3))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers in named argument CHAR",
+    statement: "f(t: CHAR(3, 4))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer in named argument CHAR",
+    statement: "f(t: CHAR(1.5))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name in named argument CHAR",
+    statement: "f(t: CHAR(a))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent in named argument CHAR",
+    statement: "f(t: CHAR(1e2))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
     name: "character string type length zero in named argument CHAR",
     statement: "f(t: CHAR(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest in named argument CHAR",
+    statement: "f(t: CHAR(2147483648))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits in named argument CHAR",
+    statement: "f(t: CHAR(99999999999999999999))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative in named argument CHARACTER",
+    statement: "f(t: CHARACTER(-1))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed in named argument CHARACTER",
+    statement: "f(t: CHARACTER(+3))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers in named argument CHARACTER",
+    statement: "f(t: CHARACTER(3, 4))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer in named argument CHARACTER",
+    statement: "f(t: CHARACTER(1.5))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name in named argument CHARACTER",
+    statement: "f(t: CHARACTER(a))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent in named argument CHARACTER",
+    statement: "f(t: CHARACTER(1e2))",
     assert: {
         result: StaticAnalysisFail
     },
@@ -91,8 +371,136 @@
 }
 
 {
+    name: "character string type length past the largest in named argument CHARACTER",
+    statement: "f(t: CHARACTER(2147483648))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits in named argument CHARACTER",
+    statement: "f(t: CHARACTER(99999999999999999999))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative in named argument VARCHAR",
+    statement: "f(t: VARCHAR(-1))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed in named argument VARCHAR",
+    statement: "f(t: VARCHAR(+3))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers in named argument VARCHAR",
+    statement: "f(t: VARCHAR(3, 4))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer in named argument VARCHAR",
+    statement: "f(t: VARCHAR(1.5))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name in named argument VARCHAR",
+    statement: "f(t: VARCHAR(a))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent in named argument VARCHAR",
+    statement: "f(t: VARCHAR(1e2))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
     name: "character string type length zero in named argument VARCHAR",
     statement: "f(t: VARCHAR(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest in named argument VARCHAR",
+    statement: "f(t: VARCHAR(2147483648))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits in named argument VARCHAR",
+    statement: "f(t: VARCHAR(99999999999999999999))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative in named argument CHAR VARYING",
+    statement: "f(t: CHAR VARYING(-1))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed in named argument CHAR VARYING",
+    statement: "f(t: CHAR VARYING(+3))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers in named argument CHAR VARYING",
+    statement: "f(t: CHAR VARYING(3, 4))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer in named argument CHAR VARYING",
+    statement: "f(t: CHAR VARYING(1.5))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name in named argument CHAR VARYING",
+    statement: "f(t: CHAR VARYING(a))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent in named argument CHAR VARYING",
+    statement: "f(t: CHAR VARYING(1e2))",
     assert: {
         result: StaticAnalysisFail
     },
@@ -107,8 +515,88 @@
 }
 
 {
+    name: "character string type length past the largest in named argument CHAR VARYING",
+    statement: "f(t: CHAR VARYING(2147483648))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits in named argument CHAR VARYING",
+    statement: "f(t: CHAR VARYING(99999999999999999999))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative in named argument CHARACTER VARYING",
+    statement: "f(t: CHARACTER VARYING(-1))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed in named argument CHARACTER VARYING",
+    statement: "f(t: CHARACTER VARYING(+3))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers in named argument CHARACTER VARYING",
+    statement: "f(t: CHARACTER VARYING(3, 4))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer in named argument CHARACTER VARYING",
+    statement: "f(t: CHARACTER VARYING(1.5))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name in named argument CHARACTER VARYING",
+    statement: "f(t: CHARACTER VARYING(a))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent in named argument CHARACTER VARYING",
+    statement: "f(t: CHARACTER VARYING(1e2))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
     name: "character string type length zero in named argument CHARACTER VARYING",
     statement: "f(t: CHARACTER VARYING(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest in named argument CHARACTER VARYING",
+    statement: "f(t: CHARACTER VARYING(2147483648))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits in named argument CHARACTER VARYING",
+    statement: "f(t: CHARACTER VARYING(99999999999999999999))",
     assert: {
         result: StaticAnalysisFail
     },
