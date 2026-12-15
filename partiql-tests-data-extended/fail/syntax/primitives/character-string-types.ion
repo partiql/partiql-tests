@@ -2,24 +2,8 @@
 // TRY_CAST, and as a named argument (where VARCHAR(-1) would otherwise be a call).
 
 {
-    name: "character string type length zero in CAN_CAST",
-    statement: "CAN_CAST(a AS VARCHAR(0))",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
     name: "character string type length negative in CAN_CAST",
     statement: "CAN_CAST(a AS VARCHAR(-1))",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
-    name: "character string type length past the largest in CAN_CAST",
-    statement: "CAN_CAST(a AS VARCHAR(2147483648))",
     assert: {
         result: SyntaxFail
     },
@@ -58,24 +42,8 @@
 }
 
 {
-    name: "character string type length zero in CAN_LOSSLESS_CAST",
-    statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(0))",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
     name: "character string type length negative in CAN_LOSSLESS_CAST",
     statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(-1))",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
-    name: "character string type length past the largest in CAN_LOSSLESS_CAST",
-    statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(2147483648))",
     assert: {
         result: SyntaxFail
     },
@@ -114,24 +82,8 @@
 }
 
 {
-    name: "character string type length zero in TRY_CAST",
-    statement: "TRY_CAST(a AS VARCHAR(0))",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
     name: "character string type length negative in TRY_CAST",
     statement: "TRY_CAST(a AS VARCHAR(-1))",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
-    name: "character string type length past the largest in TRY_CAST",
-    statement: "TRY_CAST(a AS VARCHAR(2147483648))",
     assert: {
         result: SyntaxFail
     },

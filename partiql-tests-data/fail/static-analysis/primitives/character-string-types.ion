@@ -1,0 +1,291 @@
+// A character string type length that is a well-formed unsigned integer but out of range
+// (0, or past 2147483647) parses and fails in static analysis, in each position that takes
+// a type.
+
+{
+    name: "character string type length zero in CAST",
+    statement: "CAST(a AS VARCHAR(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest in CAST",
+    statement: "CAST(a AS VARCHAR(2147483648))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits in CAST",
+    statement: "CAST(a AS VARCHAR(99999999999999999999))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero in IS",
+    statement: "a IS VARCHAR(0)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest in IS",
+    statement: "a IS VARCHAR(2147483648)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits in IS",
+    statement: "a IS VARCHAR(99999999999999999999)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero in IS NOT",
+    statement: "a IS NOT VARCHAR(0)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest in IS NOT",
+    statement: "a IS NOT VARCHAR(2147483648)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits in IS NOT",
+    statement: "a IS NOT VARCHAR(99999999999999999999)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero in MAP key",
+    statement: "a IS MAP<VARCHAR(0), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest in MAP key",
+    statement: "a IS MAP<VARCHAR(2147483648), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits in MAP key",
+    statement: "a IS MAP<VARCHAR(99999999999999999999), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero in MAP value",
+    statement: "CAST(a AS MAP<STRING, VARCHAR(0)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest in MAP value",
+    statement: "CAST(a AS MAP<STRING, VARCHAR(2147483648)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits in MAP value",
+    statement: "CAST(a AS MAP<STRING, VARCHAR(99999999999999999999)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHAR",
+    statement: "CAST(a AS CHAR(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHAR",
+    statement: "CAST(a AS CHAR(2147483648))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHAR",
+    statement: "CAST(a AS CHAR(99999999999999999999))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHAR in MAP",
+    statement: "a IS MAP<CHAR(0), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHARACTER",
+    statement: "CAST(a AS CHARACTER(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHARACTER",
+    statement: "CAST(a AS CHARACTER(2147483648))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHARACTER",
+    statement: "CAST(a AS CHARACTER(99999999999999999999))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHARACTER in MAP",
+    statement: "a IS MAP<CHARACTER(0), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHAR VARYING",
+    statement: "CAST(a AS CHAR VARYING(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHAR VARYING",
+    statement: "CAST(a AS CHAR VARYING(2147483648))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHAR VARYING",
+    statement: "CAST(a AS CHAR VARYING(99999999999999999999))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHAR VARYING in MAP",
+    statement: "a IS MAP<CHAR VARYING(0), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHARACTER VARYING",
+    statement: "CAST(a AS CHARACTER VARYING(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHARACTER VARYING",
+    statement: "CAST(a AS CHARACTER VARYING(2147483648))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHARACTER VARYING",
+    statement: "CAST(a AS CHARACTER VARYING(99999999999999999999))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHARACTER VARYING in MAP",
+    statement: "a IS MAP<CHARACTER VARYING(0), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHAR after IS",
+    statement: "a IS CHAR(0)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHAR after IS NOT",
+    statement: "a IS NOT CHAR(2147483648)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHARACTER after IS",
+    statement: "a IS CHARACTER(0)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHARACTER after IS NOT",
+    statement: "a IS NOT CHARACTER(2147483648)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero in lower case",
+    statement: "cast(a as character varying(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}

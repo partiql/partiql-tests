@@ -1,25 +1,9 @@
-// A character string type length must be one unsigned integer (digits only, so no sign) from
-// 1 to 2147483647, in each position that takes a type.
-
-{
-    name: "character string type length zero in CAST",
-    statement: "CAST(a AS VARCHAR(0))",
-    assert: {
-        result: SyntaxFail
-    },
-}
+// A character string type length must be one unsigned integer (digits only, so no sign), in
+// each position that takes a type; one out of range is a static-analysis failure instead.
 
 {
     name: "character string type length negative in CAST",
     statement: "CAST(a AS VARCHAR(-1))",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
-    name: "character string type length past the largest in CAST",
-    statement: "CAST(a AS VARCHAR(2147483648))",
     assert: {
         result: SyntaxFail
     },
@@ -58,24 +42,8 @@
 }
 
 {
-    name: "character string type length zero in IS",
-    statement: "a IS VARCHAR(0)",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
     name: "character string type length negative in IS",
     statement: "a IS VARCHAR(-1)",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
-    name: "character string type length past the largest in IS",
-    statement: "a IS VARCHAR(2147483648)",
     assert: {
         result: SyntaxFail
     },
@@ -114,24 +82,8 @@
 }
 
 {
-    name: "character string type length zero in IS NOT",
-    statement: "a IS NOT VARCHAR(0)",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
     name: "character string type length negative in IS NOT",
     statement: "a IS NOT VARCHAR(-1)",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
-    name: "character string type length past the largest in IS NOT",
-    statement: "a IS NOT VARCHAR(2147483648)",
     assert: {
         result: SyntaxFail
     },
@@ -170,24 +122,8 @@
 }
 
 {
-    name: "character string type length zero in MAP key",
-    statement: "a IS MAP<VARCHAR(0), INT>",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
     name: "character string type length negative in MAP key",
     statement: "a IS MAP<VARCHAR(-1), INT>",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
-    name: "character string type length past the largest in MAP key",
-    statement: "a IS MAP<VARCHAR(2147483648), INT>",
     assert: {
         result: SyntaxFail
     },
@@ -226,24 +162,8 @@
 }
 
 {
-    name: "character string type length zero in MAP value",
-    statement: "CAST(a AS MAP<STRING, VARCHAR(0)>)",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
     name: "character string type length negative in MAP value",
     statement: "CAST(a AS MAP<STRING, VARCHAR(-1)>)",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
-    name: "character string type length past the largest in MAP value",
-    statement: "CAST(a AS MAP<STRING, VARCHAR(2147483648)>)",
     assert: {
         result: SyntaxFail
     },
@@ -276,70 +196,6 @@
 {
     name: "character string type length an exponent in MAP value",
     statement: "CAST(a AS MAP<STRING, VARCHAR(1e2)>)",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
-    name: "character string type length zero CHAR",
-    statement: "CAST(a AS CHAR(0))",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
-    name: "character string type length past the largest CHAR",
-    statement: "CAST(a AS CHAR(2147483648))",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
-    name: "character string type length zero CHARACTER",
-    statement: "CAST(a AS CHARACTER(0))",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
-    name: "character string type length past the largest CHARACTER",
-    statement: "CAST(a AS CHARACTER(2147483648))",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
-    name: "character string type length zero CHAR VARYING",
-    statement: "CAST(a AS CHAR VARYING(0))",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
-    name: "character string type length past the largest CHAR VARYING",
-    statement: "CAST(a AS CHAR VARYING(2147483648))",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
-    name: "character string type length zero CHARACTER VARYING",
-    statement: "CAST(a AS CHARACTER VARYING(0))",
-    assert: {
-        result: SyntaxFail
-    },
-}
-
-{
-    name: "character string type length past the largest CHARACTER VARYING",
-    statement: "CAST(a AS CHARACTER VARYING(2147483648))",
     assert: {
         result: SyntaxFail
     },

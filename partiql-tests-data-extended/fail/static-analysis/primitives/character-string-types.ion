@@ -1,0 +1,115 @@
+// An out-of-range character string type length (0, or past 2147483647) as the target of
+// CAN_CAST, CAN_LOSSLESS_CAST and TRY_CAST, and as a named argument: it parses and fails in
+// static analysis.
+
+{
+    name: "character string type length zero in CAN_CAST",
+    statement: "CAN_CAST(a AS VARCHAR(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest in CAN_CAST",
+    statement: "CAN_CAST(a AS VARCHAR(2147483648))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits in CAN_CAST",
+    statement: "CAN_CAST(a AS VARCHAR(99999999999999999999))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero in CAN_LOSSLESS_CAST",
+    statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest in CAN_LOSSLESS_CAST",
+    statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(2147483648))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits in CAN_LOSSLESS_CAST",
+    statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(99999999999999999999))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero in TRY_CAST",
+    statement: "TRY_CAST(a AS VARCHAR(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest in TRY_CAST",
+    statement: "TRY_CAST(a AS VARCHAR(2147483648))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits in TRY_CAST",
+    statement: "TRY_CAST(a AS VARCHAR(99999999999999999999))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero in named argument CHAR",
+    statement: "f(t: CHAR(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero in named argument CHARACTER",
+    statement: "f(t: CHARACTER(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero in named argument VARCHAR",
+    statement: "f(t: VARCHAR(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero in named argument CHAR VARYING",
+    statement: "f(t: CHAR VARYING(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero in named argument CHARACTER VARYING",
+    statement: "f(t: CHARACTER VARYING(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
