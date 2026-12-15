@@ -42,6 +42,22 @@
 }
 
 {
+    name: "character string type length a name in CAN_CAST",
+    statement: "CAN_CAST(a AS VARCHAR(a))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length an exponent in CAN_CAST",
+    statement: "CAN_CAST(a AS VARCHAR(1e2))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
     name: "character string type length zero in CAN_LOSSLESS_CAST",
     statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(0))",
     assert: {
@@ -76,6 +92,22 @@
 {
     name: "character string type length not an integer in CAN_LOSSLESS_CAST",
     statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(1.5))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length a name in CAN_LOSSLESS_CAST",
+    statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(a))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length an exponent in CAN_LOSSLESS_CAST",
+    statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(1e2))",
     assert: {
         result: SyntaxFail
     },
@@ -122,6 +154,22 @@
 }
 
 {
+    name: "character string type length a name in TRY_CAST",
+    statement: "TRY_CAST(a AS VARCHAR(a))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length an exponent in TRY_CAST",
+    statement: "TRY_CAST(a AS VARCHAR(1e2))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
     name: "character string type length negative in MAP in CAN_CAST",
     statement: "CAN_CAST(a AS MAP<VARCHAR(-1), INT>)",
     assert: {
@@ -154,8 +202,72 @@
 }
 
 {
+    name: "character string type length two numbers in named argument CHAR",
+    statement: "f(t: CHAR(3, 4))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length not an integer in named argument CHAR",
+    statement: "f(t: CHAR(1.5))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length a name in named argument CHAR",
+    statement: "f(t: CHAR(a))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length an exponent in named argument CHAR",
+    statement: "f(t: CHAR(1e2))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
     name: "character string type length negative in named argument CHARACTER",
     statement: "f(t: CHARACTER(-1))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length two numbers in named argument CHARACTER",
+    statement: "f(t: CHARACTER(3, 4))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length not an integer in named argument CHARACTER",
+    statement: "f(t: CHARACTER(1.5))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length a name in named argument CHARACTER",
+    statement: "f(t: CHARACTER(a))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length an exponent in named argument CHARACTER",
+    statement: "f(t: CHARACTER(1e2))",
     assert: {
         result: SyntaxFail
     },
@@ -170,6 +282,38 @@
 }
 
 {
+    name: "character string type length two numbers in named argument VARCHAR",
+    statement: "f(t: VARCHAR(3, 4))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length not an integer in named argument VARCHAR",
+    statement: "f(t: VARCHAR(1.5))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length a name in named argument VARCHAR",
+    statement: "f(t: VARCHAR(a))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length an exponent in named argument VARCHAR",
+    statement: "f(t: VARCHAR(1e2))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
     name: "character string type length negative in named argument CHAR VARYING",
     statement: "f(t: CHAR VARYING(-1))",
     assert: {
@@ -178,8 +322,72 @@
 }
 
 {
+    name: "character string type length two numbers in named argument CHAR VARYING",
+    statement: "f(t: CHAR VARYING(3, 4))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length not an integer in named argument CHAR VARYING",
+    statement: "f(t: CHAR VARYING(1.5))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length a name in named argument CHAR VARYING",
+    statement: "f(t: CHAR VARYING(a))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length an exponent in named argument CHAR VARYING",
+    statement: "f(t: CHAR VARYING(1e2))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
     name: "character string type length negative in named argument CHARACTER VARYING",
     statement: "f(t: CHARACTER VARYING(-1))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length two numbers in named argument CHARACTER VARYING",
+    statement: "f(t: CHARACTER VARYING(3, 4))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length not an integer in named argument CHARACTER VARYING",
+    statement: "f(t: CHARACTER VARYING(1.5))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length a name in named argument CHARACTER VARYING",
+    statement: "f(t: CHARACTER VARYING(a))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length an exponent in named argument CHARACTER VARYING",
+    statement: "f(t: CHARACTER VARYING(1e2))",
     assert: {
         result: SyntaxFail
     },
