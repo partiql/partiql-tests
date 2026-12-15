@@ -5,14 +5,15 @@
 'character-string-type-names'::[
   {
     name:"character string type name as a value, COUNT DISTINCT operand",
-    statement:"SELECT COUNT(DISTINCT char) AS n FROM <<1, 1, 2>> AS char",
+    statement:"SELECT COUNT(DISTINCT char) AS n FROM <<1, 2, 3>> AS x",
+    env:{char: 1},
     assert:{
       result:EvaluationSuccess,
       evalMode:[
         EvalModeCoerce,
         EvalModeError
       ],
-      output:$bag::[{n: 2}]
+      output:$bag::[{n: 1}]
     }
   },
   {

@@ -1,152 +1,186 @@
 // A bad character string type length as the target of CAN_CAST, CAN_LOSSLESS_CAST and
-// TRY_CAST.
+// TRY_CAST, and as a named argument (where VARCHAR(-1) would otherwise be a call).
 
 {
     name: "character string type length zero in CAN_CAST",
     statement: "CAN_CAST(a AS VARCHAR(0))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length negative in CAN_CAST",
     statement: "CAN_CAST(a AS VARCHAR(-1))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length past the largest in CAN_CAST",
     statement: "CAN_CAST(a AS VARCHAR(2147483648))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length two numbers in CAN_CAST",
     statement: "CAN_CAST(a AS VARCHAR(3, 4))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length not an integer in CAN_CAST",
     statement: "CAN_CAST(a AS VARCHAR(1.5))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length zero in CAN_LOSSLESS_CAST",
     statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(0))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length negative in CAN_LOSSLESS_CAST",
     statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(-1))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length past the largest in CAN_LOSSLESS_CAST",
     statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(2147483648))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length two numbers in CAN_LOSSLESS_CAST",
     statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(3, 4))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length not an integer in CAN_LOSSLESS_CAST",
     statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(1.5))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length zero in TRY_CAST",
     statement: "TRY_CAST(a AS VARCHAR(0))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length negative in TRY_CAST",
     statement: "TRY_CAST(a AS VARCHAR(-1))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length past the largest in TRY_CAST",
     statement: "TRY_CAST(a AS VARCHAR(2147483648))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length two numbers in TRY_CAST",
     statement: "TRY_CAST(a AS VARCHAR(3, 4))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length not an integer in TRY_CAST",
     statement: "TRY_CAST(a AS VARCHAR(1.5))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative in MAP in CAN_CAST",
+    statement: "CAN_CAST(a AS MAP<VARCHAR(-1), INT>)",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative in MAP in CAN_LOSSLESS_CAST",
+    statement: "CAN_LOSSLESS_CAST(a AS MAP<VARCHAR(-1), INT>)",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative in MAP in TRY_CAST",
+    statement: "TRY_CAST(a AS MAP<VARCHAR(-1), INT>)",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative in named argument CHAR",
+    statement: "f(t: CHAR(-1))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative in named argument CHARACTER",
+    statement: "f(t: CHARACTER(-1))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative in named argument VARCHAR",
+    statement: "f(t: VARCHAR(-1))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative in named argument CHAR VARYING",
+    statement: "f(t: CHAR VARYING(-1))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative in named argument CHARACTER VARYING",
+    statement: "f(t: CHARACTER VARYING(-1))",
+    assert: {
+        result: SyntaxFail
+    },
 }

@@ -1,332 +1,578 @@
-// A character string type length must be one integer from 1 to 2147483647, in each
-// position that takes a type.
+// A character string type length must be one unsigned integer (digits only, so no sign) from
+// 1 to 2147483647, in each position that takes a type.
 
 {
     name: "character string type length zero in CAST",
     statement: "CAST(a AS VARCHAR(0))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length negative in CAST",
     statement: "CAST(a AS VARCHAR(-1))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length past the largest in CAST",
     statement: "CAST(a AS VARCHAR(2147483648))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length two numbers in CAST",
     statement: "CAST(a AS VARCHAR(3, 4))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length not an integer in CAST",
     statement: "CAST(a AS VARCHAR(1.5))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length zero in IS",
     statement: "a IS VARCHAR(0)",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length negative in IS",
     statement: "a IS VARCHAR(-1)",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length past the largest in IS",
     statement: "a IS VARCHAR(2147483648)",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length two numbers in IS",
     statement: "a IS VARCHAR(3, 4)",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length not an integer in IS",
     statement: "a IS VARCHAR(1.5)",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length zero in IS NOT",
     statement: "a IS NOT VARCHAR(0)",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length negative in IS NOT",
     statement: "a IS NOT VARCHAR(-1)",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length past the largest in IS NOT",
     statement: "a IS NOT VARCHAR(2147483648)",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length two numbers in IS NOT",
     statement: "a IS NOT VARCHAR(3, 4)",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length not an integer in IS NOT",
     statement: "a IS NOT VARCHAR(1.5)",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length zero in MAP key",
     statement: "a IS MAP<VARCHAR(0), INT>",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length negative in MAP key",
     statement: "a IS MAP<VARCHAR(-1), INT>",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length past the largest in MAP key",
     statement: "a IS MAP<VARCHAR(2147483648), INT>",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length two numbers in MAP key",
     statement: "a IS MAP<VARCHAR(3, 4), INT>",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length not an integer in MAP key",
     statement: "a IS MAP<VARCHAR(1.5), INT>",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length zero in MAP value",
     statement: "CAST(a AS MAP<STRING, VARCHAR(0)>)",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length negative in MAP value",
     statement: "CAST(a AS MAP<STRING, VARCHAR(-1)>)",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length past the largest in MAP value",
     statement: "CAST(a AS MAP<STRING, VARCHAR(2147483648)>)",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length two numbers in MAP value",
     statement: "CAST(a AS MAP<STRING, VARCHAR(3, 4)>)",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length not an integer in MAP value",
     statement: "CAST(a AS MAP<STRING, VARCHAR(1.5)>)",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length zero CHAR",
     statement: "CAST(a AS CHAR(0))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length past the largest CHAR",
     statement: "CAST(a AS CHAR(2147483648))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length zero CHARACTER",
     statement: "CAST(a AS CHARACTER(0))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length past the largest CHARACTER",
     statement: "CAST(a AS CHARACTER(2147483648))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length zero CHAR VARYING",
     statement: "CAST(a AS CHAR VARYING(0))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length past the largest CHAR VARYING",
     statement: "CAST(a AS CHAR VARYING(2147483648))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length zero CHARACTER VARYING",
     statement: "CAST(a AS CHARACTER VARYING(0))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
 }
 
 {
     name: "character string type length past the largest CHARACTER VARYING",
     statement: "CAST(a AS CHARACTER VARYING(2147483648))",
-    assert: [
-        {
-            result: SyntaxFail
-        },
-    ]
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative CHAR",
+    statement: "CAST(a AS CHAR(-1))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative CHAR in MAP",
+    statement: "a IS MAP<CHAR(-1), INT>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHAR",
+    statement: "CAST(a AS CHAR())",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type signed length CHAR",
+    statement: "CAST(a AS CHAR(+3))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHAR in MAP",
+    statement: "a IS MAP<CHAR(), INT>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type signed length CHAR in MAP",
+    statement: "a IS MAP<CHAR(+3), INT>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative CHARACTER",
+    statement: "CAST(a AS CHARACTER(-1))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative CHARACTER in MAP",
+    statement: "a IS MAP<CHARACTER(-1), INT>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHARACTER",
+    statement: "CAST(a AS CHARACTER())",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type signed length CHARACTER",
+    statement: "CAST(a AS CHARACTER(+3))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHARACTER in MAP",
+    statement: "a IS MAP<CHARACTER(), INT>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type signed length CHARACTER in MAP",
+    statement: "a IS MAP<CHARACTER(+3), INT>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length VARCHAR",
+    statement: "CAST(a AS VARCHAR())",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type signed length VARCHAR",
+    statement: "CAST(a AS VARCHAR(+3))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length VARCHAR in MAP",
+    statement: "a IS MAP<VARCHAR(), INT>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type signed length VARCHAR in MAP",
+    statement: "a IS MAP<VARCHAR(+3), INT>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative CHAR VARYING",
+    statement: "CAST(a AS CHAR VARYING(-1))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative CHAR VARYING in MAP",
+    statement: "a IS MAP<CHAR VARYING(-1), INT>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHAR VARYING",
+    statement: "CAST(a AS CHAR VARYING())",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type signed length CHAR VARYING",
+    statement: "CAST(a AS CHAR VARYING(+3))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHAR VARYING in MAP",
+    statement: "a IS MAP<CHAR VARYING(), INT>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type signed length CHAR VARYING in MAP",
+    statement: "a IS MAP<CHAR VARYING(+3), INT>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative CHARACTER VARYING",
+    statement: "CAST(a AS CHARACTER VARYING(-1))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative CHARACTER VARYING in MAP",
+    statement: "a IS MAP<CHARACTER VARYING(-1), INT>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHARACTER VARYING",
+    statement: "CAST(a AS CHARACTER VARYING())",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type signed length CHARACTER VARYING",
+    statement: "CAST(a AS CHARACTER VARYING(+3))",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHARACTER VARYING in MAP",
+    statement: "a IS MAP<CHARACTER VARYING(), INT>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type signed length CHARACTER VARYING in MAP",
+    statement: "a IS MAP<CHARACTER VARYING(+3), INT>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative CHAR after IS",
+    statement: "a IS CHAR(-1)",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative CHAR after IS NOT",
+    statement: "a IS NOT CHAR(-1)",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHAR after IS",
+    statement: "a IS CHAR()",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type signed length CHAR after IS NOT",
+    statement: "a IS NOT CHAR(+3)",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative CHARACTER after IS",
+    statement: "a IS CHARACTER(-1)",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative CHARACTER after IS NOT",
+    statement: "a IS NOT CHARACTER(-1)",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHARACTER after IS",
+    statement: "a IS CHARACTER()",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type signed length CHARACTER after IS NOT",
+    statement: "a IS NOT CHARACTER(+3)",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length VARCHAR after IS",
+    statement: "a IS VARCHAR()",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type signed length VARCHAR after IS NOT",
+    statement: "a IS NOT VARCHAR(+3)",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type length negative in lower case",
+    statement: "cast(a as character varying(-1))",
+    assert: {
+        result: SyntaxFail
+    },
 }
