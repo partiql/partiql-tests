@@ -9,6 +9,10 @@
 // the default match mode is implementation-defined (§10.4 SR 10).
 
 envs::{
+    // How a $graph value maps to an SQL/PGQ property graph in these cases: an element's
+    // properties are the fields of its struct `payload`; an element with no `payload` has no
+    // properties; a field whose value is Ion `null` is a property whose value is NULL; an element
+    // with no `labels` has no labels.
     // alice --k1:Knows--> bob --k2:Knows--> carol
     // alice ---f1:Friend--- carol           (undirected)
     // alice --l1:LivesIn--> sea
@@ -31,6 +35,10 @@ envs::{
             { id: v1, ends: (bob -> sea) },
         ]
     },
+    // How a $graph value maps to an SQL/PGQ property graph in these cases: an element's
+    // properties are the fields of its struct `payload`; an element with no `payload` has no
+    // properties; a field whose value is Ion `null` is a property whose value is NULL; an element
+    // with no `labels` has no labels.
     // Two nodes and one edge of each kind:
     // a --ab--> b        (directed)
     // b ---ba--- a       (undirected)

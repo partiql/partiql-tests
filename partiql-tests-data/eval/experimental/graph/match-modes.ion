@@ -7,6 +7,10 @@
 // The default match mode is implementation-defined (§10.4 SR 10), so every case names one.
 
 envs::{
+    // How a $graph value maps to an SQL/PGQ property graph in these cases: an element's
+    // properties are the fields of its struct `payload`; an element with no `payload` has no
+    // properties; a field whose value is Ion `null` is a property whose value is NULL; an element
+    // with no `labels` has no labels.
     // alice --k1:Knows--> bob --k2:Knows--> carol
     // alice ---f1:Friend--- carol           (undirected)
     // alice --l1:LivesIn--> sea
@@ -29,6 +33,10 @@ envs::{
             { id: v1, ends: (bob -> sea) },
         ]
     },
+    // How a $graph value maps to an SQL/PGQ property graph in these cases: an element's
+    // properties are the fields of its struct `payload`; an element with no `payload` has no
+    // properties; a field whose value is Ion `null` is a property whose value is NULL; an element
+    // with no `labels` has no labels.
     // Two nodes and one edge of each kind:
     // a --ab--> b        (directed)
     // b ---ba--- a       (undirected)
@@ -229,6 +237,17 @@ match_modes::[
     {
         name: "Match mode spelled DIFFERENT RELATIONSHIP (§10.4 Format, G002)",
         statement: '''SELECT COUNT(*) AS n FROM GRAPH_TABLE (people MATCH DIFFERENT RELATIONSHIP () -[e:Knows]-> (), () -[e]-> () COLUMNS (1 AS k)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { n: 0 },
+            ]
+        }
+    },
+    {
+        name: "Match mode spelled DIFFERENT RELATIONSHIP BINDINGS (§10.4 Format, G002)",
+        statement: '''SELECT COUNT(*) AS n FROM GRAPH_TABLE (people MATCH DIFFERENT RELATIONSHIP BINDINGS () -[e:Knows]-> (), () -[e]-> () COLUMNS (1 AS k)) AS r''',
         assert: {
             evalMode: [EvalModeCoerce, EvalModeError],
             result: EvaluationSuccess,

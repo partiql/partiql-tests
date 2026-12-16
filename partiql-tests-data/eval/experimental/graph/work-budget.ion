@@ -1,10 +1,12 @@
-// A limit on the work of one graph match. SQL/PGQ (ISO/IEC 9075-16:2023) defines no such limit:
-// by §10.4 GR 6 the query below has 10^6 matches, the cross product of six path patterns over
-// ten nodes. These cases are for an implementation that bounds the work of a graph match, so that
-// a pattern with far more matches than the graph has elements cannot run without end. They expect
-// such an implementation to stop the query with an error in both evaluation modes, as a partial
-// result would be wrong, when its limit is below the 6 * 10^6 row extensions this query needs. An
-// implementation with no such limit returns << { 'n': 1000000 } >> and should skip these cases.
+// A limit on the work of one graph match. SQL/PGQ (ISO/IEC 9075-16:2023) defines no such limit.
+// This suite fixes one on purpose, so that a pattern with far more matches than the graph has
+// elements cannot run without end: an implementation stops a graph match that produces more than
+// 1,000,000 bindings, where a binding is one match, or partial match, of a path pattern or of a
+// join of path patterns. It stops the query with an error, in both evaluation modes. It never
+// returns a partial result, which would be wrong.
+//
+// The case below has 10^7 matches (§10.4 GR 6), the cross product of seven path patterns over ten
+// nodes, ten times the limit.
 
 envs::{
     // Ten nodes and no edges.
@@ -19,9 +21,9 @@ envs::{
 
 work_budget::[
     {
-        name: "Work limit of a graph match stops a GRAPH_TABLE cross product of six path patterns (implementation limit, §10.4 GR 6, G000)",
+        name: "Work limit of a graph match stops a GRAPH_TABLE cross product of seven path patterns (suite limit, §10.4 GR 6, G000)",
         statement: '''SELECT COUNT(*) AS n
-                      FROM GRAPH_TABLE (ten MATCH (a), (b), (c), (d), (e), (f) COLUMNS (1 AS k)) AS r''',
+                      FROM GRAPH_TABLE (ten MATCH (a), (b), (c), (d), (e), (f), (h) COLUMNS (1 AS k)) AS r''',
         assert: {
             evalMode: [EvalModeCoerce, EvalModeError],
             result: EvaluationFail

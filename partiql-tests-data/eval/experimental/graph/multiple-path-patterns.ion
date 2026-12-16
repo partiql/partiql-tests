@@ -7,6 +7,10 @@
 // the default match mode is implementation-defined (§10.4 SR 10).
 
 envs::{
+    // How a $graph value maps to an SQL/PGQ property graph in these cases: an element's
+    // properties are the fields of its struct `payload`; an element with no `payload` has no
+    // properties; a field whose value is Ion `null` is a property whose value is NULL; an element
+    // with no `labels` has no labels.
     // alice --k1:Knows--> bob --k2:Knows--> carol
     // alice ---f1:Friend--- carol           (undirected)
     // alice --l1:LivesIn--> sea
@@ -128,7 +132,7 @@ multiple_path_patterns::[
         }
     },
     {
-        name: "Two path patterns joined on a shared edge variable (§10.4 GR 7, G000, G001, G003)",
+        name: "Two path patterns joined on a shared edge variable bind the same end nodes (§10.4 GR 7, G000)",
         statement: '''SELECT * FROM GRAPH_TABLE (people MATCH REPEATABLE ELEMENTS (a) -[e:Knows]-> (b), (c) -[e]-> (d)
                                         COLUMNS (a.name AS a, b.name AS b, c.name AS c, d.name AS d)) AS r''',
         assert: {
