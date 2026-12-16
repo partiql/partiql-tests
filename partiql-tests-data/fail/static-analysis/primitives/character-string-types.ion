@@ -1884,7 +1884,7 @@
 
 {
     name: "character string type length a name in lower case",
-    statement: "cast(5 as varchar(a))",
+    statement: "cast(5 as character varying(a))",
     assert: {
         result: StaticAnalysisFail
     },
