@@ -1,6 +1,6 @@
 // CHAR, CHARACTER and VARCHAR as variable names, where a value is expected: the operands of
 // special forms other than the casts, and positional arguments. SQL reserves these words, so
-// this assumes an implementation that reads them as names there.
+// this is an extension that reads them as names there; see this suite's README.
 
 'character-string-type-names'::[
   {

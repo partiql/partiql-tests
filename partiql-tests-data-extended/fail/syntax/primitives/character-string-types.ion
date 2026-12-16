@@ -1,6 +1,7 @@
 // An empty character string type length as the target of CAN_CAST, CAN_LOSSLESS_CAST and
 // TRY_CAST, and as a named argument, where only a type reading rejects it (as a call,
-// VARCHAR() parses).
+// VARCHAR() parses). These forms are extensions; see this suite's README for the rule that
+// reads a named argument's value as a type.
 
 {
     name: "character string type empty length in CAN_CAST",

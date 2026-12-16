@@ -1,5 +1,6 @@
 // Character string types as the target of CAN_CAST, CAN_LOSSLESS_CAST and TRY_CAST, and as
-// a named argument (f(t: VARCHAR(3))): forms the specification does not define.
+// a named argument (f(t: VARCHAR(3))). These are extensions, not PartiQL or SQL-2023 forms;
+// see this suite's README.
 
 {
     name: "character string type CAN_CAST target CHAR with length",

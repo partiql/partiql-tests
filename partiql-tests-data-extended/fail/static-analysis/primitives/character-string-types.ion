@@ -1,6 +1,7 @@
 // A character string type length that is an expression but no valid length, as the target of
-// CAN_CAST, CAN_LOSSLESS_CAST and TRY_CAST, and as a named argument: it parses and fails in
-// static analysis.
+// CAN_CAST, CAN_LOSSLESS_CAST and TRY_CAST, and as a named argument: it is rejected before
+// evaluation (see the core static-analysis file). These forms are extensions; see this suite's
+// README.
 
 {
     name: "character string type length negative in CAN_CAST",

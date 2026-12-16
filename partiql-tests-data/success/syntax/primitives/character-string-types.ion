@@ -1,8 +1,9 @@
 // Character string types (CHAR, CHARACTER, VARCHAR, CHAR VARYING, CHARACTER VARYING, each
 // with an optional length, unquoted, any case) as a CAST target, after IS and IS NOT (the
 // one-word spellings), and in MAP<k, v>. Not covered here: a two-word spelling after IS
-// (`a IS CHAR VARYING(3)`), and a quoted spelling (a delimited VARCHAR), which under SQL rules is
-// a name, not the built-in type.
+// (`a IS CHAR VARYING(3)`), whose reading is not settled: in a SELECT list the second word can
+// also be read as an alias (`SELECT a IS CHAR varying FROM t`); and a quoted spelling (a
+// delimited VARCHAR), which under SQL rules is a name, not the built-in type.
 
 {
     name: "character string type CAST target CHAR",

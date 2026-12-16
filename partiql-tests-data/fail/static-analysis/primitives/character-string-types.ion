@@ -1,6 +1,12 @@
 // A character string type length that is a well-formed expression but no valid length (a
-// sign, a name, a decimal, an exponent, two numbers, 0, or past 2147483647) parses and fails in
-// static analysis, in each position that takes a type.
+// sign, a name, a decimal, an exponent, two numbers, 0, or past 2147483647) is rejected before
+// evaluation, in each position that takes a type. Such a length is an expression, so these are
+// static-analysis cases; as fail/static-analysis/README.md allows, an implementation that
+// follows SQL's grammar strictly may reject them at parse instead.
+//
+// 2147483647 (2^31 - 1, the largest 32-bit signed integer) is the largest length this suite
+// asks every implementation to accept. SQL leaves the maximum length to the implementation; the
+// suite pins this one so that implementations agree on it.
 
 {
     name: "character string type length negative CHAR",
