@@ -656,6 +656,206 @@
 }
 
 {
+    name: "character string type smallest length CHAR(1) in MAP value",
+    statement: "a IS MAP<STRING, CHAR(1)>",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type smallest length CHAR(1) in MAP in CAST",
+    statement: "CAST(a AS MAP<STRING, CHAR(1)>)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length CHAR(2147483647) in MAP key",
+    statement: "a IS MAP<CHAR(2147483647), INT>",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length CHAR(2147483647) in MAP in CAST",
+    statement: "CAST(a AS MAP<STRING, CHAR(2147483647)>)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type smallest length CHARACTER(1) in MAP value",
+    statement: "a IS MAP<STRING, CHARACTER(1)>",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type smallest length CHARACTER(1) in MAP in CAST",
+    statement: "CAST(a AS MAP<STRING, CHARACTER(1)>)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length CHARACTER(2147483647) in MAP key",
+    statement: "a IS MAP<CHARACTER(2147483647), INT>",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length CHARACTER(2147483647) in MAP in CAST",
+    statement: "CAST(a AS MAP<STRING, CHARACTER(2147483647)>)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type smallest length VARCHAR(1) in MAP value",
+    statement: "a IS MAP<STRING, VARCHAR(1)>",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type smallest length VARCHAR(1) in MAP in CAST",
+    statement: "CAST(a AS MAP<STRING, VARCHAR(1)>)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length VARCHAR(2147483647) in MAP key",
+    statement: "a IS MAP<VARCHAR(2147483647), INT>",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length VARCHAR(2147483647) in MAP in CAST",
+    statement: "CAST(a AS MAP<STRING, VARCHAR(2147483647)>)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type smallest length CHAR VARYING(1) in MAP value",
+    statement: "a IS MAP<STRING, CHAR VARYING(1)>",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type smallest length CHAR VARYING(1) in MAP in CAST",
+    statement: "CAST(a AS MAP<STRING, CHAR VARYING(1)>)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length CHAR VARYING(2147483647) in MAP key",
+    statement: "a IS MAP<CHAR VARYING(2147483647), INT>",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length CHAR VARYING(2147483647) in MAP in CAST",
+    statement: "CAST(a AS MAP<STRING, CHAR VARYING(2147483647)>)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type smallest length CHARACTER VARYING(1) in MAP value",
+    statement: "a IS MAP<STRING, CHARACTER VARYING(1)>",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type smallest length CHARACTER VARYING(1) in MAP in CAST",
+    statement: "CAST(a AS MAP<STRING, CHARACTER VARYING(1)>)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length CHARACTER VARYING(2147483647) in MAP key",
+    statement: "a IS MAP<CHARACTER VARYING(2147483647), INT>",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type largest length CHARACTER VARYING(2147483647) in MAP in CAST",
+    statement: "CAST(a AS MAP<STRING, CHARACTER VARYING(2147483647)>)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
     name: "character string type length with leading zeros",
     statement: "CAST(a AS VARCHAR(03))",
     assert: [

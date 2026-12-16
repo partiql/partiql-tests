@@ -1,8 +1,10 @@
-// A character string type length that is a well-formed expression, or two of them, but no
-// valid length (a sign, a name, a decimal, an exponent, two numbers, 0, or past 2147483647) is
+// A character string type length that is a well-formed expression, or two of them, but no valid
+// length (a sign, a name, a decimal, an exponent, two numbers, 0, or past 2147483647) is
 // rejected before evaluation, in each position that takes a type. Each part of such a length is
-// a well-formed expression, so these are static-analysis cases; as fail/static-analysis/README.md allows, an implementation that
-// follows SQL's grammar strictly may reject them at parse instead.
+// a well-formed expression, so these are static-analysis cases. An implementation that follows
+// SQL's grammar strictly may reject them at parse instead, as the README of this directory
+// allows. A name as the length in CAST, CAST(5 AS VARCHAR(a)), is the existing case 'invalid
+// cast type parameter' in cast.ion.
 //
 // 2147483647 (2^31 - 1, the largest 32-bit signed integer) is the largest length this suite
 // asks every implementation to accept. SQL leaves the maximum length to the implementation; the
@@ -707,14 +709,6 @@
 {
     name: "character string type length not an integer VARCHAR in MAP in CAST",
     statement: "CAST(5 AS MAP<STRING, VARCHAR(1.5)>)",
-    assert: {
-        result: StaticAnalysisFail
-    },
-}
-
-{
-    name: "character string type length a name VARCHAR",
-    statement: "CAST(5 AS VARCHAR(a))",
     assert: {
         result: StaticAnalysisFail
     },
