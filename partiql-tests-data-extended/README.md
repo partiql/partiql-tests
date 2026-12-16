@@ -5,7 +5,7 @@ This directory contains additional tests that are not formally defined within th
 The `character-string-types.ion` and `character-string-type-names.ion` files here assume three extensions. None of them is a PartiQL or SQL-2023 form:
 
 - `CAN_CAST(x AS <type>)`, `CAN_LOSSLESS_CAST(x AS <type>)` and `TRY_CAST(x AS <type>)`, which take the same type targets as `CAST`.
-- A type as the value of a named argument: `f(t: VARCHAR(3))`.
+- A type as the value of a named argument: `f(t: VARCHAR(3))`. In these cases `f` stands for a function that takes a named type argument `t`, so that a bad length is the only error.
 - `CHAR`, `CHARACTER` and `VARCHAR` read as names where a value is expected, although SQL reserves them.
 
 The last two fit together by position:

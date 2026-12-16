@@ -11,7 +11,7 @@
 }
 
 {
-    name: "character string type empty length CHAR in MAP",
+    name: "character string type empty length CHAR in MAP key",
     statement: "a IS MAP<CHAR(), INT>",
     assert: {
         result: SyntaxFail
@@ -43,7 +43,7 @@
 }
 
 {
-    name: "character string type empty length CHARACTER in MAP",
+    name: "character string type empty length CHARACTER in MAP key",
     statement: "a IS MAP<CHARACTER(), INT>",
     assert: {
         result: SyntaxFail
@@ -75,7 +75,7 @@
 }
 
 {
-    name: "character string type empty length VARCHAR in MAP",
+    name: "character string type empty length VARCHAR in MAP key",
     statement: "a IS MAP<VARCHAR(), INT>",
     assert: {
         result: SyntaxFail
@@ -107,7 +107,7 @@
 }
 
 {
-    name: "character string type empty length CHAR VARYING in MAP",
+    name: "character string type empty length CHAR VARYING in MAP key",
     statement: "a IS MAP<CHAR VARYING(), INT>",
     assert: {
         result: SyntaxFail
@@ -139,7 +139,7 @@
 }
 
 {
-    name: "character string type empty length CHARACTER VARYING in MAP",
+    name: "character string type empty length CHARACTER VARYING in MAP key",
     statement: "a IS MAP<CHARACTER VARYING(), INT>",
     assert: {
         result: SyntaxFail

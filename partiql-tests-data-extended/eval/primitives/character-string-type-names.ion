@@ -67,5 +67,31 @@
       ],
       output:3
     }
+  },
+  {
+    name:"character string type name as a value, upper case positional argument",
+    statement:"UPPER(VARCHAR)",
+    env:{varchar: "a"},
+    assert:{
+      result:EvaluationSuccess,
+      evalMode:[
+        EvalModeCoerce,
+        EvalModeError
+      ],
+      output:"A"
+    }
+  },
+  {
+    name:"character string type name as a value, mixed case SUBSTRING operand",
+    statement:"SUBSTRING('abc' FROM Char)",
+    env:{char: 2},
+    assert:{
+      result:EvaluationSuccess,
+      evalMode:[
+        EvalModeCoerce,
+        EvalModeError
+      ],
+      output:"bc"
+    }
   }
 ]

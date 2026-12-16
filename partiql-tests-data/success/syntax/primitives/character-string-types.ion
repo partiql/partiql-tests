@@ -156,7 +156,7 @@
 }
 
 {
-    name: "character string type in mixed case in MAP",
+    name: "character string type in mixed case in MAP key",
     statement: "a IS MAP<Character Varying(3), INT>",
     assert: [
         {
@@ -376,7 +376,7 @@
 }
 
 {
-    name: "character string type smallest length CHAR(1) in MAP",
+    name: "character string type smallest length CHAR(1) in MAP key",
     statement: "a IS MAP<CHAR(1), INT>",
     assert: [
         {
@@ -396,7 +396,7 @@
 }
 
 {
-    name: "character string type smallest length CHARACTER(1) in MAP",
+    name: "character string type smallest length CHARACTER(1) in MAP key",
     statement: "a IS MAP<CHARACTER(1), INT>",
     assert: [
         {
@@ -406,7 +406,7 @@
 }
 
 {
-    name: "character string type smallest length VARCHAR(1) in MAP",
+    name: "character string type smallest length VARCHAR(1) in MAP key",
     statement: "a IS MAP<VARCHAR(1), INT>",
     assert: [
         {
@@ -426,7 +426,7 @@
 }
 
 {
-    name: "character string type smallest length CHAR VARYING(1) in MAP",
+    name: "character string type smallest length CHAR VARYING(1) in MAP key",
     statement: "a IS MAP<CHAR VARYING(1), INT>",
     assert: [
         {
@@ -446,7 +446,7 @@
 }
 
 {
-    name: "character string type smallest length CHARACTER VARYING(1) in MAP",
+    name: "character string type smallest length CHARACTER VARYING(1) in MAP key",
     statement: "a IS MAP<CHARACTER VARYING(1), INT>",
     assert: [
         {
@@ -516,7 +516,7 @@
 }
 
 {
-    name: "character string type largest length CHAR(2147483647) in MAP",
+    name: "character string type largest length CHAR(2147483647) in MAP value",
     statement: "a IS MAP<STRING, CHAR(2147483647)>",
     assert: [
         {
@@ -536,7 +536,7 @@
 }
 
 {
-    name: "character string type largest length CHARACTER(2147483647) in MAP",
+    name: "character string type largest length CHARACTER(2147483647) in MAP value",
     statement: "a IS MAP<STRING, CHARACTER(2147483647)>",
     assert: [
         {
@@ -546,7 +546,7 @@
 }
 
 {
-    name: "character string type largest length VARCHAR(2147483647) in MAP",
+    name: "character string type largest length VARCHAR(2147483647) in MAP value",
     statement: "a IS MAP<STRING, VARCHAR(2147483647)>",
     assert: [
         {
@@ -566,7 +566,7 @@
 }
 
 {
-    name: "character string type largest length CHAR VARYING(2147483647) in MAP",
+    name: "character string type largest length CHAR VARYING(2147483647) in MAP value",
     statement: "a IS MAP<STRING, CHAR VARYING(2147483647)>",
     assert: [
         {
@@ -586,7 +586,7 @@
 }
 
 {
-    name: "character string type largest length CHARACTER VARYING(2147483647) in MAP",
+    name: "character string type largest length CHARACTER VARYING(2147483647) in MAP value",
     statement: "a IS MAP<STRING, CHARACTER VARYING(2147483647)>",
     assert: [
         {
