@@ -11,3 +11,8 @@ The `character-string-types.ion` and `character-string-type-names.ion` files her
 The last two fit together by position:
 - In the value of a named argument, a character string type spelling (one or two words, with or without a length) is read as the type. So `f(t: VARCHAR())` fails to parse there, though it would parse as a call.
 - Everywhere else a value is expected, such as a positional argument or an operand of `COUNT(DISTINCT ..)`, `TRIM` or `SUBSTRING`, `CHAR`, `CHARACTER` and `VARCHAR` on their own are names. So `UPPER(varchar)` reads the variable `varchar`.
+
+Features this suite relies on include:
+
+- the `IS [NOT] DATE`, `IS [NOT] TIME` and `IS [NOT] TIMESTAMP` type predicates (`eval/primitives/operators/is-datetime-type.ion`).
+
