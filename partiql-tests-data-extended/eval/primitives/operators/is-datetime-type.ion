@@ -1,0 +1,504 @@
+// `<expr> IS [NOT] DATE | TIME | TIMESTAMP`. The specification does not define these
+// type predicates; the expected results below follow the reference results.
+// A TIME or TIMESTAMP value with a time zone satisfies `IS TIME` / `IS TIMESTAMP`.
+// A NULL operand gives NULL for IS and IS NOT. A MISSING operand gives MISSING for IS;
+// `MISSING IS NOT <type>` is left out here. A reference to an absent struct field gives
+// MISSING in EvalModeCoerce and an error in EvalModeError (the `mode_differs` cases).
+
+is_date::[
+  {
+    name:"DATE '2021-02-28' IS DATE",
+    statement:"DATE '2021-02-28' IS DATE",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:true
+    }
+  },
+  {
+    name:"DATE '2021-02-28' IS NOT DATE",
+    statement:"DATE '2021-02-28' IS NOT DATE",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"TIME '12:30:45' IS DATE",
+    statement:"TIME '12:30:45' IS DATE",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"TIME WITH TIME ZONE '12:30:45+05:00' IS DATE",
+    statement:"TIME WITH TIME ZONE '12:30:45+05:00' IS DATE",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"TIMESTAMP '2021-02-28 12:30:45' IS DATE",
+    statement:"TIMESTAMP '2021-02-28 12:30:45' IS DATE",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"TIMESTAMP WITH TIME ZONE '2021-02-28 12:30:45+05:00' IS DATE",
+    statement:"TIMESTAMP WITH TIME ZONE '2021-02-28 12:30:45+05:00' IS DATE",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"'2021-02-28' IS DATE",
+    statement:"'2021-02-28' IS DATE",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"'2021-02-28' IS NOT DATE",
+    statement:"'2021-02-28' IS NOT DATE",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:true
+    }
+  },
+  {
+    name:"20210228 IS DATE",
+    statement:"20210228 IS DATE",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"true IS DATE",
+    statement:"true IS DATE",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"{'a': 1} IS DATE",
+    statement:"{'a': 1} IS DATE",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"[1, 2] IS NOT DATE",
+    statement:"[1, 2] IS NOT DATE",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:true
+    }
+  },
+  {
+    name:"NULL IS DATE",
+    statement:"NULL IS DATE",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:null
+    }
+  },
+  {
+    name:"NULL IS NOT DATE",
+    statement:"NULL IS NOT DATE",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:null
+    }
+  },
+  {
+    name:"MISSING IS DATE",
+    statement:"MISSING IS DATE",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:$missing::null
+    }
+  },
+]
+
+is_time::[
+  {
+    name:"TIME '12:30:45' IS TIME",
+    statement:"TIME '12:30:45' IS TIME",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:true
+    }
+  },
+  {
+    name:"TIME WITHOUT TIME ZONE '12:30:45' IS TIME",
+    statement:"TIME WITHOUT TIME ZONE '12:30:45' IS TIME",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:true
+    }
+  },
+  {
+    name:"TIME WITH TIME ZONE '12:30:45+05:00' IS TIME",
+    statement:"TIME WITH TIME ZONE '12:30:45+05:00' IS TIME",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:true
+    }
+  },
+  {
+    name:"TIME '12:30:45' IS NOT TIME",
+    statement:"TIME '12:30:45' IS NOT TIME",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"TIME WITH TIME ZONE '12:30:45+05:00' IS NOT TIME",
+    statement:"TIME WITH TIME ZONE '12:30:45+05:00' IS NOT TIME",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"DATE '2021-02-28' IS TIME",
+    statement:"DATE '2021-02-28' IS TIME",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"TIMESTAMP '2021-02-28 12:30:45' IS TIME",
+    statement:"TIMESTAMP '2021-02-28 12:30:45' IS TIME",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"TIMESTAMP WITH TIME ZONE '2021-02-28 12:30:45+05:00' IS TIME",
+    statement:"TIMESTAMP WITH TIME ZONE '2021-02-28 12:30:45+05:00' IS TIME",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"'12:30:45' IS TIME",
+    statement:"'12:30:45' IS TIME",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"'12:30:45' IS NOT TIME",
+    statement:"'12:30:45' IS NOT TIME",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:true
+    }
+  },
+  {
+    name:"123045 IS TIME",
+    statement:"123045 IS TIME",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"12.5 IS TIME",
+    statement:"12.5 IS TIME",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"{'a': 1} IS TIME",
+    statement:"{'a': 1} IS TIME",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"<<1, 2>> IS NOT TIME",
+    statement:"<<1, 2>> IS NOT TIME",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:true
+    }
+  },
+  {
+    name:"NULL IS TIME",
+    statement:"NULL IS TIME",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:null
+    }
+  },
+  {
+    name:"NULL IS NOT TIME",
+    statement:"NULL IS NOT TIME",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:null
+    }
+  },
+  {
+    name:"MISSING IS TIME",
+    statement:"MISSING IS TIME",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:$missing::null
+    }
+  },
+]
+
+is_timestamp::[
+  {
+    name:"TIMESTAMP '2021-02-28 12:30:45' IS TIMESTAMP",
+    statement:"TIMESTAMP '2021-02-28 12:30:45' IS TIMESTAMP",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:true
+    }
+  },
+  {
+    name:"TIMESTAMP WITHOUT TIME ZONE '2021-02-28 12:30:45' IS TIMESTAMP",
+    statement:"TIMESTAMP WITHOUT TIME ZONE '2021-02-28 12:30:45' IS TIMESTAMP",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:true
+    }
+  },
+  {
+    name:"TIMESTAMP WITH TIME ZONE '2021-02-28 12:30:45+05:00' IS TIMESTAMP",
+    statement:"TIMESTAMP WITH TIME ZONE '2021-02-28 12:30:45+05:00' IS TIMESTAMP",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:true
+    }
+  },
+  {
+    name:"TIMESTAMP '2021-02-28 12:30:45' IS NOT TIMESTAMP",
+    statement:"TIMESTAMP '2021-02-28 12:30:45' IS NOT TIMESTAMP",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"TIMESTAMP WITH TIME ZONE '2021-02-28 12:30:45+05:00' IS NOT TIMESTAMP",
+    statement:"TIMESTAMP WITH TIME ZONE '2021-02-28 12:30:45+05:00' IS NOT TIMESTAMP",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"DATE '2021-02-28' IS TIMESTAMP",
+    statement:"DATE '2021-02-28' IS TIMESTAMP",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"TIME '12:30:45' IS TIMESTAMP",
+    statement:"TIME '12:30:45' IS TIMESTAMP",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"TIME WITH TIME ZONE '12:30:45+05:00' IS TIMESTAMP",
+    statement:"TIME WITH TIME ZONE '12:30:45+05:00' IS TIMESTAMP",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"'2021-02-28 12:30:45' IS TIMESTAMP",
+    statement:"'2021-02-28 12:30:45' IS TIMESTAMP",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"'2021-02-28 12:30:45' IS NOT TIMESTAMP",
+    statement:"'2021-02-28 12:30:45' IS NOT TIMESTAMP",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:true
+    }
+  },
+  {
+    name:"1614515445 IS TIMESTAMP",
+    statement:"1614515445 IS TIMESTAMP",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"false IS TIMESTAMP",
+    statement:"false IS TIMESTAMP",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"{'a': 1} IS TIMESTAMP",
+    statement:"{'a': 1} IS TIMESTAMP",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:false
+    }
+  },
+  {
+    name:"[1, 2] IS NOT TIMESTAMP",
+    statement:"[1, 2] IS NOT TIMESTAMP",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:true
+    }
+  },
+  {
+    name:"NULL IS TIMESTAMP",
+    statement:"NULL IS TIMESTAMP",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:null
+    }
+  },
+  {
+    name:"NULL IS NOT TIMESTAMP",
+    statement:"NULL IS NOT TIMESTAMP",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:null
+    }
+  },
+  {
+    name:"MISSING IS TIMESTAMP",
+    statement:"MISSING IS TIMESTAMP",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:$missing::null
+    }
+  },
+]
+
+mode_differs::[
+  {
+    name:"{'a': 1}.b IS DATE",
+    statement:"{'a': 1}.b IS DATE",
+    assert:[
+      {
+        evalMode:EvalModeCoerce,
+        result:EvaluationSuccess,
+        output:$missing::null
+      },
+      {
+        evalMode:EvalModeError,
+        result:EvaluationFail
+      }
+    ]
+  },
+  {
+    name:"{'a': 1}.b IS TIME",
+    statement:"{'a': 1}.b IS TIME",
+    assert:[
+      {
+        evalMode:EvalModeCoerce,
+        result:EvaluationSuccess,
+        output:$missing::null
+      },
+      {
+        evalMode:EvalModeError,
+        result:EvaluationFail
+      }
+    ]
+  },
+  {
+    name:"{'a': 1}.b IS TIMESTAMP",
+    statement:"{'a': 1}.b IS TIMESTAMP",
+    assert:[
+      {
+        evalMode:EvalModeCoerce,
+        result:EvaluationSuccess,
+        output:$missing::null
+      },
+      {
+        evalMode:EvalModeError,
+        result:EvaluationFail
+      }
+    ]
+  },
+]
