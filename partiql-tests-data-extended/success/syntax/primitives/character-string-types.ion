@@ -1,0 +1,593 @@
+// Character string types as the target of CAN_CAST, CAN_LOSSLESS_CAST and TRY_CAST, and as
+// a named argument (f(t: VARCHAR(3))). These are extensions, not PartiQL or SQL-2023 forms;
+// see this suite's README.
+
+{
+    name: "character string type CAN_CAST target CHAR with length",
+    statement: "CAN_CAST(a AS CHAR(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_CAST target CHARACTER with length",
+    statement: "CAN_CAST(a AS CHARACTER(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_CAST target VARCHAR with length",
+    statement: "CAN_CAST(a AS VARCHAR(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_CAST target CHAR VARYING with length",
+    statement: "CAN_CAST(a AS CHAR VARYING(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_CAST target CHARACTER VARYING with length",
+    statement: "CAN_CAST(a AS CHARACTER VARYING(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_CAST target VARCHAR",
+    statement: "CAN_CAST(a AS VARCHAR)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_LOSSLESS_CAST target CHAR with length",
+    statement: "CAN_LOSSLESS_CAST(a AS CHAR(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_LOSSLESS_CAST target CHARACTER with length",
+    statement: "CAN_LOSSLESS_CAST(a AS CHARACTER(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_LOSSLESS_CAST target VARCHAR with length",
+    statement: "CAN_LOSSLESS_CAST(a AS VARCHAR(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_LOSSLESS_CAST target CHAR VARYING with length",
+    statement: "CAN_LOSSLESS_CAST(a AS CHAR VARYING(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_LOSSLESS_CAST target CHARACTER VARYING with length",
+    statement: "CAN_LOSSLESS_CAST(a AS CHARACTER VARYING(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_LOSSLESS_CAST target VARCHAR",
+    statement: "CAN_LOSSLESS_CAST(a AS VARCHAR)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type TRY_CAST target CHAR with length",
+    statement: "TRY_CAST(a AS CHAR(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type TRY_CAST target CHARACTER with length",
+    statement: "TRY_CAST(a AS CHARACTER(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type TRY_CAST target VARCHAR with length",
+    statement: "TRY_CAST(a AS VARCHAR(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type TRY_CAST target CHAR VARYING with length",
+    statement: "TRY_CAST(a AS CHAR VARYING(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type TRY_CAST target CHARACTER VARYING with length",
+    statement: "TRY_CAST(a AS CHARACTER VARYING(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type TRY_CAST target VARCHAR",
+    statement: "TRY_CAST(a AS VARCHAR)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_CAST target CHAR",
+    statement: "CAN_CAST(a AS CHAR)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_CAST target CHARACTER",
+    statement: "CAN_CAST(a AS CHARACTER)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_CAST target CHAR VARYING",
+    statement: "CAN_CAST(a AS CHAR VARYING)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_CAST target CHARACTER VARYING",
+    statement: "CAN_CAST(a AS CHARACTER VARYING)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_CAST target MAP",
+    statement: "CAN_CAST(a AS MAP<CHAR VARYING(3), VARCHAR>)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_CAST target largest length",
+    statement: "CAN_CAST(a AS CHARACTER VARYING(2147483647))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_CAST target smallest length",
+    statement: "CAN_CAST(a AS CHAR(1))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_LOSSLESS_CAST target CHAR",
+    statement: "CAN_LOSSLESS_CAST(a AS CHAR)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_LOSSLESS_CAST target CHARACTER",
+    statement: "CAN_LOSSLESS_CAST(a AS CHARACTER)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_LOSSLESS_CAST target CHAR VARYING",
+    statement: "CAN_LOSSLESS_CAST(a AS CHAR VARYING)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_LOSSLESS_CAST target CHARACTER VARYING",
+    statement: "CAN_LOSSLESS_CAST(a AS CHARACTER VARYING)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_LOSSLESS_CAST target MAP",
+    statement: "CAN_LOSSLESS_CAST(a AS MAP<CHAR VARYING(3), VARCHAR>)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_LOSSLESS_CAST target largest length",
+    statement: "CAN_LOSSLESS_CAST(a AS CHARACTER VARYING(2147483647))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type CAN_LOSSLESS_CAST target smallest length",
+    statement: "CAN_LOSSLESS_CAST(a AS CHAR(1))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type TRY_CAST target CHAR",
+    statement: "TRY_CAST(a AS CHAR)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type TRY_CAST target CHARACTER",
+    statement: "TRY_CAST(a AS CHARACTER)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type TRY_CAST target CHAR VARYING",
+    statement: "TRY_CAST(a AS CHAR VARYING)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type TRY_CAST target CHARACTER VARYING",
+    statement: "TRY_CAST(a AS CHARACTER VARYING)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type TRY_CAST target MAP",
+    statement: "TRY_CAST(a AS MAP<CHAR VARYING(3), VARCHAR>)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type TRY_CAST target largest length",
+    statement: "TRY_CAST(a AS CHARACTER VARYING(2147483647))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type TRY_CAST target smallest length",
+    statement: "TRY_CAST(a AS CHAR(1))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type named argument CHAR with length",
+    statement: "f(t: CHAR(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type named argument CHAR",
+    statement: "f(t: CHAR)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type named argument CHAR smallest length",
+    statement: "f(t: CHAR(1))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type named argument CHAR largest length",
+    statement: "f(t: CHAR(2147483647))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type named argument CHARACTER with length",
+    statement: "f(t: CHARACTER(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type named argument CHARACTER",
+    statement: "f(t: CHARACTER)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type named argument CHARACTER smallest length",
+    statement: "f(t: CHARACTER(1))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type named argument CHARACTER largest length",
+    statement: "f(t: CHARACTER(2147483647))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type named argument VARCHAR with length",
+    statement: "f(t: VARCHAR(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type named argument VARCHAR",
+    statement: "f(t: VARCHAR)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type named argument VARCHAR smallest length",
+    statement: "f(t: VARCHAR(1))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type named argument VARCHAR largest length",
+    statement: "f(t: VARCHAR(2147483647))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type named argument CHAR VARYING with length",
+    statement: "f(t: CHAR VARYING(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type named argument CHAR VARYING",
+    statement: "f(t: CHAR VARYING)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type named argument CHAR VARYING smallest length",
+    statement: "f(t: CHAR VARYING(1))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type named argument CHAR VARYING largest length",
+    statement: "f(t: CHAR VARYING(2147483647))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type named argument CHARACTER VARYING with length",
+    statement: "f(t: CHARACTER VARYING(3))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type named argument CHARACTER VARYING",
+    statement: "f(t: CHARACTER VARYING)",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type named argument CHARACTER VARYING smallest length",
+    statement: "f(t: CHARACTER VARYING(1))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}
+
+{
+    name: "character string type named argument CHARACTER VARYING largest length",
+    statement: "f(t: CHARACTER VARYING(2147483647))",
+    assert: [
+        {
+            result: SyntaxSuccess
+        },
+    ]
+}

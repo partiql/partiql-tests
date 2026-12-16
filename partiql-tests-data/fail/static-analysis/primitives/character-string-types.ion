@@ -1,0 +1,1891 @@
+// A character string type length that is a well-formed expression, or two of them, but no valid
+// length (a sign, a name, a decimal, an exponent, two numbers, 0, or past 2147483647) is
+// rejected before evaluation, in each position that takes a type. Each part of such a length is
+// a well-formed expression, so these are static-analysis cases. An implementation that follows
+// SQL's grammar strictly may reject them at parse instead, as the README of this directory
+// allows. A name as the length in CAST, CAST(5 AS VARCHAR(a)), is the existing case 'invalid
+// cast type parameter' in cast.ion.
+//
+// 2147483647 (2^31 - 1, the largest 32-bit signed integer) is the largest length this suite
+// asks every implementation to accept. SQL leaves the maximum length to the implementation; the
+// suite pins this one so that implementations agree on it.
+
+{
+    name: "character string type length negative CHAR",
+    statement: "CAST(5 AS CHAR(-1))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative CHAR in MAP key",
+    statement: "5 IS MAP<CHAR(-1), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative CHAR in MAP value",
+    statement: "5 IS MAP<STRING, CHAR(-1)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative CHAR in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHAR(-1)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed CHAR",
+    statement: "CAST(5 AS CHAR(+3))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed CHAR in MAP key",
+    statement: "5 IS MAP<CHAR(+3), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed CHAR in MAP value",
+    statement: "5 IS MAP<STRING, CHAR(+3)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed CHAR in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHAR(+3)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers CHAR",
+    statement: "CAST(5 AS CHAR(3, 4))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers CHAR in MAP key",
+    statement: "5 IS MAP<CHAR(3, 4), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers CHAR in MAP value",
+    statement: "5 IS MAP<STRING, CHAR(3, 4)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers CHAR in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHAR(3, 4)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer CHAR",
+    statement: "CAST(5 AS CHAR(1.5))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer CHAR in MAP key",
+    statement: "5 IS MAP<CHAR(1.5), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer CHAR in MAP value",
+    statement: "5 IS MAP<STRING, CHAR(1.5)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer CHAR in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHAR(1.5)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name CHAR",
+    statement: "CAST(5 AS CHAR(a))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name CHAR in MAP key",
+    statement: "5 IS MAP<CHAR(a), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name CHAR in MAP value",
+    statement: "5 IS MAP<STRING, CHAR(a)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name CHAR in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHAR(a)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent CHAR",
+    statement: "CAST(5 AS CHAR(1e2))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent CHAR in MAP key",
+    statement: "5 IS MAP<CHAR(1e2), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent CHAR in MAP value",
+    statement: "5 IS MAP<STRING, CHAR(1e2)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent CHAR in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHAR(1e2)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHAR",
+    statement: "CAST(5 AS CHAR(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHAR in MAP key",
+    statement: "5 IS MAP<CHAR(0), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHAR in MAP value",
+    statement: "5 IS MAP<STRING, CHAR(0)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHAR in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHAR(0)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHAR",
+    statement: "CAST(5 AS CHAR(2147483648))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHAR in MAP key",
+    statement: "5 IS MAP<CHAR(2147483648), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHAR in MAP value",
+    statement: "5 IS MAP<STRING, CHAR(2147483648)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHAR in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHAR(2147483648)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHAR",
+    statement: "CAST(5 AS CHAR(99999999999999999999))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHAR in MAP key",
+    statement: "5 IS MAP<CHAR(99999999999999999999), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHAR in MAP value",
+    statement: "5 IS MAP<STRING, CHAR(99999999999999999999)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHAR in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHAR(99999999999999999999)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative CHARACTER",
+    statement: "CAST(5 AS CHARACTER(-1))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative CHARACTER in MAP key",
+    statement: "5 IS MAP<CHARACTER(-1), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative CHARACTER in MAP value",
+    statement: "5 IS MAP<STRING, CHARACTER(-1)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative CHARACTER in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHARACTER(-1)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed CHARACTER",
+    statement: "CAST(5 AS CHARACTER(+3))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed CHARACTER in MAP key",
+    statement: "5 IS MAP<CHARACTER(+3), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed CHARACTER in MAP value",
+    statement: "5 IS MAP<STRING, CHARACTER(+3)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed CHARACTER in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHARACTER(+3)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers CHARACTER",
+    statement: "CAST(5 AS CHARACTER(3, 4))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers CHARACTER in MAP key",
+    statement: "5 IS MAP<CHARACTER(3, 4), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers CHARACTER in MAP value",
+    statement: "5 IS MAP<STRING, CHARACTER(3, 4)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers CHARACTER in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHARACTER(3, 4)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer CHARACTER",
+    statement: "CAST(5 AS CHARACTER(1.5))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer CHARACTER in MAP key",
+    statement: "5 IS MAP<CHARACTER(1.5), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer CHARACTER in MAP value",
+    statement: "5 IS MAP<STRING, CHARACTER(1.5)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer CHARACTER in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHARACTER(1.5)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name CHARACTER",
+    statement: "CAST(5 AS CHARACTER(a))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name CHARACTER in MAP key",
+    statement: "5 IS MAP<CHARACTER(a), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name CHARACTER in MAP value",
+    statement: "5 IS MAP<STRING, CHARACTER(a)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name CHARACTER in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHARACTER(a)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent CHARACTER",
+    statement: "CAST(5 AS CHARACTER(1e2))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent CHARACTER in MAP key",
+    statement: "5 IS MAP<CHARACTER(1e2), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent CHARACTER in MAP value",
+    statement: "5 IS MAP<STRING, CHARACTER(1e2)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent CHARACTER in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHARACTER(1e2)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHARACTER",
+    statement: "CAST(5 AS CHARACTER(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHARACTER in MAP key",
+    statement: "5 IS MAP<CHARACTER(0), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHARACTER in MAP value",
+    statement: "5 IS MAP<STRING, CHARACTER(0)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHARACTER in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHARACTER(0)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHARACTER",
+    statement: "CAST(5 AS CHARACTER(2147483648))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHARACTER in MAP key",
+    statement: "5 IS MAP<CHARACTER(2147483648), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHARACTER in MAP value",
+    statement: "5 IS MAP<STRING, CHARACTER(2147483648)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHARACTER in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHARACTER(2147483648)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHARACTER",
+    statement: "CAST(5 AS CHARACTER(99999999999999999999))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHARACTER in MAP key",
+    statement: "5 IS MAP<CHARACTER(99999999999999999999), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHARACTER in MAP value",
+    statement: "5 IS MAP<STRING, CHARACTER(99999999999999999999)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHARACTER in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHARACTER(99999999999999999999)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative VARCHAR",
+    statement: "CAST(5 AS VARCHAR(-1))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative VARCHAR in MAP key",
+    statement: "5 IS MAP<VARCHAR(-1), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative VARCHAR in MAP value",
+    statement: "5 IS MAP<STRING, VARCHAR(-1)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative VARCHAR in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, VARCHAR(-1)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed VARCHAR",
+    statement: "CAST(5 AS VARCHAR(+3))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed VARCHAR in MAP key",
+    statement: "5 IS MAP<VARCHAR(+3), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed VARCHAR in MAP value",
+    statement: "5 IS MAP<STRING, VARCHAR(+3)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed VARCHAR in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, VARCHAR(+3)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers VARCHAR",
+    statement: "CAST(5 AS VARCHAR(3, 4))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers VARCHAR in MAP key",
+    statement: "5 IS MAP<VARCHAR(3, 4), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers VARCHAR in MAP value",
+    statement: "5 IS MAP<STRING, VARCHAR(3, 4)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers VARCHAR in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, VARCHAR(3, 4)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer VARCHAR",
+    statement: "CAST(5 AS VARCHAR(1.5))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer VARCHAR in MAP key",
+    statement: "5 IS MAP<VARCHAR(1.5), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer VARCHAR in MAP value",
+    statement: "5 IS MAP<STRING, VARCHAR(1.5)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer VARCHAR in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, VARCHAR(1.5)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name VARCHAR in MAP key",
+    statement: "5 IS MAP<VARCHAR(a), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name VARCHAR in MAP value",
+    statement: "5 IS MAP<STRING, VARCHAR(a)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name VARCHAR in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, VARCHAR(a)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent VARCHAR",
+    statement: "CAST(5 AS VARCHAR(1e2))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent VARCHAR in MAP key",
+    statement: "5 IS MAP<VARCHAR(1e2), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent VARCHAR in MAP value",
+    statement: "5 IS MAP<STRING, VARCHAR(1e2)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent VARCHAR in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, VARCHAR(1e2)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero VARCHAR",
+    statement: "CAST(5 AS VARCHAR(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero VARCHAR in MAP key",
+    statement: "5 IS MAP<VARCHAR(0), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero VARCHAR in MAP value",
+    statement: "5 IS MAP<STRING, VARCHAR(0)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero VARCHAR in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, VARCHAR(0)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest VARCHAR",
+    statement: "CAST(5 AS VARCHAR(2147483648))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest VARCHAR in MAP key",
+    statement: "5 IS MAP<VARCHAR(2147483648), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest VARCHAR in MAP value",
+    statement: "5 IS MAP<STRING, VARCHAR(2147483648)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest VARCHAR in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, VARCHAR(2147483648)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits VARCHAR",
+    statement: "CAST(5 AS VARCHAR(99999999999999999999))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits VARCHAR in MAP key",
+    statement: "5 IS MAP<VARCHAR(99999999999999999999), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits VARCHAR in MAP value",
+    statement: "5 IS MAP<STRING, VARCHAR(99999999999999999999)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits VARCHAR in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, VARCHAR(99999999999999999999)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative CHAR VARYING",
+    statement: "CAST(5 AS CHAR VARYING(-1))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative CHAR VARYING in MAP key",
+    statement: "5 IS MAP<CHAR VARYING(-1), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative CHAR VARYING in MAP value",
+    statement: "5 IS MAP<STRING, CHAR VARYING(-1)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative CHAR VARYING in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHAR VARYING(-1)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed CHAR VARYING",
+    statement: "CAST(5 AS CHAR VARYING(+3))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed CHAR VARYING in MAP key",
+    statement: "5 IS MAP<CHAR VARYING(+3), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed CHAR VARYING in MAP value",
+    statement: "5 IS MAP<STRING, CHAR VARYING(+3)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed CHAR VARYING in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHAR VARYING(+3)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers CHAR VARYING",
+    statement: "CAST(5 AS CHAR VARYING(3, 4))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers CHAR VARYING in MAP key",
+    statement: "5 IS MAP<CHAR VARYING(3, 4), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers CHAR VARYING in MAP value",
+    statement: "5 IS MAP<STRING, CHAR VARYING(3, 4)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers CHAR VARYING in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHAR VARYING(3, 4)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer CHAR VARYING",
+    statement: "CAST(5 AS CHAR VARYING(1.5))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer CHAR VARYING in MAP key",
+    statement: "5 IS MAP<CHAR VARYING(1.5), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer CHAR VARYING in MAP value",
+    statement: "5 IS MAP<STRING, CHAR VARYING(1.5)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer CHAR VARYING in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHAR VARYING(1.5)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name CHAR VARYING",
+    statement: "CAST(5 AS CHAR VARYING(a))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name CHAR VARYING in MAP key",
+    statement: "5 IS MAP<CHAR VARYING(a), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name CHAR VARYING in MAP value",
+    statement: "5 IS MAP<STRING, CHAR VARYING(a)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name CHAR VARYING in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHAR VARYING(a)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent CHAR VARYING",
+    statement: "CAST(5 AS CHAR VARYING(1e2))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent CHAR VARYING in MAP key",
+    statement: "5 IS MAP<CHAR VARYING(1e2), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent CHAR VARYING in MAP value",
+    statement: "5 IS MAP<STRING, CHAR VARYING(1e2)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent CHAR VARYING in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHAR VARYING(1e2)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHAR VARYING",
+    statement: "CAST(5 AS CHAR VARYING(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHAR VARYING in MAP key",
+    statement: "5 IS MAP<CHAR VARYING(0), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHAR VARYING in MAP value",
+    statement: "5 IS MAP<STRING, CHAR VARYING(0)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHAR VARYING in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHAR VARYING(0)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHAR VARYING",
+    statement: "CAST(5 AS CHAR VARYING(2147483648))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHAR VARYING in MAP key",
+    statement: "5 IS MAP<CHAR VARYING(2147483648), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHAR VARYING in MAP value",
+    statement: "5 IS MAP<STRING, CHAR VARYING(2147483648)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHAR VARYING in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHAR VARYING(2147483648)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHAR VARYING",
+    statement: "CAST(5 AS CHAR VARYING(99999999999999999999))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHAR VARYING in MAP key",
+    statement: "5 IS MAP<CHAR VARYING(99999999999999999999), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHAR VARYING in MAP value",
+    statement: "5 IS MAP<STRING, CHAR VARYING(99999999999999999999)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHAR VARYING in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHAR VARYING(99999999999999999999)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative CHARACTER VARYING",
+    statement: "CAST(5 AS CHARACTER VARYING(-1))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative CHARACTER VARYING in MAP key",
+    statement: "5 IS MAP<CHARACTER VARYING(-1), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative CHARACTER VARYING in MAP value",
+    statement: "5 IS MAP<STRING, CHARACTER VARYING(-1)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative CHARACTER VARYING in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHARACTER VARYING(-1)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed CHARACTER VARYING",
+    statement: "CAST(5 AS CHARACTER VARYING(+3))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed CHARACTER VARYING in MAP key",
+    statement: "5 IS MAP<CHARACTER VARYING(+3), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed CHARACTER VARYING in MAP value",
+    statement: "5 IS MAP<STRING, CHARACTER VARYING(+3)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed CHARACTER VARYING in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHARACTER VARYING(+3)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers CHARACTER VARYING",
+    statement: "CAST(5 AS CHARACTER VARYING(3, 4))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers CHARACTER VARYING in MAP key",
+    statement: "5 IS MAP<CHARACTER VARYING(3, 4), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers CHARACTER VARYING in MAP value",
+    statement: "5 IS MAP<STRING, CHARACTER VARYING(3, 4)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers CHARACTER VARYING in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHARACTER VARYING(3, 4)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer CHARACTER VARYING",
+    statement: "CAST(5 AS CHARACTER VARYING(1.5))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer CHARACTER VARYING in MAP key",
+    statement: "5 IS MAP<CHARACTER VARYING(1.5), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer CHARACTER VARYING in MAP value",
+    statement: "5 IS MAP<STRING, CHARACTER VARYING(1.5)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer CHARACTER VARYING in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHARACTER VARYING(1.5)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name CHARACTER VARYING",
+    statement: "CAST(5 AS CHARACTER VARYING(a))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name CHARACTER VARYING in MAP key",
+    statement: "5 IS MAP<CHARACTER VARYING(a), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name CHARACTER VARYING in MAP value",
+    statement: "5 IS MAP<STRING, CHARACTER VARYING(a)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name CHARACTER VARYING in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHARACTER VARYING(a)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent CHARACTER VARYING",
+    statement: "CAST(5 AS CHARACTER VARYING(1e2))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent CHARACTER VARYING in MAP key",
+    statement: "5 IS MAP<CHARACTER VARYING(1e2), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent CHARACTER VARYING in MAP value",
+    statement: "5 IS MAP<STRING, CHARACTER VARYING(1e2)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent CHARACTER VARYING in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHARACTER VARYING(1e2)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHARACTER VARYING",
+    statement: "CAST(5 AS CHARACTER VARYING(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHARACTER VARYING in MAP key",
+    statement: "5 IS MAP<CHARACTER VARYING(0), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHARACTER VARYING in MAP value",
+    statement: "5 IS MAP<STRING, CHARACTER VARYING(0)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHARACTER VARYING in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHARACTER VARYING(0)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHARACTER VARYING",
+    statement: "CAST(5 AS CHARACTER VARYING(2147483648))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHARACTER VARYING in MAP key",
+    statement: "5 IS MAP<CHARACTER VARYING(2147483648), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHARACTER VARYING in MAP value",
+    statement: "5 IS MAP<STRING, CHARACTER VARYING(2147483648)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHARACTER VARYING in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHARACTER VARYING(2147483648)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHARACTER VARYING",
+    statement: "CAST(5 AS CHARACTER VARYING(99999999999999999999))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHARACTER VARYING in MAP key",
+    statement: "5 IS MAP<CHARACTER VARYING(99999999999999999999), INT>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHARACTER VARYING in MAP value",
+    statement: "5 IS MAP<STRING, CHARACTER VARYING(99999999999999999999)>",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHARACTER VARYING in MAP in CAST",
+    statement: "CAST(5 AS MAP<STRING, CHARACTER VARYING(99999999999999999999)>)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative CHAR after IS",
+    statement: "5 IS CHAR(-1)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative CHAR after IS NOT",
+    statement: "5 IS NOT CHAR(-1)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed CHAR after IS",
+    statement: "5 IS CHAR(+3)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed CHAR after IS NOT",
+    statement: "5 IS NOT CHAR(+3)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers CHAR after IS",
+    statement: "5 IS CHAR(3, 4)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers CHAR after IS NOT",
+    statement: "5 IS NOT CHAR(3, 4)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer CHAR after IS",
+    statement: "5 IS CHAR(1.5)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer CHAR after IS NOT",
+    statement: "5 IS NOT CHAR(1.5)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name CHAR after IS",
+    statement: "5 IS CHAR(a)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name CHAR after IS NOT",
+    statement: "5 IS NOT CHAR(a)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent CHAR after IS",
+    statement: "5 IS CHAR(1e2)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent CHAR after IS NOT",
+    statement: "5 IS NOT CHAR(1e2)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHAR after IS",
+    statement: "5 IS CHAR(0)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHAR after IS NOT",
+    statement: "5 IS NOT CHAR(0)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHAR after IS",
+    statement: "5 IS CHAR(2147483648)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHAR after IS NOT",
+    statement: "5 IS NOT CHAR(2147483648)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHAR after IS",
+    statement: "5 IS CHAR(99999999999999999999)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHAR after IS NOT",
+    statement: "5 IS NOT CHAR(99999999999999999999)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative CHARACTER after IS",
+    statement: "5 IS CHARACTER(-1)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative CHARACTER after IS NOT",
+    statement: "5 IS NOT CHARACTER(-1)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed CHARACTER after IS",
+    statement: "5 IS CHARACTER(+3)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed CHARACTER after IS NOT",
+    statement: "5 IS NOT CHARACTER(+3)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers CHARACTER after IS",
+    statement: "5 IS CHARACTER(3, 4)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers CHARACTER after IS NOT",
+    statement: "5 IS NOT CHARACTER(3, 4)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer CHARACTER after IS",
+    statement: "5 IS CHARACTER(1.5)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer CHARACTER after IS NOT",
+    statement: "5 IS NOT CHARACTER(1.5)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name CHARACTER after IS",
+    statement: "5 IS CHARACTER(a)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name CHARACTER after IS NOT",
+    statement: "5 IS NOT CHARACTER(a)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent CHARACTER after IS",
+    statement: "5 IS CHARACTER(1e2)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent CHARACTER after IS NOT",
+    statement: "5 IS NOT CHARACTER(1e2)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHARACTER after IS",
+    statement: "5 IS CHARACTER(0)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero CHARACTER after IS NOT",
+    statement: "5 IS NOT CHARACTER(0)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHARACTER after IS",
+    statement: "5 IS CHARACTER(2147483648)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest CHARACTER after IS NOT",
+    statement: "5 IS NOT CHARACTER(2147483648)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHARACTER after IS",
+    statement: "5 IS CHARACTER(99999999999999999999)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits CHARACTER after IS NOT",
+    statement: "5 IS NOT CHARACTER(99999999999999999999)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative VARCHAR after IS",
+    statement: "5 IS VARCHAR(-1)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length negative VARCHAR after IS NOT",
+    statement: "5 IS NOT VARCHAR(-1)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed VARCHAR after IS",
+    statement: "5 IS VARCHAR(+3)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length signed VARCHAR after IS NOT",
+    statement: "5 IS NOT VARCHAR(+3)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers VARCHAR after IS",
+    statement: "5 IS VARCHAR(3, 4)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length two numbers VARCHAR after IS NOT",
+    statement: "5 IS NOT VARCHAR(3, 4)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer VARCHAR after IS",
+    statement: "5 IS VARCHAR(1.5)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length not an integer VARCHAR after IS NOT",
+    statement: "5 IS NOT VARCHAR(1.5)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name VARCHAR after IS",
+    statement: "5 IS VARCHAR(a)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name VARCHAR after IS NOT",
+    statement: "5 IS NOT VARCHAR(a)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent VARCHAR after IS",
+    statement: "5 IS VARCHAR(1e2)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length an exponent VARCHAR after IS NOT",
+    statement: "5 IS NOT VARCHAR(1e2)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero VARCHAR after IS",
+    statement: "5 IS VARCHAR(0)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero VARCHAR after IS NOT",
+    statement: "5 IS NOT VARCHAR(0)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest VARCHAR after IS",
+    statement: "5 IS VARCHAR(2147483648)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past the largest VARCHAR after IS NOT",
+    statement: "5 IS NOT VARCHAR(2147483648)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits VARCHAR after IS",
+    statement: "5 IS VARCHAR(99999999999999999999)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length past 64 bits VARCHAR after IS NOT",
+    statement: "5 IS NOT VARCHAR(99999999999999999999)",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length zero in lower case",
+    statement: "cast(5 as character varying(0))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "character string type length a name in lower case",
+    statement: "cast(5 as character varying(a))",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}

@@ -1,0 +1,92 @@
+// An empty character string type length as the target of CAN_CAST, CAN_LOSSLESS_CAST and
+// TRY_CAST, and as a named argument, where only a type reading rejects it (as a call,
+// VARCHAR() parses). These forms are extensions; see this suite's README for the rule that
+// reads a named argument's value as a type.
+
+{
+    name: "character string type empty length in CAN_CAST",
+    statement: "CAN_CAST(a AS VARCHAR())",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length two words in CAN_CAST",
+    statement: "CAN_CAST(a AS CHAR VARYING())",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length in CAN_LOSSLESS_CAST",
+    statement: "CAN_LOSSLESS_CAST(a AS VARCHAR())",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length two words in CAN_LOSSLESS_CAST",
+    statement: "CAN_LOSSLESS_CAST(a AS CHAR VARYING())",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length in TRY_CAST",
+    statement: "TRY_CAST(a AS VARCHAR())",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length two words in TRY_CAST",
+    statement: "TRY_CAST(a AS CHAR VARYING())",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length in named argument CHAR",
+    statement: "f(t: CHAR())",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length in named argument CHARACTER",
+    statement: "f(t: CHARACTER())",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length in named argument VARCHAR",
+    statement: "f(t: VARCHAR())",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length in named argument CHAR VARYING",
+    statement: "f(t: CHAR VARYING())",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length in named argument CHARACTER VARYING",
+    statement: "f(t: CHARACTER VARYING())",
+    assert: {
+        result: SyntaxFail
+    },
+}

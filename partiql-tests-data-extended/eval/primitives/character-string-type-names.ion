@@ -1,0 +1,97 @@
+// CHAR, CHARACTER and VARCHAR as variable names, where a value is expected: the operands of
+// special forms other than the casts, and positional arguments. SQL reserves these words, so
+// this is an extension that reads them as names there; see this suite's README.
+
+'character-string-type-names'::[
+  {
+    name:"character string type name as a value, COUNT DISTINCT operand",
+    statement:"SELECT COUNT(DISTINCT char) AS n FROM <<1, 2, 3>> AS x",
+    env:{char: 1},
+    assert:{
+      result:EvaluationSuccess,
+      evalMode:[
+        EvalModeCoerce,
+        EvalModeError
+      ],
+      output:$bag::[{n: 1}]
+    }
+  },
+  {
+    name:"character string type name as a value, TRIM operand",
+    statement:"TRIM(BOTH FROM varchar)",
+    env:{varchar: "  a  "},
+    assert:{
+      result:EvaluationSuccess,
+      evalMode:[
+        EvalModeCoerce,
+        EvalModeError
+      ],
+      output:"a"
+    }
+  },
+  {
+    name:"character string type name as a value, SUBSTRING operand",
+    statement:"SUBSTRING('abc' FROM char)",
+    env:{char: 2},
+    assert:{
+      result:EvaluationSuccess,
+      evalMode:[
+        EvalModeCoerce,
+        EvalModeError
+      ],
+      output:"bc"
+    }
+  },
+  {
+    name:"character string type name as a value, positional argument of UPPER",
+    statement:"UPPER(varchar)",
+    env:{varchar: "a"},
+    assert:{
+      result:EvaluationSuccess,
+      evalMode:[
+        EvalModeCoerce,
+        EvalModeError
+      ],
+      output:"A"
+    }
+  },
+  {
+    name:"character string type name as a value, positional argument of CHAR_LENGTH",
+    statement:"CHAR_LENGTH(character)",
+    env:{character: "abc"},
+    assert:{
+      result:EvaluationSuccess,
+      evalMode:[
+        EvalModeCoerce,
+        EvalModeError
+      ],
+      output:3
+    }
+  },
+  {
+    name:"character string type name as a value, upper case positional argument",
+    statement:"UPPER(VARCHAR)",
+    env:{varchar: "a"},
+    assert:{
+      result:EvaluationSuccess,
+      evalMode:[
+        EvalModeCoerce,
+        EvalModeError
+      ],
+      output:"A"
+    }
+  },
+  {
+    name:"character string type name as a value, mixed case SUBSTRING operand",
+    statement:"SUBSTRING('abc' FROM Char)",
+    env:{char: 2},
+    assert:{
+      result:EvaluationSuccess,
+      evalMode:[
+        EvalModeCoerce,
+        EvalModeError
+      ],
+      output:"bc"
+    }
+  }
+]

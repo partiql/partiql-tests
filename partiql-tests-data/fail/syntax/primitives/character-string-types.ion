@@ -1,0 +1,219 @@
+// A character string type with an empty length fails to parse, in each position that takes a
+// type. A length that is an expression but no valid length is a static-analysis failure
+// instead (fail/static-analysis/primitives/character-string-types.ion).
+
+{
+    name: "character string type empty length CHAR",
+    statement: "CAST(a AS CHAR())",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHAR in MAP key",
+    statement: "a IS MAP<CHAR(), INT>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHAR in MAP value",
+    statement: "a IS MAP<STRING, CHAR()>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHAR in MAP in CAST",
+    statement: "CAST(a AS MAP<STRING, CHAR()>)",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHARACTER",
+    statement: "CAST(a AS CHARACTER())",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHARACTER in MAP key",
+    statement: "a IS MAP<CHARACTER(), INT>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHARACTER in MAP value",
+    statement: "a IS MAP<STRING, CHARACTER()>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHARACTER in MAP in CAST",
+    statement: "CAST(a AS MAP<STRING, CHARACTER()>)",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length VARCHAR",
+    statement: "CAST(a AS VARCHAR())",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length VARCHAR in MAP key",
+    statement: "a IS MAP<VARCHAR(), INT>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length VARCHAR in MAP value",
+    statement: "a IS MAP<STRING, VARCHAR()>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length VARCHAR in MAP in CAST",
+    statement: "CAST(a AS MAP<STRING, VARCHAR()>)",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHAR VARYING",
+    statement: "CAST(a AS CHAR VARYING())",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHAR VARYING in MAP key",
+    statement: "a IS MAP<CHAR VARYING(), INT>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHAR VARYING in MAP value",
+    statement: "a IS MAP<STRING, CHAR VARYING()>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHAR VARYING in MAP in CAST",
+    statement: "CAST(a AS MAP<STRING, CHAR VARYING()>)",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHARACTER VARYING",
+    statement: "CAST(a AS CHARACTER VARYING())",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHARACTER VARYING in MAP key",
+    statement: "a IS MAP<CHARACTER VARYING(), INT>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHARACTER VARYING in MAP value",
+    statement: "a IS MAP<STRING, CHARACTER VARYING()>",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHARACTER VARYING in MAP in CAST",
+    statement: "CAST(a AS MAP<STRING, CHARACTER VARYING()>)",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHAR after IS",
+    statement: "a IS CHAR()",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHAR after IS NOT",
+    statement: "a IS NOT CHAR()",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHARACTER after IS",
+    statement: "a IS CHARACTER()",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length CHARACTER after IS NOT",
+    statement: "a IS NOT CHARACTER()",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length VARCHAR after IS",
+    statement: "a IS VARCHAR()",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length VARCHAR after IS NOT",
+    statement: "a IS NOT VARCHAR()",
+    assert: {
+        result: SyntaxFail
+    },
+}
+
+{
+    name: "character string type empty length in lower case",
+    statement: "cast(a as character varying())",
+    assert: {
+        result: SyntaxFail
+    },
+}
