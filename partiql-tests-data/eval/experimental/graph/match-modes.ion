@@ -1,0 +1,251 @@
+// Match modes in GRAPH_TABLE (ISO/IEC 9075-16:2023 §10.4): REPEATABLE ELEMENTS (Feature G001,
+// with the keyword, G003) lets a match bind one node or edge more than once. DIFFERENT EDGES
+// (G002) keeps only matches in which no edge is bound at two positions (§10.4 GR 4 and GR 8),
+// whether the positions are in one path pattern or in two, and whether the edges have variables
+// or not. Matches have no order, so each result is a bag.
+//
+// The default match mode is implementation-defined (§10.4 SR 10), so every case names one.
+
+envs::{
+    // alice --k1:Knows--> bob --k2:Knows--> carol
+    // alice ---f1:Friend--- carol           (undirected)
+    // alice --l1:LivesIn--> sea
+    // carol --l2:LivesIn--> sea
+    // bob   --v1--> sea                     (no label)
+    // Carol has no `age`. Edge f1 has `since` with the value NULL.
+    people: $graph::{
+        nodes: [
+            { id: alice, labels: ["Person"], payload: { name: "Alice", age: 34 } },
+            { id: bob, labels: ["Person"], payload: { name: "Bob", age: 29 } },
+            { id: carol, labels: ["Person", "Admin"], payload: { name: "Carol" } },
+            { id: sea, labels: ["City"], payload: { name: "Seattle" } },
+        ],
+        edges: [
+            { id: k1, labels: ["Knows"], ends: (alice -> bob), payload: { since: 2019 } },
+            { id: k2, labels: ["Knows"], ends: (bob -> carol), payload: { since: 2021 } },
+            { id: f1, labels: ["Friend"], ends: (alice -- carol), payload: { since: null } },
+            { id: l1, labels: ["LivesIn"], ends: (alice -> sea) },
+            { id: l2, labels: ["LivesIn"], ends: (carol -> sea) },
+            { id: v1, ends: (bob -> sea) },
+        ]
+    },
+    // Two nodes and one edge of each kind:
+    // a --ab--> b        (directed)
+    // b ---ba--- a       (undirected)
+    // a --aa--> a        (directed self-loop)
+    // b ---bb--- b       (undirected self-loop)
+    // Each element's `name` is its id.
+    loops: $graph::{
+        nodes: [
+            { id: a, payload: { name: "a" } },
+            { id: b, payload: { name: "b" } },
+        ],
+        edges: [
+            { id: ab, ends: (a -> b), payload: { name: "ab" } },
+            { id: ba, ends: (b -- a), payload: { name: "ba" } },
+            { id: aa, ends: (a -> a), payload: { name: "aa" } },
+            { id: bb, ends: (b -- b), payload: { name: "bb" } },
+        ]
+    },
+}
+
+match_modes::[
+    {
+        name: "REPEATABLE ELEMENTS lets a path go back over its edge (§10.4, G001, G003)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH REPEATABLE ELEMENTS (a WHERE a.name = 'Alice') - (b) - (c)
+                                        COLUMNS (b.name AS b, c.name AS c)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { b: "Bob", c: "Alice" },
+                { b: "Bob", c: "Carol" },
+                { b: "Bob", c: "Seattle" },
+                { b: "Carol", c: "Alice" },
+                { b: "Carol", c: "Bob" },
+                { b: "Carol", c: "Seattle" },
+                { b: "Seattle", c: "Alice" },
+                { b: "Seattle", c: "Bob" },
+                { b: "Seattle", c: "Carol" },
+            ]
+        }
+    },
+    {
+        name: "DIFFERENT EDGES drops a path that goes back over an anonymous edge (§10.4 GR 4, GR 8, G002)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH DIFFERENT EDGES (a WHERE a.name = 'Alice') - (b) - (c)
+                                        COLUMNS (b.name AS b, c.name AS c)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { b: "Bob", c: "Carol" },
+                { b: "Bob", c: "Seattle" },
+                { b: "Carol", c: "Bob" },
+                { b: "Carol", c: "Seattle" },
+                { b: "Seattle", c: "Bob" },
+                { b: "Seattle", c: "Carol" },
+            ]
+        }
+    },
+    {
+        name: "DIFFERENT EDGES drops a path back to its first node over the same edge (§10.4 GR 4, GR 8, G002)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH DIFFERENT EDGES (a:City) - (b) - (c) WHERE SAME(a, c)
+                                        COLUMNS (b.name AS b)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[ ]
+        }
+    },
+    {
+        name: "DIFFERENT EDGES keeps a cycle that repeats a node but no edge (§10.4 GR 4, G002)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH DIFFERENT EDGES (a WHERE a.name = 'Alice') -[:Knows]-> (b) -[:Knows]-> (c) ~[:Friend]~ (d)
+                                        COLUMNS (a.name AS a, d.name AS d)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { a: "Alice", d: "Alice" },
+            ]
+        }
+    },
+    {
+        name: "REPEATABLE ELEMENTS with one edge variable at two positions of a path pattern (§10.4, G001, G003)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH REPEATABLE ELEMENTS (x) -[e]-> (y) -[e]-> (z)
+                                        COLUMNS (x.name AS x, e.name AS e, z.name AS z)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { x: "a", e: "aa", z: "a" },
+            ]
+        }
+    },
+    {
+        name: "DIFFERENT EDGES with one edge variable at two positions of a path pattern gives no rows (§10.4 GR 8, NOTE 123, G002)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH DIFFERENT EDGES (x) -[e]-> (y) -[e]-> (z)
+                                        COLUMNS (x.name AS x, e.name AS e, z.name AS z)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[ ]
+        }
+    },
+    {
+        name: "REPEATABLE ELEMENTS with one edge variable in two path patterns (§10.4, G001, G003)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH REPEATABLE ELEMENTS () -[e:Knows]-> (), () -[e]-> ()
+                                        COLUMNS (e.since AS since)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { since: 2019 },
+                { since: 2021 },
+            ]
+        }
+    },
+    {
+        name: "DIFFERENT EDGES with one edge variable in two path patterns gives no rows (§10.4 GR 8, NOTE 123, G002)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH DIFFERENT EDGES () -[e:Knows]-> (), () -[e]-> ()
+                                        COLUMNS (e.since AS since)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[ ]
+        }
+    },
+    {
+        name: "REPEATABLE ELEMENTS with two edge variables in two path patterns (§10.4, G001, G003)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH REPEATABLE ELEMENTS () -[e:Knows]-> (), () -[f:Knows]-> ()
+                                        COLUMNS (e.since AS e, f.since AS f)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { e: 2019, f: 2019 },
+                { e: 2019, f: 2021 },
+                { e: 2021, f: 2019 },
+                { e: 2021, f: 2021 },
+            ]
+        }
+    },
+    {
+        name: "DIFFERENT EDGES with two edge variables in two path patterns (§10.4 GR 4, GR 8, G002)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH DIFFERENT EDGES () -[e:Knows]-> (), () -[f:Knows]-> ()
+                                        COLUMNS (e.since AS e, f.since AS f)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { e: 2019, f: 2021 },
+                { e: 2021, f: 2019 },
+            ]
+        }
+    },
+    {
+        name: "Match mode spelled REPEATABLE ELEMENT (§10.4 Format, G001, G003)",
+        statement: '''SELECT COUNT(*) AS n FROM GRAPH_TABLE (people MATCH REPEATABLE ELEMENT () -[e:Knows]-> (), () -[e]-> () COLUMNS (1 AS k)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { n: 2 },
+            ]
+        }
+    },
+    {
+        name: "Match mode spelled REPEATABLE ELEMENT BINDINGS (§10.4 Format, G001, G003)",
+        statement: '''SELECT COUNT(*) AS n FROM GRAPH_TABLE (people MATCH REPEATABLE ELEMENT BINDINGS () -[e:Knows]-> (), () -[e]-> () COLUMNS (1 AS k)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { n: 2 },
+            ]
+        }
+    },
+    {
+        name: "Match mode spelled DIFFERENT EDGE (§10.4 Format, G002)",
+        statement: '''SELECT COUNT(*) AS n FROM GRAPH_TABLE (people MATCH DIFFERENT EDGE () -[e:Knows]-> (), () -[e]-> () COLUMNS (1 AS k)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { n: 0 },
+            ]
+        }
+    },
+    {
+        name: "Match mode spelled DIFFERENT EDGE BINDINGS (§10.4 Format, G002)",
+        statement: '''SELECT COUNT(*) AS n FROM GRAPH_TABLE (people MATCH DIFFERENT EDGE BINDINGS () -[e:Knows]-> (), () -[e]-> () COLUMNS (1 AS k)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { n: 0 },
+            ]
+        }
+    },
+    {
+        name: "Match mode spelled DIFFERENT RELATIONSHIP (§10.4 Format, G002)",
+        statement: '''SELECT COUNT(*) AS n FROM GRAPH_TABLE (people MATCH DIFFERENT RELATIONSHIP () -[e:Knows]-> (), () -[e]-> () COLUMNS (1 AS k)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { n: 0 },
+            ]
+        }
+    },
+    {
+        name: "Match mode spelled DIFFERENT RELATIONSHIPS (§10.4 Format, G002)",
+        statement: '''SELECT COUNT(*) AS n FROM GRAPH_TABLE (people MATCH DIFFERENT RELATIONSHIPS () -[e:Knows]-> (), () -[e]-> () COLUMNS (1 AS k)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { n: 0 },
+            ]
+        }
+    },
+]

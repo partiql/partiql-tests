@@ -1,0 +1,262 @@
+// Path modes on path patterns with no quantifier, in GRAPH_TABLE (ISO/IEC 9075-16:2023 §10.5,
+// §4.7.7 and §9.6 GR 16)d), Features G010 to G013). WALK keeps every path. TRAIL drops a path
+// that binds one edge at two positions. ACYCLIC drops a path that binds one node at two
+// separable positions. SIMPLE does the same as ACYCLIC, except that the first and the last node
+// may be the same. A path mode applies to the one path pattern it precedes (§10.4 SR 7). Matches
+// have no order, so each result is a bag.
+//
+// Where a case depends on whether a match may bind one edge twice, it names the match mode, as
+// the default match mode is implementation-defined (§10.4 SR 10).
+
+envs::{
+    // alice --k1:Knows--> bob --k2:Knows--> carol
+    // alice ---f1:Friend--- carol           (undirected)
+    // alice --l1:LivesIn--> sea
+    // carol --l2:LivesIn--> sea
+    // bob   --v1--> sea                     (no label)
+    // Carol has no `age`. Edge f1 has `since` with the value NULL.
+    people: $graph::{
+        nodes: [
+            { id: alice, labels: ["Person"], payload: { name: "Alice", age: 34 } },
+            { id: bob, labels: ["Person"], payload: { name: "Bob", age: 29 } },
+            { id: carol, labels: ["Person", "Admin"], payload: { name: "Carol" } },
+            { id: sea, labels: ["City"], payload: { name: "Seattle" } },
+        ],
+        edges: [
+            { id: k1, labels: ["Knows"], ends: (alice -> bob), payload: { since: 2019 } },
+            { id: k2, labels: ["Knows"], ends: (bob -> carol), payload: { since: 2021 } },
+            { id: f1, labels: ["Friend"], ends: (alice -- carol), payload: { since: null } },
+            { id: l1, labels: ["LivesIn"], ends: (alice -> sea) },
+            { id: l2, labels: ["LivesIn"], ends: (carol -> sea) },
+            { id: v1, ends: (bob -> sea) },
+        ]
+    },
+    // Two nodes and one edge of each kind:
+    // a --ab--> b        (directed)
+    // b ---ba--- a       (undirected)
+    // a --aa--> a        (directed self-loop)
+    // b ---bb--- b       (undirected self-loop)
+    // Each element's `name` is its id.
+    loops: $graph::{
+        nodes: [
+            { id: a, payload: { name: "a" } },
+            { id: b, payload: { name: "b" } },
+        ],
+        edges: [
+            { id: ab, ends: (a -> b), payload: { name: "ab" } },
+            { id: ba, ends: (b -- a), payload: { name: "ba" } },
+            { id: aa, ends: (a -> a), payload: { name: "aa" } },
+            { id: bb, ends: (b -- b), payload: { name: "bb" } },
+        ]
+    },
+}
+
+path_modes::[
+    {
+        name: "WALK on one edge keeps a self-loop (§10.5, §9.6 GR 16)d), G010)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH WALK (x) -[e]-> (y) COLUMNS (e.name AS e)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { e: "ab" },
+                { e: "aa" },
+            ]
+        }
+    },
+    {
+        name: "TRAIL on one edge keeps a self-loop, which repeats no edge (§10.5, §9.6 GR 16)d), G011)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH TRAIL (x) -[e]-> (y) COLUMNS (e.name AS e)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { e: "ab" },
+                { e: "aa" },
+            ]
+        }
+    },
+    {
+        name: "SIMPLE on one edge keeps a self-loop, whose first and last node are the same (§10.5, §9.6 GR 16)d), G012)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH SIMPLE (x) -[e]-> (y) COLUMNS (e.name AS e)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { e: "ab" },
+                { e: "aa" },
+            ]
+        }
+    },
+    {
+        name: "ACYCLIC on one edge drops a self-loop, which repeats its node (§10.5, §9.6 GR 16)d), G013)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH ACYCLIC (x) -[e]-> (y) COLUMNS (e.name AS e)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { e: "ab" },
+            ]
+        }
+    },
+    {
+        name: "WALK on two undirected edges keeps both paths (§10.5, §9.6 GR 16)d), NOTE 30, G010)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH REPEATABLE ELEMENTS WALK (x WHERE x.name = 'a') ~[e]~ (y) ~[f]~ (z)
+                                        COLUMNS (e.name AS e, f.name AS f)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { e: "ba", f: "ba" },
+                { e: "ba", f: "bb" },
+            ]
+        }
+    },
+    {
+        name: "TRAIL on two undirected edges drops the path that repeats an edge (§10.5, §9.6 GR 16)d), NOTE 30, G011)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH REPEATABLE ELEMENTS TRAIL (x WHERE x.name = 'a') ~[e]~ (y) ~[f]~ (z)
+                                        COLUMNS (e.name AS e, f.name AS f)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { e: "ba", f: "bb" },
+            ]
+        }
+    },
+    {
+        name: "SIMPLE on two undirected edges keeps the path back to its first node and drops the one that repeats a middle node (§10.5, §9.6 GR 16)d), NOTE 30, G012)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH REPEATABLE ELEMENTS SIMPLE (x WHERE x.name = 'a') ~[e]~ (y) ~[f]~ (z)
+                                        COLUMNS (e.name AS e, f.name AS f)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { e: "ba", f: "ba" },
+            ]
+        }
+    },
+    {
+        name: "ACYCLIC on two undirected edges drops both paths, which repeat a node (§10.5, §9.6 GR 16)d), NOTE 30, G013)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH REPEATABLE ELEMENTS ACYCLIC (x WHERE x.name = 'a') ~[e]~ (y) ~[f]~ (z)
+                                        COLUMNS (e.name AS e, f.name AS f)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[ ]
+        }
+    },
+    {
+        name: "WALK on a self-loop followed by an edge keeps both paths (§10.5, §9.6 GR 16)d), G010)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH REPEATABLE ELEMENTS WALK (x) -[e]-> (y) -[f]-> (z)
+                                        COLUMNS (e.name AS e, f.name AS f)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { e: "aa", f: "aa" },
+                { e: "aa", f: "ab" },
+            ]
+        }
+    },
+    {
+        name: "TRAIL on a self-loop followed by an edge keeps only the path with two different edges (§10.5, §9.6 GR 16)d), G011)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH REPEATABLE ELEMENTS TRAIL (x) -[e]-> (y) -[f]-> (z)
+                                        COLUMNS (e.name AS e, f.name AS f)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { e: "aa", f: "ab" },
+            ]
+        }
+    },
+    {
+        name: "SIMPLE on a self-loop followed by an edge drops a path that repeats a node before its end (§10.5, §9.6 GR 16)d), G012)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH REPEATABLE ELEMENTS SIMPLE (x) -[e]-> (y) -[f]-> (z)
+                                        COLUMNS (e.name AS e, f.name AS f)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[ ]
+        }
+    },
+    {
+        name: "ACYCLIC on a self-loop followed by an edge drops both paths, which repeat a node (§10.5, §9.6 GR 16)d), G013)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH REPEATABLE ELEMENTS ACYCLIC (x) -[e]-> (y) -[f]-> (z)
+                                        COLUMNS (e.name AS e, f.name AS f)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[ ]
+        }
+    },
+    {
+        name: "ACYCLIC with one node variable at both ends of an edge gives no rows (§9.6 GR 16)d), NOTE 120, G013)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH ACYCLIC (x) -[e]-> (x) COLUMNS (e.name AS e)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[ ]
+        }
+    },
+    {
+        name: "SIMPLE on a directed cycle back to the first node (§10.5, §9.6 GR 16)d), G012)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH REPEATABLE ELEMENTS SIMPLE (a) -[:Knows]-> (b) -[:Knows]-> (c) ~[:Friend]~ (d)
+                                        COLUMNS (a.name AS a, d.name AS d)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { a: "Alice", d: "Alice" },
+            ]
+        }
+    },
+    {
+        name: "ACYCLIC on a directed cycle back to the first node gives no rows (§10.5, §9.6 GR 16)d), G013)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH REPEATABLE ELEMENTS ACYCLIC (a) -[:Knows]-> (b) -[:Knows]-> (c) ~[:Friend]~ (d)
+                                        COLUMNS (a.name AS a, d.name AS d)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[ ]
+        }
+    },
+    {
+        name: "ACYCLIC on a path with no repeated node (§10.5, §9.6 GR 16)d), G013)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH REPEATABLE ELEMENTS ACYCLIC (a) -[:Knows]-> (b) -[:Knows]-> (c)
+                                        COLUMNS (a.name AS a, c.name AS c)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { a: "Alice", c: "Carol" },
+            ]
+        }
+    },
+    {
+        name: "A path mode applies only to the path pattern it precedes (§10.4 SR 7, G011)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH REPEATABLE ELEMENTS TRAIL (x) -[e]-> (y), (y) -[f]-> (z)
+                                        COLUMNS (e.name AS e, f.name AS f)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { e: "aa", f: "aa" },
+                { e: "aa", f: "ab" },
+            ]
+        }
+    },
+    {
+        name: "Each path pattern takes its own path mode (§10.4 SR 7, G011, G013)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH REPEATABLE ELEMENTS TRAIL (x) -[e]-> (y), ACYCLIC (y) -[f]-> (z)
+                                        COLUMNS (e.name AS e, f.name AS f)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { e: "aa", f: "ab" },
+            ]
+        }
+    },
+]

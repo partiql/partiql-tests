@@ -1,0 +1,156 @@
+// Graph queries that SQL/PGQ (ISO/IEC 9075-16:2023) rejects before evaluation: GRAPH_TABLE
+// COLUMNS rules (§7.1), element variables (§6.2, §10.4) and the arguments of the element
+// functions and predicates (§6.6, §8.2 to §8.8). As the README of this directory allows, an
+// implementation may reject some of them at parse instead. The graph `g` is never read.
+
+{
+    name: "GRAPH_TABLE COLUMNS item that is not a property reference needs a name (§7.1 SR 2)j), G900)",
+    statement: "SELECT * FROM GRAPH_TABLE (g MATCH (x) COLUMNS (x.name || '!')) AS r",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "GRAPH_TABLE COLUMNS literal item needs a name (§7.1 SR 2)j), G900)",
+    statement: "SELECT * FROM GRAPH_TABLE (g MATCH (x) COLUMNS (1)) AS r",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "GRAPH_TABLE COLUMNS implicit column names must be distinct (§7.1 SR 2)m), G900)",
+    statement: "SELECT * FROM GRAPH_TABLE (g MATCH (x) -> (y) COLUMNS (x.name, y.name)) AS r",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "GRAPH_TABLE COLUMNS explicit column names must be distinct (§7.1 SR 2)m), G900)",
+    statement: "SELECT * FROM GRAPH_TABLE (g MATCH (x) -> (y) COLUMNS (x.name AS n, y.name AS n)) AS r",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "GRAPH_TABLE COLUMNS needs at least one column (§7.1 SR 2)l), G900)",
+    statement: "SELECT * FROM GRAPH_TABLE (g MATCH (x) COLUMNS ()) AS r",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "GRAPH_TABLE element variable alone is not a value in COLUMNS (§6.2, G900)",
+    statement: "SELECT * FROM GRAPH_TABLE (g MATCH (x) COLUMNS (x AS v)) AS r",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "GRAPH_TABLE element variable alone is not a value in a WHERE clause (§6.2, G000)",
+    statement: "SELECT * FROM GRAPH_TABLE (g MATCH (x WHERE x IS NOT NULL) COLUMNS (x.name AS n)) AS r",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "GRAPH_TABLE node variable and edge variable with the same name (§10.4 SR 5, G000)",
+    statement: "SELECT * FROM GRAPH_TABLE (g MATCH (x) -[x]-> (y) COLUMNS (y.name AS n)) AS r",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "GRAPH_TABLE node variable and edge variable with the same name in two path patterns (§10.4 SR 5, G000)",
+    statement: "SELECT * FROM GRAPH_TABLE (g MATCH (x) -> (y), (y) -[x]-> (z) COLUMNS (y.name AS n)) AS r",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "ELEMENT_ID argument must be an element variable (§6.6 Format, G100)",
+    statement: "SELECT * FROM GRAPH_TABLE (g MATCH (x) COLUMNS (ELEMENT_ID(x.name) AS i)) AS r",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "IS DIRECTED argument must be an edge variable (§8.2 SR 1), G110)",
+    statement: "SELECT * FROM GRAPH_TABLE (g MATCH (a) -[e]-> (b) COLUMNS (a IS DIRECTED AS d)) AS r",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "IS SOURCE OF first argument must be a node variable (§8.4 SR 1), G112)",
+    statement: "SELECT * FROM GRAPH_TABLE (g MATCH (a) -[e]-> (b) COLUMNS (e IS SOURCE OF e AS s)) AS r",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "IS DESTINATION OF second argument must be an edge variable (§8.4 SR 2), G112)",
+    statement: "SELECT * FROM GRAPH_TABLE (g MATCH (a) -[e]-> (b) COLUMNS (a IS DESTINATION OF b AS d)) AS r",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "IS LABELED argument must be an element variable (§8.3 Format, G111)",
+    statement: "SELECT * FROM GRAPH_TABLE (g MATCH (a) COLUMNS (a.name IS LABELED Person AS p)) AS r",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "SAME needs at least two arguments (§8.6 Format, G114)",
+    statement: "SELECT * FROM GRAPH_TABLE (g MATCH (a) COLUMNS (SAME(a) AS s)) AS r",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "SAME arguments must be element variables (§8.6 Format, G114)",
+    statement: "SELECT * FROM GRAPH_TABLE (g MATCH (a) -> (b) COLUMNS (SAME(a.name, b) AS s)) AS r",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "ALL_DIFFERENT needs at least two arguments (§8.5 Format, G113)",
+    statement: "SELECT * FROM GRAPH_TABLE (g MATCH (a) COLUMNS (ALL_DIFFERENT(a) AS d)) AS r",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "PROPERTY_EXISTS first argument must be an element variable (§8.8 Format, G115)",
+    statement: "SELECT * FROM GRAPH_TABLE (g MATCH (a) COLUMNS (PROPERTY_EXISTS(a.name, age) AS p)) AS r",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
+
+{
+    name: "PROPERTY_EXISTS second argument must be a property name, not a string (§8.8 Format, G115)",
+    statement: "SELECT * FROM GRAPH_TABLE (g MATCH (a) COLUMNS (PROPERTY_EXISTS(a, 'age') AS p)) AS r",
+    assert: {
+        result: StaticAnalysisFail
+    },
+}
