@@ -1,9 +1,10 @@
 // `<expr> IS [NOT] DATE | TIME | TIMESTAMP`. The specification does not define these
 // type predicates; the expected results below follow the reference results.
 // A TIME or TIMESTAMP value with a time zone satisfies `IS TIME` / `IS TIMESTAMP`.
-// A NULL operand gives NULL for IS and IS NOT. A MISSING operand gives MISSING for IS;
-// `MISSING IS NOT <type>` is left out here. A reference to an absent struct field gives
-// MISSING in EvalModeCoerce and an error in EvalModeError (the `mode_differs` cases).
+// A NULL operand gives NULL for IS and IS NOT. A MISSING operand gives MISSING for IS,
+// and NULL for IS NOT, which evaluates as NOT (x IS <type>) where NOT MISSING is NULL.
+// A reference to an absent struct field gives MISSING in EvalModeCoerce and an error
+// in EvalModeError (the `mode_differs` cases).
 
 is_date::[
   {
@@ -139,6 +140,15 @@ is_date::[
       evalMode:[EvalModeCoerce, EvalModeError],
       result:EvaluationSuccess,
       output:$missing::null
+    }
+  },
+  {
+    name:"MISSING IS NOT DATE",
+    statement:"MISSING IS NOT DATE",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:null
     }
   },
 ]
@@ -297,6 +307,15 @@ is_time::[
       output:$missing::null
     }
   },
+  {
+    name:"MISSING IS NOT TIME",
+    statement:"MISSING IS NOT TIME",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:null
+    }
+  },
 ]
 
 is_timestamp::[
@@ -451,6 +470,15 @@ is_timestamp::[
       evalMode:[EvalModeCoerce, EvalModeError],
       result:EvaluationSuccess,
       output:$missing::null
+    }
+  },
+  {
+    name:"MISSING IS NOT TIMESTAMP",
+    statement:"MISSING IS NOT TIMESTAMP",
+    assert:{
+      evalMode:[EvalModeCoerce, EvalModeError],
+      result:EvaluationSuccess,
+      output:null
     }
   },
 ]
