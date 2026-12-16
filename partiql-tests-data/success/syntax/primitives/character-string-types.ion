@@ -326,7 +326,7 @@
 }
 
 {
-    name: "character string type MAP key and value",
+    name: "character string type length in MAP key and value",
     statement: "a IS MAP<VARCHAR(3), CHAR(2)>",
     assert: [
         {
@@ -336,7 +336,7 @@
 }
 
 {
-    name: "character string type MAP two word key",
+    name: "character string type two words in MAP key",
     statement: "a IS MAP<CHAR VARYING(3), INT>",
     assert: [
         {
@@ -346,7 +346,7 @@
 }
 
 {
-    name: "character string type MAP two word value",
+    name: "character string type two words in MAP value",
     statement: "a IS MAP<STRING, CHARACTER VARYING(3)>",
     assert: [
         {
@@ -356,7 +356,7 @@
 }
 
 {
-    name: "character string type MAP without length",
+    name: "character string type no length in MAP key and value",
     statement: "a IS MAP<VARCHAR, CHARACTER>",
     assert: [
         {
@@ -366,7 +366,7 @@
 }
 
 {
-    name: "character string type MAP in CAST",
+    name: "character string type two words in MAP key in CAST",
     statement: "CAST(a AS MAP<CHAR VARYING(3), INT>)",
     assert: [
         {

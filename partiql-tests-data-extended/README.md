@@ -15,4 +15,5 @@ The last two fit together by position:
 Features this suite relies on include:
 
 - the `IS [NOT] DATE`, `IS [NOT] TIME` and `IS [NOT] TIMESTAMP` type predicates (`eval/primitives/operators/is-datetime-type.ion`).
+- the three extensions the character string type cases assume, listed under "Extensions assumed by the character string type cases" above.
 
