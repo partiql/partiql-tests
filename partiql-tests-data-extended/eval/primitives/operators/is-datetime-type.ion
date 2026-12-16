@@ -1,10 +1,20 @@
 // `<expr> IS [NOT] DATE | TIME | TIMESTAMP`. The specification does not define these
 // type predicates; the expected results below follow the reference results.
 // A TIME or TIMESTAMP value with a time zone satisfies `IS TIME` / `IS TIMESTAMP`.
-// A NULL operand gives NULL for IS and IS NOT. A MISSING operand gives MISSING for IS,
-// and NULL for IS NOT, which evaluates as NOT (x IS <type>) where NOT MISSING is NULL.
+// A NULL operand gives NULL for IS and IS NOT. A MISSING operand gives MISSING for IS.
 // A reference to an absent struct field gives MISSING in EvalModeCoerce and an error
-// in EvalModeError, and IS NOT then gives NULL in EvalModeCoerce (the `mode_differs` cases).
+// in EvalModeError (the `is_datetime_absent_field` cases).
+//
+// The specification does not settle `MISSING IS NOT <type>`: MISSING if it is one
+// predicate, NULL if it means NOT (x IS <type>). The `MISSING IS NOT ...` cases and the
+// EvalModeCoerce results of the `... IS NOT ...` absent-field cases record the reference
+// result `null`, and may change if the specification is clarified.
+//
+// Left out on purpose, so no case asserts them:
+// - `IS TIME WITH TIME ZONE` and `IS TIMESTAMP WITH TIME ZONE` as the tested type; the
+//   reference results do not settle them yet.
+// - `IS TIME(p)` and `IS TIMESTAMP(p)` as the tested type; the reference results ignore
+//   the precision, so a case would not test it, and its meaning is not settled.
 
 is_date::[
   {
@@ -537,7 +547,7 @@ is_timestamp::[
   },
 ]
 
-mode_differs::[
+is_datetime_absent_field::[
   {
     name:"{'a': 1}.b IS DATE",
     statement:"{'a': 1}.b IS DATE",
