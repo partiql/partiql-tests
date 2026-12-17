@@ -6,6 +6,11 @@
 // `g` names a bound property graph whose nodes have the label `Person` and the properties `name`
 // and `age`. Implementations treat it as bound, so that resolving it, its labels or its properties
 // is never the error; the rule each case names is.
+//
+// Element variables. Inside GRAPH_TABLE, an element variable is used only through a property
+// reference or an element function (§6.2), so a bare variable, as in `COLUMNS (x AS v)` or
+// `x IS NOT NULL`, is rejected. This rule applies only inside GRAPH_TABLE. The PartiQL
+// `(g MATCH ...)` form keeps returning bound elements as values, as in `gpml-paper.ion`.
 
 {
     name: "GRAPH_TABLE COLUMNS item that is not a property reference needs a name (§7.1 SR 2)j), G900)",

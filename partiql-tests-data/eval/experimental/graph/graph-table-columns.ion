@@ -15,6 +15,16 @@
 // In EvalModeError, a path step that finds no property is an error, as for any PartiQL path, even
 // under `IS MISSING`. So each case that reads an absent property expects EvaluationFail there.
 // PROPERTY_EXISTS (§8.8) tests for a property without reading it, in both modes.
+//
+// Property names. The PartiQL specification does not define how a property reference matches a
+// property name. These cases use the PartiQL path rule: an unquoted name such as `c.NAME` matches
+// case-insensitively, and a quoted name such as `c."NAME"` matches exactly. SQL/PGQ folds a regular
+// identifier to upper case, so under its rules `c."NAME"` would name the same property as
+// `c.name`. The recorded results may change if PartiQL settles this differently.
+//
+// Label names. How a label in a pattern matches the `labels` strings of a $graph value, with or
+// without regard to case, is not settled. Every label in these cases is written in the same case
+// as the data, and no case asserts a result for a label written in another case.
 
 envs::{
     // How a $graph value maps to an SQL/PGQ property graph in these cases: an element's
@@ -282,7 +292,7 @@ graph_table_columns::[
         ]
     },
     {
-        name: "GRAPH_TABLE unquoted property name matches case-insensitively, as a PartiQL path step (G090)",
+        name: "GRAPH_TABLE unquoted property name matches case-insensitively, as a PartiQL path step (PartiQL reading of §6.5, G090)",
         statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (c:City) COLUMNS (c.NAME AS n)) AS r''',
         assert: {
             evalMode: [EvalModeCoerce, EvalModeError],
