@@ -1,6 +1,6 @@
 // Graph queries that SQL/PGQ (ISO/IEC 9075-16:2023) rejects before evaluation: GRAPH_TABLE
 // COLUMNS rules (§7.1), element variables (§6.2, §10.4) and the arguments of the element
-// functions and predicates (§6.6, §8.2 to §8.8). As the README of this directory allows, an
+// functions and predicates (§6.6, §8.2 to §8.8). As `fail/static-analysis/README.md` allows, an
 // implementation may reject some of them at parse instead.
 //
 // `g` names a bound property graph whose nodes have the label `Person` and the properties `name`

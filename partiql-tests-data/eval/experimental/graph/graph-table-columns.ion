@@ -146,7 +146,7 @@ graph_table_columns::[
         }
     },
     {
-        name: "GRAPH_TABLE property an element does not have is MISSING, so COLUMNS leaves it out of the row (G090)",
+        name: "GRAPH_TABLE property an element does not have is MISSING, so COLUMNS leaves it out of the row (PartiQL reading of §6.5, G090)",
         statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (p:Person) COLUMNS (p.name AS name, p.age AS age)) AS r''',
         assert: [
             {
@@ -165,7 +165,7 @@ graph_table_columns::[
         ]
     },
     {
-        name: "GRAPH_TABLE property an element does not have IS NULL, as MISSING IS NULL is true (G090)",
+        name: "GRAPH_TABLE property an element does not have IS NULL, as MISSING IS NULL is true (PartiQL reading of §6.5, G090)",
         statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (p:Person) COLUMNS (p.name AS name, p.age IS NULL AS no_age)) AS r''',
         assert: [
             {
@@ -184,7 +184,7 @@ graph_table_columns::[
         ]
     },
     {
-        name: "GRAPH_TABLE IS MISSING tells an absent property from one whose value is NULL (G090)",
+        name: "GRAPH_TABLE IS MISSING tells an absent property from one whose value is NULL (PartiQL reading of §6.5, G090)",
         statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (a WHERE a.name = 'Alice') -[e]- (b)
                                                 COLUMNS (b.name AS b, e.since AS since, e.since IS MISSING AS absent,
                                                          e.since IS NOT MISSING AS present, e.since IS NULL AS no_value)) AS r''',
@@ -243,7 +243,7 @@ graph_table_columns::[
         ]
     },
     {
-        name: "GRAPH_TABLE aggregates over a group variable skip an absent property (§10.1, §9.10, G090)",
+        name: "GRAPH_TABLE aggregates over a group variable skip an absent property (§10.1, §9.10, G036, G060, G120, G090)",
         statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (a WHERE a.name = 'Alice') -[e]->{1,2} (b)
                                                 COLUMNS (b.name AS b, COUNT(e.since) AS n, SUM(e.since) AS total)) AS r''',
         assert: [
@@ -273,6 +273,34 @@ graph_table_columns::[
                 result: EvaluationSuccess,
                 output: $bag::[
                     { n: 2, total: 63, all_rows: 3 },
+                ]
+            },
+            {
+                evalMode: EvalModeError,
+                result: EvaluationFail
+            },
+        ]
+    },
+    {
+        name: "GRAPH_TABLE unquoted property name matches case-insensitively, as a PartiQL path step (G090)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (c:City) COLUMNS (c.NAME AS n)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { n: "Seattle" },
+            ]
+        }
+    },
+    {
+        name: "GRAPH_TABLE quoted property name in another case is an absent property (PartiQL reading of §6.5, G090)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (c:City) COLUMNS (c."NAME" AS n)) AS r''',
+        assert: [
+            {
+                evalMode: EvalModeCoerce,
+                result: EvaluationSuccess,
+                output: $bag::[
+                    { },
                 ]
             },
             {
