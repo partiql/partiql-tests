@@ -223,7 +223,7 @@
 }
 
 {
-    name: "character string type CAN_CAST target MAP",
+    name: "character string type CAN_CAST target MAP key and value",
     statement: "CAN_CAST(a AS MAP<CHAR VARYING(3), VARCHAR>)",
     assert: [
         {
@@ -293,7 +293,7 @@
 }
 
 {
-    name: "character string type CAN_LOSSLESS_CAST target MAP",
+    name: "character string type CAN_LOSSLESS_CAST target MAP key and value",
     statement: "CAN_LOSSLESS_CAST(a AS MAP<CHAR VARYING(3), VARCHAR>)",
     assert: [
         {
@@ -363,7 +363,7 @@
 }
 
 {
-    name: "character string type TRY_CAST target MAP",
+    name: "character string type TRY_CAST target MAP key and value",
     statement: "TRY_CAST(a AS MAP<CHAR VARYING(3), VARCHAR>)",
     assert: [
         {
