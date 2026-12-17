@@ -142,10 +142,32 @@ gpml_paper::[
 
     where::[
         {
+            // Only Account nodes have `owner`. Reading it on the others is MISSING in
+            // EvalModeCoerce and an error in EvalModeError, as for any PartiQL path step.
             name: "node WHERE",
             statement: '''SELECT *
                           FROM (
                             gpml MATCH (a WHERE a.owner='Jay')
+                          )''',
+            assert: [
+                {
+                    evalMode: EvalModeCoerce,
+                    result: EvaluationSuccess,
+                    output: $bag::[
+                         { 'a': { 'owner': "Jay", 'isBlocked': "yes" } }
+                    ]
+                },
+                {
+                    evalMode: EvalModeError,
+                    result: EvaluationFail
+                },
+            ]
+        },
+        {
+            name: "node WHERE on a label whose nodes all have the property",
+            statement: '''SELECT *
+                          FROM (
+                            gpml MATCH (a:Account WHERE a.owner='Jay')
                           )''',
             assert: {
                 evalMode: [EvalModeCoerce, EvalModeError],
