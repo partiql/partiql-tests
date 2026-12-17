@@ -296,41 +296,29 @@ graph_table_columns::[
     {
         name: "GRAPH_TABLE element pattern WHERE clauses (§10.6, G000)",
         statement: '''SELECT *
-                      FROM GRAPH_TABLE (people MATCH (a:Person WHERE a.age > 30) -[k:Knows WHERE k.since < 2020]-> (b)
+                      FROM GRAPH_TABLE (people MATCH (a:Person WHERE a.name <> 'Bob') -[k:Knows WHERE k.since < 2020]-> (b)
                                         COLUMNS (a.name AS a, b.name AS b)) AS r''',
-        assert: [
-            {
-                evalMode: EvalModeCoerce,
-                result: EvaluationSuccess,
-                output: $bag::[
-                    { a: "Alice", b: "Bob" },
-                ]
-            },
-            {
-                evalMode: EvalModeError,
-                result: EvaluationFail
-            },
-        ]
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { a: "Alice", b: "Bob" },
+            ]
+        }
     },
     {
         name: "GRAPH_TABLE graph pattern WHERE clause sees every variable (§10.4 GR 9)b), G008)",
         statement: '''SELECT *
-                      FROM GRAPH_TABLE (people MATCH (a) -[k]-> (b) WHERE k.since > a.age
+                      FROM GRAPH_TABLE (people MATCH (a) -[k:Knows]-> (b) WHERE k.since > a.age
                                         COLUMNS (a.name AS a, b.name AS b)) AS r''',
-        assert: [
-            {
-                evalMode: EvalModeCoerce,
-                result: EvaluationSuccess,
-                output: $bag::[
-                    { a: "Alice", b: "Bob" },
-                    { a: "Bob", b: "Carol" },
-                ]
-            },
-            {
-                evalMode: EvalModeError,
-                result: EvaluationFail
-            },
-        ]
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { a: "Alice", b: "Bob" },
+                { a: "Bob", b: "Carol" },
+            ]
+        }
     },
     {
         name: "GRAPH_TABLE graph pattern WHERE clause on a path pattern with one node (§10.4 GR 9)b), G008)",
@@ -346,19 +334,13 @@ graph_table_columns::[
     {
         name: "GRAPH_TABLE columns filtered by the outer WHERE (§7.1, G900)",
         statement: '''SELECT VALUE r.name
-                      FROM GRAPH_TABLE (people MATCH (p:Person) COLUMNS (p.name AS name, p.age AS age)) AS r
+                      FROM GRAPH_TABLE (people MATCH (p:Person WHERE PROPERTY_EXISTS(p, age)) COLUMNS (p.name AS name, p.age AS age)) AS r
                       WHERE r.age > 30''',
-        assert: [
-            {
-                evalMode: EvalModeCoerce,
-                result: EvaluationSuccess,
-                output: $bag::[ "Alice" ]
-            },
-            {
-                evalMode: EvalModeError,
-                result: EvaluationFail
-            },
-        ]
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[ "Alice" ]
+        }
     },
     {
         name: "GRAPH_TABLE lateral reference to an earlier FROM item (§7.1 SR 1), G900)",
