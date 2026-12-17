@@ -9,10 +9,10 @@
 // Where a case depends on whether a match may bind one edge twice, it names the match mode, as
 // the default match mode is implementation-defined (§10.4 SR 10).
 //
-// Absent properties. The PartiQL specification does not define property references on graph
-// elements. A reference to a property an element does not have can be read two ways: the null
-// value, by SQL/PGQ §6.5 GR 2)b)i), or MISSING, by PartiQL path navigation. These cases record the
-// SQL/PGQ value, NULL. They may change if PartiQL settles graph semantics differently.
+// Absent properties. These cases read `x.p` as PartiQL path navigation into the element's
+// properties, so a property the element does not have is MISSING, not the null value of SQL/PGQ
+// §6.5 GR 2)b)i). PROPERTY_EXISTS (§8.8) tests for a property without reading it, so it gives the
+// same result in both modes. See graph-table-columns.ion for MISSING in COLUMNS and EvalModeError.
 
 envs::{
     // How a $graph value maps to an SQL/PGQ property graph in these cases: an element's
