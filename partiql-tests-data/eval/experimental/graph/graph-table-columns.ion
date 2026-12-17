@@ -1,0 +1,398 @@
+// GRAPH_TABLE with a COLUMNS clause (ISO/IEC 9075-16:2023 §7.1, Feature G900): one row per
+// match, with one column per COLUMNS item. Matches have no order, so each result is a bag.
+// Section numbers and feature IDs are those of ISO/IEC 9075-16:2023 (SQL/PGQ).
+//
+// Every case gives the GRAPH_TABLE a correlation name, as §7.1 SR 2)d requires when there is a
+// COLUMNS clause.
+//
+// Absent properties. The PartiQL specification does not define property references on graph
+// elements. These cases read `x.p` as PartiQL path navigation into the element's properties, so a
+// property the element does not have is MISSING, as `{'a': 1}.p` is. SQL/PGQ §6.5 GR 2)b)i) gives
+// the null value instead. A COLUMNS item that is MISSING is left out of the row, as in PartiQL
+// tuple construction, and SQL aggregates skip MISSING as they skip NULL. A property whose value is
+// NULL is NULL, so `IS MISSING` tells the two apart.
+//
+// In EvalModeError, a path step that finds no property is an error, as for any PartiQL path, even
+// under `IS MISSING`. So each case that reads an absent property expects EvaluationFail there.
+// PROPERTY_EXISTS (§8.8) tests for a property without reading it, in both modes.
+//
+// Property names. The PartiQL specification does not define how a property reference matches a
+// property name. These cases use the PartiQL path rule: an unquoted name such as `c.NAME` matches
+// case-insensitively, and a quoted name such as `c."NAME"` matches exactly. SQL/PGQ folds a regular
+// identifier to upper case, so under its rules `c."NAME"` would name the same property as
+// `c.name`. The recorded results may change if PartiQL settles this differently.
+//
+// Label names. How a label in a pattern matches the `labels` strings of a $graph value, with or
+// without regard to case, is not settled. Every label in these cases is written in the same case
+// as the data, and no case asserts a result for a label written in another case.
+
+envs::{
+    // How a $graph value maps to an SQL/PGQ property graph in these cases: an element's
+    // properties are the fields of its struct `payload`; an element with no `payload` has no
+    // properties; a field whose value is Ion `null` is a property whose value is NULL; an element
+    // with no `labels` has no labels.
+    // alice --k1:Knows--> bob --k2:Knows--> carol
+    // alice ---f1:Friend--- carol           (undirected)
+    // alice --l1:LivesIn--> sea
+    // carol --l2:LivesIn--> sea
+    // bob   --v1--> sea                     (no label)
+    // Carol has no `age`. Edge f1 has `since` with the value NULL.
+    people: $graph::{
+        nodes: [
+            { id: alice, labels: ["Person"], payload: { name: "Alice", age: 34 } },
+            { id: bob, labels: ["Person"], payload: { name: "Bob", age: 29 } },
+            { id: carol, labels: ["Person", "Admin"], payload: { name: "Carol" } },
+            { id: sea, labels: ["City"], payload: { name: "Seattle" } },
+        ],
+        edges: [
+            { id: k1, labels: ["Knows"], ends: (alice -> bob), payload: { since: 2019 } },
+            { id: k2, labels: ["Knows"], ends: (bob -> carol), payload: { since: 2021 } },
+            { id: f1, labels: ["Friend"], ends: (alice -- carol), payload: { since: null } },
+            { id: l1, labels: ["LivesIn"], ends: (alice -> sea) },
+            { id: l2, labels: ["LivesIn"], ends: (carol -> sea) },
+            { id: v1, ends: (bob -> sea) },
+        ]
+    }
+}
+
+graph_table_columns::[
+    {
+        name: "GRAPH_TABLE COLUMNS gives one row per match (§7.1, G900)",
+        statement: '''SELECT r.who, r.knows
+                      FROM GRAPH_TABLE (people MATCH (a:Person) -[:Knows]-> (b:Person)
+                                        COLUMNS (a.name AS who, b.name AS knows)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { who: "Alice", knows: "Bob" },
+                { who: "Bob", knows: "Carol" },
+            ]
+        }
+    },
+    {
+        name: "GRAPH_TABLE COLUMNS with node and edge properties under SELECT * (§7.1, G900, G090)",
+        statement: '''SELECT *
+                      FROM GRAPH_TABLE (people MATCH (a:Person) -[k:Knows]-> (b:Person)
+                                        COLUMNS (a.name AS who, b.name AS knows, k.since AS since)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { who: "Alice", knows: "Bob", since: 2019 },
+                { who: "Bob", knows: "Carol", since: 2021 },
+            ]
+        }
+    },
+    {
+        name: "GRAPH_TABLE explicit ONE ROW PER MATCH is the default rows clause (§7.1 SR 2)f)i), G903)",
+        statement: '''SELECT *
+                      FROM GRAPH_TABLE (people MATCH (a:Person) -[:Knows]-> (b:Person)
+                                        ONE ROW PER MATCH
+                                        COLUMNS (a.name AS who, b.name AS knows)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { who: "Alice", knows: "Bob" },
+                { who: "Bob", knows: "Carol" },
+            ]
+        }
+    },
+    {
+        name: "GRAPH_TABLE COLUMNS property reference with no AS is named after the property (§7.1 SR 2)j)i), G900)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (c:City) COLUMNS (c.name)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { name: "Seattle" },
+            ]
+        }
+    },
+    {
+        name: "GRAPH_TABLE COLUMNS expression with AS (§7.1, G900)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (c:City) COLUMNS (c.name || '!' AS shout)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { shout: "Seattle!" },
+            ]
+        }
+    },
+    {
+        name: "GRAPH_TABLE COLUMNS keeps a row for each match even when the rows are equal (§7.1 GR 1)j), G900)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (x) COLUMNS (1 AS k)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { k: 1 },
+                { k: 1 },
+                { k: 1 },
+                { k: 1 },
+            ]
+        }
+    },
+    {
+        name: "GRAPH_TABLE row count under an outer aggregate (§7.1, G900, G044)",
+        statement: '''SELECT COUNT(*) AS n FROM GRAPH_TABLE (people MATCH () -> () COLUMNS (1 AS k)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { n: 5 },
+            ]
+        }
+    },
+    {
+        name: "GRAPH_TABLE with no match gives no rows (§7.1, G900)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (x:Nothing) COLUMNS (x.name AS n)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[ ]
+        }
+    },
+    {
+        name: "GRAPH_TABLE property an element does not have is MISSING, so COLUMNS leaves it out of the row (PartiQL reading of §6.5, G090)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (p:Person) COLUMNS (p.name AS name, p.age AS age)) AS r''',
+        assert: [
+            {
+                evalMode: EvalModeCoerce,
+                result: EvaluationSuccess,
+                output: $bag::[
+                    { name: "Alice", age: 34 },
+                    { name: "Bob", age: 29 },
+                    { name: "Carol" },
+                ]
+            },
+            {
+                evalMode: EvalModeError,
+                result: EvaluationFail
+            },
+        ]
+    },
+    {
+        name: "GRAPH_TABLE property an element does not have IS NULL, as MISSING IS NULL is true (PartiQL reading of §6.5, G090)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (p:Person) COLUMNS (p.name AS name, p.age IS NULL AS no_age)) AS r''',
+        assert: [
+            {
+                evalMode: EvalModeCoerce,
+                result: EvaluationSuccess,
+                output: $bag::[
+                    { name: "Alice", no_age: false },
+                    { name: "Bob", no_age: false },
+                    { name: "Carol", no_age: true },
+                ]
+            },
+            {
+                evalMode: EvalModeError,
+                result: EvaluationFail
+            },
+        ]
+    },
+    {
+        name: "GRAPH_TABLE IS MISSING tells an absent property from one whose value is NULL (PartiQL reading of §6.5, G090)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (a WHERE a.name = 'Alice') -[e]- (b)
+                                                COLUMNS (b.name AS b, e.since AS since, e.since IS MISSING AS absent,
+                                                         e.since IS NOT MISSING AS present, e.since IS NULL AS no_value)) AS r''',
+        assert: [
+            {
+                evalMode: EvalModeCoerce,
+                result: EvaluationSuccess,
+                output: $bag::[
+                    { b: "Bob", since: 2019, absent: false, present: true, no_value: false },
+                    { b: "Carol", since: null, absent: false, present: true, no_value: true },
+                    { b: "Seattle", absent: true, present: false, no_value: true },
+                ]
+            },
+            {
+                evalMode: EvalModeError,
+                result: EvaluationFail
+            },
+        ]
+    },
+    {
+        name: "GRAPH_TABLE IS MISSING on a property in an element pattern WHERE clause (§10.6, G090)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (p:Person WHERE p.age IS MISSING) COLUMNS (p.name AS name)) AS r''',
+        assert: [
+            {
+                evalMode: EvalModeCoerce,
+                result: EvaluationSuccess,
+                output: $bag::[
+                    { name: "Carol" },
+                ]
+            },
+            {
+                evalMode: EvalModeError,
+                result: EvaluationFail
+            },
+        ]
+    },
+    {
+        name: "GRAPH_TABLE PROPERTY_EXISTS agrees with IS NOT MISSING (§8.8, G115, G090)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (a WHERE a.name = 'Alice') -[e]- (b)
+                                                COLUMNS (b.name AS b, PROPERTY_EXISTS(e, since) AS has_since,
+                                                         e.since IS NOT MISSING AS present)) AS r''',
+        assert: [
+            {
+                evalMode: EvalModeCoerce,
+                result: EvaluationSuccess,
+                output: $bag::[
+                    { b: "Bob", has_since: true, present: true },
+                    { b: "Carol", has_since: true, present: true },
+                    { b: "Seattle", has_since: false, present: false },
+                ]
+            },
+            {
+                evalMode: EvalModeError,
+                result: EvaluationFail
+            },
+        ]
+    },
+    {
+        name: "GRAPH_TABLE aggregates over a group variable skip an absent property (§10.1, §9.10, G036, G060, G120, G090)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (a WHERE a.name = 'Alice') -[e]->{1,2} (b)
+                                                COLUMNS (b.name AS b, COUNT(e.since) AS n, SUM(e.since) AS total)) AS r''',
+        assert: [
+            {
+                evalMode: EvalModeCoerce,
+                result: EvaluationSuccess,
+                output: $bag::[
+                    { b: "Bob", n: 1, total: 2019 },
+                    { b: "Carol", n: 2, total: 4040 },
+                    { b: "Seattle", n: 1, total: 2019 },
+                    { b: "Seattle", n: 0, total: null },
+                ]
+            },
+            {
+                evalMode: EvalModeError,
+                result: EvaluationFail
+            },
+        ]
+    },
+    {
+        name: "GRAPH_TABLE outer aggregates skip a column that COLUMNS left out (§7.1, G900, G090)",
+        statement: '''SELECT COUNT(r.age) AS n, SUM(r.age) AS total, COUNT(*) AS all_rows
+                      FROM GRAPH_TABLE (people MATCH (p:Person) COLUMNS (p.age AS age)) AS r''',
+        assert: [
+            {
+                evalMode: EvalModeCoerce,
+                result: EvaluationSuccess,
+                output: $bag::[
+                    { n: 2, total: 63, all_rows: 3 },
+                ]
+            },
+            {
+                evalMode: EvalModeError,
+                result: EvaluationFail
+            },
+        ]
+    },
+    {
+        name: "GRAPH_TABLE unquoted property name matches case-insensitively, as a PartiQL path step (PartiQL reading of §6.5, G090)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (c:City) COLUMNS (c.NAME AS n)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { n: "Seattle" },
+            ]
+        }
+    },
+    {
+        name: "GRAPH_TABLE quoted property name in another case is an absent property (PartiQL reading of §6.5, G090)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (c:City) COLUMNS (c."NAME" AS n)) AS r''',
+        assert: [
+            {
+                evalMode: EvalModeCoerce,
+                result: EvaluationSuccess,
+                output: $bag::[
+                    { },
+                ]
+            },
+            {
+                evalMode: EvalModeError,
+                result: EvaluationFail
+            },
+        ]
+    },
+    {
+        name: "GRAPH_TABLE property whose value is NULL (§6.5 GR 2)b)iii), G090)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (a) ~[f]~ (b) COLUMNS (a.name AS a, f.since AS since)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { a: "Alice", since: null },
+                { a: "Carol", since: null },
+            ]
+        }
+    },
+    {
+        name: "GRAPH_TABLE element pattern WHERE clauses (§10.6, G000)",
+        statement: '''SELECT *
+                      FROM GRAPH_TABLE (people MATCH (a:Person WHERE a.name <> 'Bob') -[k:Knows WHERE k.since < 2020]-> (b)
+                                        COLUMNS (a.name AS a, b.name AS b)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { a: "Alice", b: "Bob" },
+            ]
+        }
+    },
+    {
+        name: "GRAPH_TABLE graph pattern WHERE clause sees every variable (§10.4 GR 9)b), G008)",
+        statement: '''SELECT *
+                      FROM GRAPH_TABLE (people MATCH (a) -[k:Knows]-> (b) WHERE k.since > a.age
+                                        COLUMNS (a.name AS a, b.name AS b)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { a: "Alice", b: "Bob" },
+                { a: "Bob", b: "Carol" },
+            ]
+        }
+    },
+    {
+        name: "GRAPH_TABLE graph pattern WHERE clause on a path pattern with one node (§10.4 GR 9)b), G008)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (x) WHERE x.name = 'Bob' COLUMNS (x.name AS n)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { n: "Bob" },
+            ]
+        }
+    },
+    {
+        name: "GRAPH_TABLE columns filtered by the outer WHERE (§7.1, G900)",
+        statement: '''SELECT VALUE r.name
+                      FROM GRAPH_TABLE (people MATCH (p:Person WHERE PROPERTY_EXISTS(p, age)) COLUMNS (p.name AS name, p.age AS age)) AS r
+                      WHERE r.age > 30''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[ "Alice" ]
+        }
+    },
+    {
+        name: "GRAPH_TABLE lateral reference to an earlier FROM item (§7.1 SR 1), G900)",
+        statement: '''SELECT t.who, r.knows
+                      FROM << {'who': 'Alice'}, {'who': 'Bob'} >> AS t,
+                           GRAPH_TABLE (people MATCH (a WHERE a.name = t.who) -[:Knows]-> (b)
+                                        COLUMNS (b.name AS knows)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { who: "Alice", knows: "Bob" },
+                { who: "Bob", knows: "Carol" },
+            ]
+        }
+    },
+]

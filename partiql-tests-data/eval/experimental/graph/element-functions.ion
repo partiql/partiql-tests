@@ -1,0 +1,344 @@
+// Element functions and predicates in GRAPH_TABLE (ISO/IEC 9075-16:2023): ELEMENT_ID (§6.6,
+// G100), IS DIRECTED (§8.2, G110), IS LABELED (§8.3, G111), IS SOURCE OF and IS DESTINATION OF
+// (§8.4, G112), ALL_DIFFERENT (§8.5, G113), SAME (§8.6, G114) and PROPERTY_EXISTS (§8.8, G115).
+// Matches have no order, so each result is a bag.
+//
+// The value of ELEMENT_ID is implementation-dependent (§6.6 GR 2)b)), so these cases only compare
+// two ELEMENT_ID values with each other, never with a literal.
+//
+// Where a case depends on whether a match may bind one edge twice, it names the match mode, as
+// the default match mode is implementation-defined (§10.4 SR 10).
+//
+// Absent properties. These cases read `x.p` as PartiQL path navigation into the element's
+// properties, so a property the element does not have is MISSING, not the null value of SQL/PGQ
+// §6.5 GR 2)b)i). PROPERTY_EXISTS (§8.8) tests for a property without reading it, so it gives the
+// same result in both modes. See graph-table-columns.ion for MISSING in COLUMNS and EvalModeError.
+
+envs::{
+    // How a $graph value maps to an SQL/PGQ property graph in these cases: an element's
+    // properties are the fields of its struct `payload`; an element with no `payload` has no
+    // properties; a field whose value is Ion `null` is a property whose value is NULL; an element
+    // with no `labels` has no labels.
+    // alice --k1:Knows--> bob --k2:Knows--> carol
+    // alice ---f1:Friend--- carol           (undirected)
+    // alice --l1:LivesIn--> sea
+    // carol --l2:LivesIn--> sea
+    // bob   --v1--> sea                     (no label)
+    // Carol has no `age`. Edge f1 has `since` with the value NULL.
+    people: $graph::{
+        nodes: [
+            { id: alice, labels: ["Person"], payload: { name: "Alice", age: 34 } },
+            { id: bob, labels: ["Person"], payload: { name: "Bob", age: 29 } },
+            { id: carol, labels: ["Person", "Admin"], payload: { name: "Carol" } },
+            { id: sea, labels: ["City"], payload: { name: "Seattle" } },
+        ],
+        edges: [
+            { id: k1, labels: ["Knows"], ends: (alice -> bob), payload: { since: 2019 } },
+            { id: k2, labels: ["Knows"], ends: (bob -> carol), payload: { since: 2021 } },
+            { id: f1, labels: ["Friend"], ends: (alice -- carol), payload: { since: null } },
+            { id: l1, labels: ["LivesIn"], ends: (alice -> sea) },
+            { id: l2, labels: ["LivesIn"], ends: (carol -> sea) },
+            { id: v1, ends: (bob -> sea) },
+        ]
+    },
+    // How a $graph value maps to an SQL/PGQ property graph in these cases: an element's
+    // properties are the fields of its struct `payload`; an element with no `payload` has no
+    // properties; a field whose value is Ion `null` is a property whose value is NULL; an element
+    // with no `labels` has no labels.
+    // Two nodes and one edge of each kind:
+    // a --ab--> b        (directed)
+    // b ---ba--- a       (undirected)
+    // a --aa--> a        (directed self-loop)
+    // b ---bb--- b       (undirected self-loop)
+    // Each element's `name` is its id.
+    loops: $graph::{
+        nodes: [
+            { id: a, payload: { name: "a" } },
+            { id: b, payload: { name: "b" } },
+        ],
+        edges: [
+            { id: ab, ends: (a -> b), payload: { name: "ab" } },
+            { id: ba, ends: (b -- a), payload: { name: "ba" } },
+            { id: aa, ends: (a -> a), payload: { name: "aa" } },
+            { id: bb, ends: (b -- b), payload: { name: "bb" } },
+        ]
+    },
+}
+
+element_functions::[
+    {
+        name: "ELEMENT_ID is equal for the same element (§6.6 GR 2)b), G100)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH REPEATABLE ELEMENTS (a) ~[f]~ (b) ~[h]~ (c)
+                                        COLUMNS (a.name AS a, ELEMENT_ID(a) = ELEMENT_ID(c) AS same_node,
+                                                 ELEMENT_ID(f) = ELEMENT_ID(h) AS same_edge,
+                                                 ELEMENT_ID(a) = ELEMENT_ID(b) AS a_is_b)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { a: "Alice", same_node: true, same_edge: true, a_is_b: false },
+                { a: "Carol", same_node: true, same_edge: true, a_is_b: false },
+            ]
+        }
+    },
+    {
+        name: "ELEMENT_ID is distinct for distinct edges (§6.6 GR 2)b), G100)",
+        statement: '''SELECT COUNT(*) AS n, COUNT(DISTINCT r.id) AS ids
+                      FROM GRAPH_TABLE (people MATCH (x) -[e]- (y) COLUMNS (ELEMENT_ID(e) AS id)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { n: 12, ids: 6 },
+            ]
+        }
+    },
+    {
+        name: "ELEMENT_ID is distinct for distinct nodes (§6.6 GR 2)b), G100)",
+        statement: '''SELECT COUNT(*) AS n, COUNT(DISTINCT r.id) AS ids
+                      FROM GRAPH_TABLE (people MATCH (x) COLUMNS (ELEMENT_ID(x) AS id)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { n: 4, ids: 4 },
+            ]
+        }
+    },
+    {
+        name: "ELEMENT_ID in a graph pattern WHERE clause (§6.6, G100)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH (x) -[e]-> (y) WHERE ELEMENT_ID(x) = ELEMENT_ID(y)
+                                        COLUMNS (e.name AS e)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { e: "aa" },
+            ]
+        }
+    },
+    {
+        name: "IS LABELED in COLUMNS (§8.3, G111)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (p:Person) COLUMNS (p.name AS name, p IS LABELED Admin AS admin)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { name: "Alice", admin: false },
+                { name: "Bob", admin: false },
+                { name: "Carol", admin: true },
+            ]
+        }
+    },
+    {
+        name: "IS NOT LABELED in COLUMNS (§8.3 SR 3), G111)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (x) COLUMNS (x.name AS name, x IS NOT LABELED Person AS not_person)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { name: "Alice", not_person: false },
+                { name: "Bob", not_person: false },
+                { name: "Carol", not_person: false },
+                { name: "Seattle", not_person: true },
+            ]
+        }
+    },
+    {
+        name: "IS LABELED with label disjunction, conjunction and negation (§8.3, §10.8, G111, G070, G071, G072)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (x)
+                                        COLUMNS (x.name AS name, x IS LABELED Admin | City AS admin_or_city,
+                                                 x IS LABELED Person & !Admin AS plain_person)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { name: "Alice", admin_or_city: false, plain_person: true },
+                { name: "Bob", admin_or_city: false, plain_person: true },
+                { name: "Carol", admin_or_city: true, plain_person: false },
+                { name: "Seattle", admin_or_city: true, plain_person: false },
+            ]
+        }
+    },
+    {
+        name: "IS LABELED with the wildcard on edges (§8.3, §10.8, G111, G074)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (a) -[e]-> (b)
+                                        COLUMNS (a.name AS a, b.name AS b, e IS LABELED % AS has_label)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { a: "Alice", b: "Bob", has_label: true },
+                { a: "Bob", b: "Carol", has_label: true },
+                { a: "Alice", b: "Seattle", has_label: true },
+                { a: "Carol", b: "Seattle", has_label: true },
+                { a: "Bob", b: "Seattle", has_label: false },
+            ]
+        }
+    },
+    {
+        name: "IS LABELED in a graph pattern WHERE clause (§8.3, G111)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (x) WHERE x IS LABELED City COLUMNS (x.name AS n)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { n: "Seattle" },
+            ]
+        }
+    },
+    {
+        name: "SAME and ALL_DIFFERENT on nodes in COLUMNS (§8.5, §8.6, G113, G114)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH REPEATABLE ELEMENTS (a:Person) ~[f]~ (b) ~[h]~ (c)
+                                        COLUMNS (a.name AS a, c.name AS c, SAME(a, c) AS a_is_c,
+                                                 ALL_DIFFERENT(a, b, c) AS no_repeats)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { a: "Alice", c: "Alice", a_is_c: true, no_repeats: false },
+                { a: "Carol", c: "Carol", a_is_c: true, no_repeats: false },
+            ]
+        }
+    },
+    {
+        name: "SAME and ALL_DIFFERENT on edges in COLUMNS (§8.5, §8.6, G113, G114)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH REPEATABLE ELEMENTS (a:Person) ~[f]~ (b) ~[h]~ (c)
+                                        COLUMNS (a.name AS a, SAME(f, h) AS same_edge, ALL_DIFFERENT(f, h) AS different_edges)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { a: "Alice", same_edge: true, different_edges: false },
+                { a: "Carol", same_edge: true, different_edges: false },
+            ]
+        }
+    },
+    {
+        name: "ALL_DIFFERENT true and SAME false on three distinct nodes (§8.5, §8.6, G113, G114)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (a) -[:Knows]-> (b) -[:Knows]-> (c)
+                                        COLUMNS (ALL_DIFFERENT(a, b, c) AS all_diff, SAME(a, b, c) AS all_same)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { all_diff: true, all_same: false },
+            ]
+        }
+    },
+    {
+        name: "SAME in a graph pattern WHERE clause (§8.6, G114)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH REPEATABLE ELEMENTS (a:City) - (b) - (c) WHERE SAME(a, c)
+                                        COLUMNS (b.name AS b)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { b: "Alice" },
+                { b: "Bob" },
+                { b: "Carol" },
+            ]
+        }
+    },
+    {
+        name: "ALL_DIFFERENT in a graph pattern WHERE clause (§8.5, G113)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH REPEATABLE ELEMENTS (a:City) - (b) - (c) WHERE ALL_DIFFERENT(a, c)
+                                        COLUMNS (b.name AS b, c.name AS c)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { b: "Alice", c: "Bob" },
+                { b: "Alice", c: "Carol" },
+                { b: "Bob", c: "Alice" },
+                { b: "Bob", c: "Carol" },
+                { b: "Carol", c: "Alice" },
+                { b: "Carol", c: "Bob" },
+            ]
+        }
+    },
+    {
+        name: "PROPERTY_EXISTS on nodes (§8.8, G115)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (p:Person) COLUMNS (p.name AS name, PROPERTY_EXISTS(p, age) AS has_age)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { name: "Alice", has_age: true },
+                { name: "Bob", has_age: true },
+                { name: "Carol", has_age: false },
+            ]
+        }
+    },
+    {
+        name: "PROPERTY_EXISTS is true for a property whose value is NULL (§8.8 GR 2)b), G115)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (a WHERE a.name = 'Alice') -[e]- (b)
+                                        COLUMNS (b.name AS b, PROPERTY_EXISTS(e, since) AS has_since)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { b: "Bob", has_since: true },
+                { b: "Carol", has_since: true },
+                { b: "Seattle", has_since: false },
+            ]
+        }
+    },
+    {
+        name: "PROPERTY_EXISTS in a graph pattern WHERE clause (§8.8, G115)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (p) WHERE PROPERTY_EXISTS(p, age) COLUMNS (p.name AS n)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { n: "Alice" },
+                { n: "Bob" },
+            ]
+        }
+    },
+    {
+        name: "IS DIRECTED, IS SOURCE OF and IS DESTINATION OF on directed edges and a directed self-loop (§8.2, §8.4, G110, G112)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH (x) -[e]-> (y)
+                                        COLUMNS (e.name AS e, e IS DIRECTED AS d, e IS NOT DIRECTED AS nd,
+                                                 x IS SOURCE OF e AS s, x IS NOT SOURCE OF e AS ns,
+                                                 x IS DESTINATION OF e AS t, x IS NOT DESTINATION OF e AS nt,
+                                                 y IS DESTINATION OF e AS yt)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { e: "ab", d: true, nd: false, s: true, ns: false, t: false, nt: true, yt: true },
+                { e: "aa", d: true, nd: false, s: true, ns: false, t: true, nt: false, yt: true },
+            ]
+        }
+    },
+    {
+        name: "IS DIRECTED, IS SOURCE OF and IS DESTINATION OF on undirected edges and an undirected self-loop (§8.2, §8.4 GR 2)b)i), G110, G112)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH (x) ~[e]~ (y)
+                                        COLUMNS (x.name AS x, e.name AS e, e IS DIRECTED AS d, e IS NOT DIRECTED AS nd,
+                                                 x IS SOURCE OF e AS s, x IS NOT SOURCE OF e AS ns,
+                                                 x IS DESTINATION OF e AS t, y IS DESTINATION OF e AS yt)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { x: "a", e: "ba", d: false, nd: true, s: false, ns: true, t: false, yt: false },
+                { x: "b", e: "ba", d: false, nd: true, s: false, ns: true, t: false, yt: false },
+                { x: "b", e: "bb", d: false, nd: true, s: false, ns: true, t: false, yt: false },
+            ]
+        }
+    },
+    {
+        name: "IS DIRECTED and IS DESTINATION OF in WHERE clauses (§8.2, §8.4, G110, G112)",
+        statement: '''SELECT * FROM GRAPH_TABLE (loops MATCH (x) -[e WHERE e IS DIRECTED]- (y) WHERE x IS DESTINATION OF e
+                                        COLUMNS (x.name AS x, e.name AS e)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { x: "b", e: "ab" },
+                { x: "a", e: "aa" },
+            ]
+        }
+    },
+]

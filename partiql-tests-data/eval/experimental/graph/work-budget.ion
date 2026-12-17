@@ -1,0 +1,32 @@
+// A limit on the work of one graph match. SQL/PGQ (ISO/IEC 9075-16:2023) defines no such limit.
+// This suite fixes one on purpose, so that a pattern with far more matches than the graph has
+// elements cannot run without end: an implementation stops a graph match that produces more than
+// 1,000,000 bindings, where a binding is one match, or partial match, of a path pattern or of a
+// join of path patterns. It stops the query with an error, in both evaluation modes. It never
+// returns a partial result, which would be wrong.
+//
+// The case below has 10^7 matches (§10.4 GR 6), the cross product of seven path patterns over ten
+// nodes, ten times the limit.
+
+envs::{
+    // Ten nodes and no edges.
+    ten: $graph::{
+        nodes: [
+            { id: n0 }, { id: n1 }, { id: n2 }, { id: n3 }, { id: n4 },
+            { id: n5 }, { id: n6 }, { id: n7 }, { id: n8 }, { id: n9 },
+        ],
+        edges: []
+    }
+}
+
+work_budget::[
+    {
+        name: "Work limit of a graph match stops a GRAPH_TABLE cross product of seven path patterns (suite limit, §10.4 GR 6, G000)",
+        statement: '''SELECT COUNT(*) AS n
+                      FROM GRAPH_TABLE (ten MATCH (a), (b), (c), (d), (e), (f), (h) COLUMNS (1 AS k)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationFail
+        }
+    },
+]

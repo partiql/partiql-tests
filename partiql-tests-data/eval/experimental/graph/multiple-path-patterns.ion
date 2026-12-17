@@ -1,0 +1,161 @@
+// Graph patterns with several path patterns in GRAPH_TABLE (ISO/IEC 9075-16:2023 §10.4 GR 6 and
+// GR 7, Feature G000): each path pattern is matched on its own, and the matches are joined on the
+// element variables they share. Path patterns that share no variable give the cross product of
+// their matches. Matches have no order, so each result is a bag.
+//
+// Where a case depends on whether a match may bind one edge twice, it names the match mode, as
+// the default match mode is implementation-defined (§10.4 SR 10).
+
+envs::{
+    // How a $graph value maps to an SQL/PGQ property graph in these cases: an element's
+    // properties are the fields of its struct `payload`; an element with no `payload` has no
+    // properties; a field whose value is Ion `null` is a property whose value is NULL; an element
+    // with no `labels` has no labels.
+    // alice --k1:Knows--> bob --k2:Knows--> carol
+    // alice ---f1:Friend--- carol           (undirected)
+    // alice --l1:LivesIn--> sea
+    // carol --l2:LivesIn--> sea
+    // bob   --v1--> sea                     (no label)
+    // Carol has no `age`. Edge f1 has `since` with the value NULL.
+    people: $graph::{
+        nodes: [
+            { id: alice, labels: ["Person"], payload: { name: "Alice", age: 34 } },
+            { id: bob, labels: ["Person"], payload: { name: "Bob", age: 29 } },
+            { id: carol, labels: ["Person", "Admin"], payload: { name: "Carol" } },
+            { id: sea, labels: ["City"], payload: { name: "Seattle" } },
+        ],
+        edges: [
+            { id: k1, labels: ["Knows"], ends: (alice -> bob), payload: { since: 2019 } },
+            { id: k2, labels: ["Knows"], ends: (bob -> carol), payload: { since: 2021 } },
+            { id: f1, labels: ["Friend"], ends: (alice -- carol), payload: { since: null } },
+            { id: l1, labels: ["LivesIn"], ends: (alice -> sea) },
+            { id: l2, labels: ["LivesIn"], ends: (carol -> sea) },
+            { id: v1, ends: (bob -> sea) },
+        ]
+    },
+}
+
+multiple_path_patterns::[
+    {
+        name: "Two path patterns joined on a shared node variable (§10.4 GR 7, G000)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (a:Person) -[:Knows]-> (b), (a) -[:LivesIn]-> (c:City)
+                                        COLUMNS (a.name AS person, b.name AS knows, c.name AS city)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { person: "Alice", knows: "Bob", city: "Seattle" },
+            ]
+        }
+    },
+    {
+        name: "Two path patterns joined on a shared end node (§10.4 GR 7, G000)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH REPEATABLE ELEMENTS (a:Person) -[:LivesIn]-> (c), (b:Person) -[:LivesIn]-> (c)
+                                        COLUMNS (a.name AS a, b.name AS b, c.name AS city)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { a: "Alice", b: "Alice", city: "Seattle" },
+                { a: "Alice", b: "Carol", city: "Seattle" },
+                { a: "Carol", b: "Alice", city: "Seattle" },
+                { a: "Carol", b: "Carol", city: "Seattle" },
+            ]
+        }
+    },
+    {
+        name: "Graph pattern WHERE clause sees the variables of every path pattern (§10.4 GR 9)b), G000, G008)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (a:Person) -[:LivesIn]-> (c), (b:Person) -[:LivesIn]-> (c)
+                                        WHERE a.name < b.name
+                                        COLUMNS (a.name AS a, b.name AS b, c.name AS city)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { a: "Alice", b: "Carol", city: "Seattle" },
+            ]
+        }
+    },
+    {
+        name: "Path patterns with no shared variable give the cross product (§10.4 GR 6, G000)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (a:City), (b:Person) COLUMNS (a.name AS a, b.name AS b)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { a: "Seattle", b: "Alice" },
+                { a: "Seattle", b: "Bob" },
+                { a: "Seattle", b: "Carol" },
+            ]
+        }
+    },
+    {
+        name: "Three path patterns with no shared variable (§10.4 GR 6, G000)",
+        statement: '''SELECT COUNT(*) AS n FROM GRAPH_TABLE (people MATCH (a:Person), (b:Person), (c:Person) COLUMNS (1 AS k)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { n: 27 },
+            ]
+        }
+    },
+    {
+        name: "A node pattern on its own joined to a path pattern (§10.4 GR 7, G000)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (a) -[:Knows]-> (b), (b:Admin) COLUMNS (a.name AS a, b.name AS b)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { a: "Bob", b: "Carol" },
+            ]
+        }
+    },
+    {
+        name: "A shared node variable must satisfy the label expressions of both path patterns (§10.4 GR 7, G000)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (a:Person), (a:Admin) COLUMNS (a.name AS n)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { n: "Carol" },
+            ]
+        }
+    },
+    {
+        name: "A shared node variable with label expressions no node satisfies gives no rows (§10.4 GR 7, G000)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH (a:City), (a:Person) COLUMNS (a.name AS n)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[ ]
+        }
+    },
+    {
+        name: "Two path patterns joined on a shared edge variable bind the same end nodes (§10.4 GR 7, G000)",
+        statement: '''SELECT * FROM GRAPH_TABLE (people MATCH REPEATABLE ELEMENTS (a) -[e:Knows]-> (b), (c) -[e]-> (d)
+                                        COLUMNS (a.name AS a, b.name AS b, c.name AS c, d.name AS d)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { a: "Alice", b: "Bob", c: "Alice", d: "Bob" },
+                { a: "Bob", b: "Carol", c: "Bob", d: "Carol" },
+            ]
+        }
+    },
+    {
+        name: "Two path patterns in a lateral GRAPH_TABLE (§7.1 SR 1), §10.4 GR 7, G000)",
+        statement: '''SELECT t.who, r.city
+                      FROM << {'who': 'Alice'}, {'who': 'Bob'} >> AS t,
+                           GRAPH_TABLE (people MATCH (a WHERE a.name = t.who) -[:Knows]-> (b), (b) -[:LivesIn]-> (c)
+                                        COLUMNS (c.name AS city)) AS r''',
+        assert: {
+            evalMode: [EvalModeCoerce, EvalModeError],
+            result: EvaluationSuccess,
+            output: $bag::[
+                { who: "Bob", city: "Seattle" },
+            ]
+        }
+    },
+]
